@@ -11,9 +11,12 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **Juros compostos:** reajuste do aporte por ano, inflação, imposto de renda regressivo e comparação de dois cenários. Também calcula quanto investir ou quanto tempo falta para uma meta.
 - **Fundos imobiliários:** preço, rendimento e simulação com cotas inteiras. O preço se atualiza sozinho.
 - **Carteira:** compras, vendas, rendimentos, depósitos e resgates em juros compostos.
-- **Projeção:** gráfico do que você já tem em 1, 5, 10 ou 20 anos.
+- **Taxas do dia:** CDI, Selic e poupança do Banco Central, com CDB em % do CDI e comparação entre investimentos.
+- **Projeção e evolução:** quanto a carteira pode render em até 20 anos, como ela cresceu mês a mês e a comparação com o CDI.
+- **Rendimentos:** previsão dos próximos pagamentos dos fundos.
+- **PDF e link:** salva ou compartilha a simulação.
 - **Login opcional com Google:** salva a carteira na conta e envia um lembrete mensal para a Google Agenda.
-- Tema claro e escuro, com layout para celular.
+- Tema claro e escuro, com layout para celular e instalação como app.
 
 ## Como funciona
 
@@ -22,6 +25,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `public/calculo.js` | Funções puras, cobertas por testes |
 | Preços | `api/cotacoes.js` | Função na Vercel que consulta a brapi.dev e guarda em cache |
+| Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |
 
 ## Segurança
@@ -44,10 +48,13 @@ npx vercel dev       # site e API juntos
 
 Para usar as suas contas, troque os valores de `public/config.js`, o endereço do Supabase em `vercel.json` e defina `BRAPI_TOKEN` na Vercel.
 
+## App Android
+
+A pasta `android/` abre o site em tela cheia pelo Chrome (Trusted Web Activity). O conteúdo se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. O APK é gerado e assinado pelo GitHub Actions, e a chave nunca fica no repositório.
+
 ## Próximos passos
 
 - [ ] API em Java com Spring Boot usando o mesmo PostgreSQL
-- [ ] Testes automáticos a cada envio
 
 ## Créditos
 
