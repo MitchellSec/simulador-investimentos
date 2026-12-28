@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.9.0
+- "Meus investimentos" no Histórico: cada tipo com seu formulário, seus totais e seus registros
+- Compra e venda de fundos saíram da Carteira e foram para o Histórico
+- Movimentações com filtro por tipo
+- Taxa sugerida para CDB, LCI, Tesouro e poupança
+
 ## 1.8.0
 - Tela Início com total, rendimento do mês, objetivo, lembrete e últimas movimentações
 - Botões rápidos para registrar depósito, compra e rendimento
