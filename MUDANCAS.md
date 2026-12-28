@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.15.0
+- Salário atual no Meu perfil, com a parte que a pessoa quer guardar
+- Estimativa de quanto guardar conforme o salário (10%, 15% ou 20%)
+- Juros, CDB, Fundos, meta e lembrete começam com esse valor
+- O olho esconde também os valores dentro dos formulários do perfil
+
 ## 1.14.0
 - Tela Meu perfil, com metas, lembrete de depósito, seus dados e conta
 - Início mostra o andamento da meta
