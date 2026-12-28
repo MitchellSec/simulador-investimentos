@@ -1,4 +1,4 @@
-package br.com.mitchellsec.rendai;
+package br.com.mitchellsec.rendario;
 
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
