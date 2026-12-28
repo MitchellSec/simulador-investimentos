@@ -8,6 +8,9 @@
   "functions": {
     "api/vivo.js": {
       "includeFiles": "public/config.js"
+    },
+    "api/cotacoes.js": {
+      "includeFiles": "public/config.js"
     }
   },
   "rewrites": [

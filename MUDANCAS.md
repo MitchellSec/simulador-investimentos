@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.18.0
+- Preços dos fundos buscados pelo banco em 6 horários fixos por dia útil, dentro da cota gratuita da brapi.dev
+- O site lê os preços do banco: visitas não gastam a cota, e o último preço vale se a fonte falhar
+
 ## 1.17.1
 - O menu fecha depois do login e não cobre mais o aviso de trazer os registros
 - A confirmação de conta apagada não aparece mais como erro

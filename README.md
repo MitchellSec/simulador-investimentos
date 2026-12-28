@@ -29,7 +29,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 |---|---|---|
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `public/calculo.js` | Funções puras, cobertas por testes |
-| Preços | `public/cotacoes.json` e `api/cotacoes.js` | Preços da última consulta. A função busca na brapi.dev de hora em hora no pregão, com a variável `BRAPI_TOKEN` configurada |
+| Preços | `public/cotacoes.json` e `api/cotacoes.js` | O banco busca na brapi.dev em 6 horários fixos por dia útil (`pg_cron`) e guarda o último preço. O site só lê |
 | Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |
 
@@ -38,7 +38,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **RLS no banco:** cada pessoa só lê e altera as próprias linhas.
 - **Login:** o Supabase valida a assinatura do token do Google e o `nonce`.
 - **Google Agenda:** o escopo `calendar.app.created` só alcança a agenda criada pelo próprio app. O token fica na memória e expira sozinho.
-- **Chaves:** o token da brapi fica só no servidor. Os valores de `public/config.js` são públicos por natureza.
+- **Chaves:** a chave da brapi fica no Vault do Supabase. Os valores de `public/config.js` são públicos por natureza.
 - **Content Security Policy** sem scripts embutidos na página.
 - A pessoa pode baixar os próprios dados e apagar a conta.
 
@@ -51,7 +51,7 @@ npm test             # testes dos cálculos e da função de preços
 npx vercel dev       # site e API juntos
 ```
 
-Para usar as suas contas, troque os valores de `public/config.js`, o endereço do Supabase em `vercel.json` e defina `BRAPI_TOKEN` na Vercel.
+Para usar as suas contas, troque os valores de `public/config.js` e o endereço do Supabase em `vercel.json`. Para os preços, crie no Vault do Supabase um segredo chamado `brapi` com a sua chave.
 
 ## App Android
 
