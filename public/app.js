@@ -553,7 +553,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.9.0';
+const VERSAO='1.9.1';
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
@@ -685,10 +685,10 @@ const nomeTp=x=>x.tp==='j'?'Outro':TIPOS[x.tp];
 let jrg=null;
 let jed=null;
 // tipo aberto em "Meus investimentos": f são os fundos, os outros são depósitos que rendem juros
-const NOMES={f:'Fundos imobiliários',c:'CDB ou caixinha',l:'LCI ou LCA',t:'Tesouro Selic',p:'Poupança',j:'Outro'}, tpA=()=>NOMES[S.b.tp]?S.b.tp:'f';
+const NOMES={f:'Fundos imobiliários',c:'CDB ou caixinha',l:'LCI ou LCA',t:'Tesouro Selic',p:'Poupança',j:'Outro'}, tpA=()=>logado()&&NOMES[S.b.tp]?S.b.tp:'f';
 function trocaTipo(k){S.b.tp=NOMES[k]?k:'f';save();investimentos()}
 function investimentos(){
-  const k=tpA(); $('tps').innerHTML=Object.entries(NOMES).map(([i,n])=>`<button type="button" data-tp="${i}" aria-pressed="${i===k}">${n}<small>${TEM.por[i]>0?brl(TEM.por[i]):'Nada ainda'}</small></button>`).join('');
+  const k=tpA(), l=logado(); $('tps').hidden=!l; $('invp').textContent=l?'Escolha o tipo para registrar e ver só o que é dele.':'Sem entrar, você registra fundos imobiliários e eles ficam só neste navegador. Entre para registrar CDB, LCI, Tesouro e poupança.'; $('tps').innerHTML=Object.entries(NOMES).map(([i,n])=>`<button type="button" data-tp="${i}" aria-pressed="${i===k}">${n}<small>${TEM.por[i]>0?brl(TEM.por[i]):'Nada ainda'}</small></button>`).join('');
   $('tf').hidden=k!=='f'; $('tj').hidden=k==='f'; if(k==='f') compras(); else guardados(); dobra();
 }
 $('tps').onclick=e=>{const b=e.target.closest('[data-tp]');if(!b)return;const k=b.dataset.tp;trocaTipo(k);if(k!=='f')modoJ(null);$('tps').querySelector(`[data-tp=${k}]`).focus()};
