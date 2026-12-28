@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.14.0
+- Tela Meu perfil, com metas, lembrete de depósito, seus dados e conta
+- Início mostra o andamento da meta
+- Carteira fica só com os investimentos
+
 ## 1.13.0
 - Carteira reorganizada em Investimentos, Evolução e Extrato, sem números nem listas repetidos
 - "Dividendo" é o nome usado em todas as telas
