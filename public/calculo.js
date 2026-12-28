@@ -14,6 +14,13 @@ function imposto(inicial, aportes, taxaMes, m){
   for(let k=m;k>=1;k--){ t+=aportes[Math.floor((k-1)/12)]*(p-1)*aliquota(m-k); p*=1+taxaMes; }
   return t;
 }
+// Tesouro Selic: a custódia da B3 (0,20% ao ano) só pesa no que passa de R$ 10 mil
+function custodia(inicial, aportes, taxaMes, meses){
+  let s=inicial, c=0;
+  for(let m=1;m<=meses;m++){ s+=s*taxaMes; const x=Math.max(0,s-1e4)*.002/12; c+=x; s+=aportes[Math.floor((m-1)/12)]-x; }
+  const semCusto=simular({inicial,aportes,taxaMes,meses,inflacao:0,ir:false}).at(-1).saldo;
+  return semCusto-s; // o que deixou de ter, já com os juros perdidos
+}
 function simular({inicial, aportes, taxaMes, meses, inflacao, ir}){
   let saldo=inicial, investido=inicial; const linhas=[];
   for(let m=1;m<=meses;m++){
