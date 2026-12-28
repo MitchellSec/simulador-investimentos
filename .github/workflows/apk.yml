@@ -36,6 +36,8 @@ jobs:
       contents: write
     env:
       TIPO: ${{ inputs.tipo }}
+      # Pasta fixa da assinatura de teste. Sem isto, o Gradle usa outra pasta e o cache não guarda nada
+      ANDROID_USER_HOME: /home/runner/.android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -45,7 +47,7 @@ jobs:
       # Guarda a assinatura de teste: assim uma versão de teste instala por cima da outra
       - uses: actions/cache@v4
         if: inputs.tipo == 'teste'
-        with: { path: ~/.android/debug.keystore, key: assinatura-de-teste }
+        with: { path: /home/runner/.android/debug.keystore, key: assinatura-de-teste-2 }
       - name: Gerar versão de teste
         if: inputs.tipo == 'teste'
         run: |
