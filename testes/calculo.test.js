@@ -27,3 +27,7 @@ test('alíquota regressiva: 22,5% até 6 meses e 15% depois de 2 anos', () => {
 test('o imposto só incide sobre os juros', () => {
   assert.equal(c.imposto(1000, [0], 0, 12), 0); perto(c.imposto(1000, [0, 0, 0], mes, 36), 331 * 0.15);
 });
+test('CDB com aporte 10% maior a cada ano: investido segue os reajustes', () => {
+  const l = c.simular({ inicial: 1000, aportes: c.aportesPorAno(300, {}, 0.1, 5), taxaMes: mes, meses: 60, inflacao: 0, ir: false });
+  perto(l.at(-1).investido, 22978.36); perto(l[12].aporte, 330);
+});
