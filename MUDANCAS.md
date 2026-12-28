@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.25.1
+- CDB: comparação e porcentagens do CDI reunidas em "Porcentagens e comparações", abaixo de "Como calculamos"
+
 ## 1.25.0
 - Tabelas ano a ano ou mês a mês em CDB, fundos e carteira, com botão de copiar
 - CDB e renda fixa ganhou a tabela de evolução
