@@ -2,8 +2,6 @@
 
 Site para simular juros compostos com aportes que mudam a cada ano, acompanhar fundos imobiliários e ver quanto a sua carteira pode render.
 
-**Site:** https://simulador-investimentos-nine.vercel.app
-
 ![Histórico com a projeção da carteira](docs/historico.png)
 
 ## O que faz
@@ -50,7 +48,7 @@ Para usar as suas contas, troque os valores de `public/config.js`, o endereço d
 
 ## App Android
 
-A pasta `android/` abre o site em tela cheia pelo Chrome (Trusted Web Activity). O conteúdo se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. O APK é gerado e assinado pelo GitHub Actions, e a chave nunca fica no repositório.
+A pasta `android/` abre o site em tela cheia pelo Chrome (Trusted Web Activity). O conteúdo se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. O APK é gerado e assinado pelo GitHub Actions e distribuído pelo próprio site. A chave nunca fica no repositório.
 
 ## Próximos passos
 
