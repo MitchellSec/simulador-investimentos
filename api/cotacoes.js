@@ -2,12 +2,17 @@
 // O token fica só no servidor (variável BRAPI_TOKEN). O cache evita gastar a cota do plano gratuito.
 export const FUNDOS = ['MXRF11', 'GARE11', 'CPTS11', 'VGHF11', 'XPML11', 'VISC11', 'KNCR11'];
 
-// Pregão: segunda a sexta, das 10h às 19h em São Paulo. Fora dele o preço não muda.
+// O plano gratuito dá 1.000 consultas por mês, uma por fundo. Então: a cada 4 horas no pregão
+// (segunda a sexta, 10h às 19h em São Paulo) e, fora dele, só quando a bolsa abrir de novo.
 export function segundosDeCache(agora, completo) {
-  if (!completo) return 1800;
-  const local = new Date(agora.getTime() - 3 * 3600e3);
-  const h = local.getUTCHours(), d = local.getUTCDay();
-  return d >= 1 && d <= 5 && h >= 10 && h < 19 ? 3 * 3600 : 12 * 3600;
+  if (!completo) return 6 * 3600;
+  const local = new Date(agora.getTime() - 3 * 3600e3); // horário de São Paulo lido em UTC
+  const util = d => d.getUTCDay() >= 1 && d.getUTCDay() <= 5, h = local.getUTCHours();
+  if (util(local) && h >= 10 && h < 19) return 4 * 3600;
+  const abre = new Date(local);
+  abre.setUTCHours(10, 30, 0, 0); // meia hora de folga para o primeiro preço do dia sair
+  while (abre <= local || !util(abre)) abre.setUTCDate(abre.getUTCDate() + 1);
+  return Math.ceil((abre - local) / 1000);
 }
 
 async function preco(t, token) {
