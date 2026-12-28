@@ -72,5 +72,5 @@ jobs:
           git config user.name "$GITHUB_ACTOR"
           git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com"
           git add public
-          git commit -m "APK do Rendaí ($TIPO)"
+          git commit -m "APK do Rendário ($TIPO)"
           git push
