@@ -349,18 +349,31 @@ async function pega(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 
 // Só no site: /api/cotacoes busca o preço no servidor. Se falhar, fica o preço com data do arquivo.
 let auto=0;
 async function aoVivo(){
-  if(!gTem()) return; try{const j=await pega('api/cotacoes');let n=0;
-    BD.ativos.forEach(a=>{const x=j.precos?.[a.t],t=new Date(x?.em);if(x?.p>0&&x.p<1e5&&!isNaN(t)){a.p=x.p;a.em=t;n++}}); auto=n}catch{auto=0}
+  if(!gTem()) return; const K='rendario-precos'; let g={},j=null; prox=null; try{g=JSON.parse(localStorage.getItem(K))||{}}catch{}
+  try{j=await pega('api/cotacoes');const d=new Date(j.proxima);if(!isNaN(d)&&Object.keys(j.precos||{}).length)prox=d}catch{}
+  // se a busca falhar, vale o último preço recebido neste aparelho, desde que seja mais novo que o da lista
+  let n=0; BD.ativos.forEach(a=>{for(const x of [j?.precos?.[a.t],g[a.t]]){const t=new Date(x?.em);if(x?.p>0&&x.p<1e5&&!isNaN(t)&&iso(t)>=BD.consultado){a.p=x.p;a.em=t;g[a.t]={p:x.p,em:x.em};n++;break}}}); auto=n;
+  if(n)try{localStorage.setItem(K,JSON.stringify(g))}catch{}
+}
+const hm=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), diaDe=d=>{const n=Math.round((new Date(iso(d)+'T12:00')-new Date(hoje()+'T12:00'))/864e5);return n===0?'hoje':n===1?'amanhã':n===-1?'ontem':n>1&&n<7?d.toLocaleDateString('pt-BR',{weekday:'long'}):dia(iso(d))};
+let prox=null, proxT=0;
+function faixa(){
+  const e=BD.ativos.filter(a=>a.em).map(a=>a.em), b=$('bst'); clearTimeout(proxT); b.classList.toggle('vivo',!!prox);
+  if(!BD.ativos.length) return b.textContent='Não foi possível carregar os preços. Adicione um fundo com o preço de hoje.';
+  if(!e.length) return b.textContent=`Preços de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.`;
+  const u=new Date(Math.max(...e)), falta=BD.ativos.length-e.length;
+  b.innerHTML=`<strong>Preços de ${diaDe(u)}, ${hm(u)}</strong>${prox&&prox>new Date()?`<br>Próxima atualização: ${diaDe(prox)}, ${hm(prox)}`:''}${falta?`<br>${falta} ${falta>1?'fundos ainda têm':'fundo ainda tem'} o preço de ${dia(BD.consultado)}`:''}`;
+  // com a tela aberta, busca de novo um minuto depois da hora marcada
+  if(prox)proxT=setTimeout(()=>{if(!document.hidden)cotacoes()},Math.min(Math.max(prox-Date.now(),0)+6e4,2e9));
 }
 const quando=t=>t.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-addEventListener('visibilitychange',()=>{if(!document.hidden&&auto&&Date.now()-ultima>18e5)cotacoes()});let ultima=0;
+addEventListener('visibilitychange',()=>{if(!document.hidden&&auto&&(Date.now()-ultima>36e5||prox&&Date.now()>+prox+6e4&&Date.now()-ultima>3e5))cotacoes()});let ultima=0;
 async function cotacoes(){ultima=Date.now();
   try{const j=await pega('cotacoes.json');BD={...j,ativos:limpo(j)}}catch{}
   await aoVivo();
   // preço digitado antes de uma consulta mais nova deixa de valer
   BD.ativos.forEach(a=>{const o=S.b.pr[a.t];if(o&&o.em<(a.em?iso(a.em):BD.consultado))delete S.b.pr[a.t]});
-  const novos=BD.ativos.filter(a=>a.em).map(a=>a.em);
-  $('bst').textContent=auto?`Preços de ${quando(new Date(Math.max(...novos)))}.`+(auto<BD.ativos.length?` ${auto} de ${BD.ativos.length} fundos atualizam sozinhos; nos outros, confira o preço.`:''):BD.ativos.length?`Preços de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.`:'Não foi possível carregar os preços. Adicione um fundo com o preço de hoje.';
+  faixa();
   $('bfo').textContent=BD.ativos.length?`Fontes: ${auto?`preços da brapi.dev, com atraso de cerca de 30 minutos, e dividendos do ${BD.fonte}`:`preços e dividendos do ${BD.fonte}`}, de ${dia(BD.consultado)}.`:'';
   campos();bolsa();carteira();
 }
@@ -610,7 +623,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.16.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.17.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
@@ -937,12 +950,18 @@ const abreForm=f=>{aberto.add(f);dobra();return $(f)}, fechaForm=f=>{aberto.dele
 document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>{const f=b.dataset.abre;if(aberto.has(f))fechaForm(f);else abreForm(f).scrollIntoView({block:'center'})});
 /* celular: enquanto o resultado está fora da tela, uma barra mostra o valor e leva até ele */
 const MINI={juros:['when','tot','err'],rf:['rw','rt','rfe'],bolsa:['bw','btot','be']}; let miniAlvo=null, miniT=0;
-function miniVe(){cancelAnimationFrame(miniT);miniT=requestAnimationFrame(()=>{
-  const m=$('mini'), k=Object.keys(MINI).find(i=>!$(i).hidden), n=k&&$(MINI[k][1]), vv=window.visualViewport, alt=vv?vv.height+vv.offsetTop:innerHeight, on=!!n?.offsetParent&&matchMedia('(max-width:899px)').matches&&n.getBoundingClientRect().top>alt-90&&!!n.textContent&&!$(MINI[k][2]).textContent;
-  m.hidden=!on; if(!on) return; miniAlvo=$(MINI[k][0]); m.firstChild.textContent=miniAlvo.textContent; m.lastChild.textContent=n.textContent;
-  const tec=vv?innerHeight-vv.height-vv.offsetTop:0; m.style.bottom=tec>100?tec+'px':''})}
+let miniFoco=null, altMax=[0,0];
+const TECLA=()=>document.documentElement.classList.contains('tecla');
+// teclado aberto: um campo está em uso e a tela encolheu. O menu de baixo sai para dar espaço.
+function veTecla(){const w=innerWidth; if(altMax[0]!==w)altMax=[w,innerHeight]; altMax[1]=Math.max(altMax[1],innerHeight);
+  document.documentElement.classList.toggle('tecla',altMax[1]-innerHeight>150&&!!document.activeElement?.matches('input:not([type=checkbox]),select'))}
+veTecla(); ['focusin','focusout'].forEach(t=>document.addEventListener(t,()=>setTimeout(miniVe,60)));
+function miniVe(){cancelAnimationFrame(miniT);miniT=requestAnimationFrame(()=>{ veTecla();
+  const m=$('mini'), k=Object.keys(MINI).find(i=>!$(i).hidden), n=k&&$(MINI[k][1]), alt=innerHeight, on=!!n?.offsetParent&&matchMedia('(max-width:899px)').matches&&n.getBoundingClientRect().top>alt-90&&!!n.textContent&&!$(MINI[k][2]).textContent;
+  m.hidden=!on; if(!on) return; miniAlvo=$(MINI[k][0]); m.firstChild.textContent=miniAlvo.textContent.replace(/, \S+ pagaria por mês cerca de$/,', por mês'); m.lastChild.textContent=n.textContent;
+  const f=document.activeElement; if(TECLA()&&f){const c=f.getBoundingClientRect(),b=m.getBoundingClientRect(); if(f!==miniFoco&&c.bottom>b.top-8){miniFoco=f;scrollBy(0,c.bottom-b.top+24)}}else miniFoco=null})}
 {const o=new MutationObserver(miniVe);Object.values(MINI).flat().forEach(i=>o.observe($(i),{childList:true,characterData:true,subtree:true}));
- addEventListener('scroll',miniVe,{passive:true});addEventListener('resize',miniVe);window.visualViewport?.addEventListener('resize',miniVe);
+ addEventListener('scroll',miniVe,{passive:true});addEventListener('resize',miniVe);
  $('mini').onclick=()=>{document.activeElement?.blur();miniAlvo?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 document.querySelectorAll('details.tab').forEach(d=>{d.open=innerWidth>=900});
 addEventListener('beforeprint',()=>document.querySelectorAll('details.tab').forEach(d=>d.open=true));
