@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Calculadora de juros compostos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Simule juros compostos com aportes que mudam a cada ano, acompanhe fundos imobiliários e veja quanto sua carteira pode render.">
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="estilo.css">
+<script src="tema.js"></script>
+</head>
+<body>
+<nav class="tabs" aria-label="Seções"><div><a href="#juros-compostos" id="ta"><span>Juros compostos</span><em>Juros</em></a><a href="#fundos" id="tb2"><span>Fundos imobiliários</span><em>Fundos</em></a><a href="#carteira" id="tc"><span>Minha carteira</span><em>Carteira</em></a></div><button type="button" id="cor"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="lua" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><button type="button" id="per" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm" aria-label="Perfil"></button>
+<div id="pm" role="dialog" aria-label="Perfil" tabindex="-1" hidden><p id="pn"></p><p class="hint" id="pi"></p><div id="pin"></div><a class="go" id="psite" href="https://simulador-investimentos-nine.vercel.app/" target="_blank" rel="noopener" hidden>Abrir o site com login</a><p class="err" id="pe2" role="alert"></p><a class="go" id="phi" href="#historico" hidden>Meu histórico</a><button type="button" class="lnk" id="pout" hidden>Sair</button><button type="button" class="ap" id="pdel" hidden>Apagar minha conta</button><div id="pdz" hidden><p>Isso apaga sua conta aqui e tudo que você registrou. Não dá para desfazer.</p><div class="row" style="margin-top:10px"><button type="button" class="lnk" id="pdn">Cancelar</button><button type="button" class="lnk" id="pds" style="color:var(--err);border-color:var(--err)">Apagar tudo</button></div></div></div></nav>
+<div id="jb" class="jb" role="status" hidden><p id="jbt"></p><div class="row"><button type="button" class="go" id="jbs">Trazer para minha conta</button><button type="button" class="lnk" id="jbn">Não são meus</button></div></div>
+<main id="juros">
+<section class="band top"><div class="in">
+<h1>Calculadora de juros compostos</h1>
+<p class="lead">Simule quanto seu dinheiro rende, inclusive quando você passa a investir mais a cada ano.</p>
+<div class="cols">
+<form id="form" novalidate>
+  <div id="cen" hidden>
+    <span class="t">Cenário que você está editando</span>
+    <div class="seg full"><button type="button" id="c0"></button><button type="button" id="c1"></button></div>
+    <label class="t" for="nome" style="margin-top:12px">Nome deste cenário</label><div class="f"><input id="nome" maxlength="24" autocomplete="off"></div>
+  </div>
+  <div><span class="t" id="ml">O que você quer descobrir?</span>
+    <div class="seg full" role="group" aria-labelledby="ml"><button type="button" data-m="total">Quanto terei</button><button type="button" data-m="aporte">Quanto investir</button><button type="button" data-m="prazo">Quanto tempo</button></div></div>
+  <div id="bmeta"><label class="t" for="meta">Quero juntar</label><div class="f"><span>R$</span><input id="meta" inputmode="decimal" autocomplete="off"></div></div>
+  <div class="two">
+    <div><label class="t" for="ini">Valor inicial</label><div class="f"><span>R$</span><input id="ini" inputmode="decimal" autocomplete="off"></div></div>
+    <div id="bap"><label class="t" for="ap">Aporte mensal</label><div class="f"><span>R$</span><input id="ap" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="tx">Taxa de juros</label><div class="f"><input id="tx" inputmode="decimal" autocomplete="off"><select id="txu" aria-label="Unidade da taxa"><option value="a">% ao ano</option><option value="m">% ao mês</option></select></div></div>
+    <div id="bpz"><label class="t" for="pz">Prazo</label><div class="f"><input id="pz" inputmode="numeric" autocomplete="off"><select id="pzu" aria-label="Unidade do prazo"><option value="a">anos</option><option value="m">meses</option></select></div></div>
+  </div>
+  <div class="jt"><label for="hist"><input type="checkbox" id="hist"><span>Somar o que já tenho guardado (opcional)</span></label><div id="jtb" hidden></div></div>
+  <div><label class="t" for="ir">Imposto de renda</label><div class="f"><select id="ir" class="w"><option value="0">Não descontar (LCI, LCA, poupança)</option><option value="1">Descontar (CDB, Tesouro Direto)</option></select></div></div>
+  <p class="err" id="err" role="alert"></p>
+  <fieldset>
+    <legend><h2>Reajuste anual (opcional)</h2></legend>
+    <p class="hint" id="yh">Vai investir mais depois de um tempo? Adicione o ano e o novo valor por mês.</p>
+    <div class="yrs" id="yrs"></div>
+    <button type="button" class="lnk add" id="add">+ Adicionar reajuste anual</button>
+  </fieldset>
+  <fieldset>
+    <legend><h2>Ajustes automáticos (opcional)</h2></legend>
+    <div class="two">
+      <div><label class="t" for="rj">Reajuste do aporte</label><div class="f"><input id="rj" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
+      <div><label class="t" for="inf">Inflação</label><div class="f"><input id="inf" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
+    </div>
+    <p class="hint">O reajuste em % vale para os anos sem um valor definido acima. A inflação mostra quanto o total valeria em dinheiro de hoje.</p>
+  </fieldset>
+  <div class="row"><button type="button" class="lnk add" id="cmp">+ Comparar com outro cenário</button><button type="button" class="lnk" id="del">Remover este cenário</button><button type="button" class="lnk" id="rst">Voltar ao exemplo</button></div>
+</form>
+<div class="res">
+  <p id="when"></p>
+  <p class="num big" id="tot"></p>
+  <p class="gain" id="gain" aria-live="polite"></p>
+  <div class="figs" id="figs"></div>
+  <div class="ch"><svg id="svg" role="img" aria-label="Patrimônio ao fim de cada ano, dividido em valor investido e juros. Os mesmos números estão na tabela abaixo."></svg><div id="tip" hidden></div></div>
+</div>
+</div></div></section>
+
+<section class="band cmpb" id="comp" hidden><div class="in">
+  <h2>Comparação dos cenários</h2><p id="cw"></p>
+  <div id="bars"></div><table id="ct"></table>
+</div></section>
+<section class="band evo"><div class="in">
+  <div class="hd"><h2>Evolução do investimento</h2>
+    <div class="row"><div class="seg"><button type="button" id="va" aria-pressed="true">Ano a ano</button><button type="button" id="vm" aria-pressed="false">Mês a mês</button></div>
+    <button type="button" class="lnk" id="cp">Copiar tabela</button></div></div>
+  <div class="scroll" tabindex="0" aria-label="Tabela de evolução"><table id="tb"></table></div>
+  <p class="note">Cada aporte entra no fim do mês e a taxa fica igual durante todo o prazo. O imposto segue a tabela regressiva da renda fixa: de 22,5% a 15% sobre os juros, contando o prazo de cada aporte separadamente até o resgate. Taxas de corretagem e custódia não entram. É uma simulação, não uma promessa de rendimento.</p>
+</div></section>
+</main>
+<main id="bolsa" class="b" hidden>
+<section class="band"><div class="in">
+<h1>Fundos imobiliários</h1>
+<p class="lead">Escolha um fundo e veja quanto ele pagaria com o valor que você quer investir.</p>
+<p id="bst" role="status">Carregando cotações…</p>
+<div class="cols">
+ <div>
+  <div class="hdr"><span>Fundo</span><span>Preço de 1 cota</span><span>Rende ao ano</span></div>
+  <div id="lista"></div>
+  <button type="button" class="lnk add" id="nab" style="margin-top:14px">+ Adicionar outro fundo</button>
+  <form id="novo" hidden novalidate>
+   <div><label class="t" for="nt">Código</label><div class="f"><input id="nt" maxlength="8" autocomplete="off" placeholder="HGLG11"></div></div>
+   <div class="two"><div><label class="t" for="np">Preço da cota</label><div class="f"><span>R$</span><input id="np" inputmode="decimal" autocomplete="off"></div></div>
+   <div><label class="t" for="nd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="nd" inputmode="decimal" autocomplete="off"></div></div></div>
+   <p class="err" id="ne" role="alert"></p>
+   <div class="row"><button type="submit" class="lnk">Salvar fundo</button><button type="button" class="lnk" id="nc">Cancelar</button></div>
+  </form>
+  <form class="box" id="bf" novalidate>
+   <h2 id="bt"></h2>
+   <div class="pz"><div class="two">
+    <div><label class="t" for="bp">Preço da cota</label><div class="f"><span>R$</span><input id="bp" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="bd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="bd" inputmode="decimal" autocomplete="off"></div></div>
+   </div><p class="hint" id="bem"></p><button type="button" class="lnk" id="bor" hidden>Voltar ao preço original</button></div>
+   <div class="two">
+    <div><label class="t" for="bini">Investir agora</label><div class="f"><span>R$</span><input id="bini" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="bapo">Aporte mensal</label><div class="f"><span>R$</span><input id="bapo" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="banos">Prazo</label><div class="f"><input id="banos" inputmode="numeric" autocomplete="off"><span>anos</span></div></div>
+    <div><label class="t" for="bval">Valorização</label><div class="f"><input id="bval" inputmode="text" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
+   </div>
+   <label class="ck"><input type="checkbox" id="bre"> Reinvestir o que receber</label>
+   <p class="err" id="be" role="alert"></p>
+   <div><label class="t" for="bq">Quero receber por mês</label><div class="f"><span>R$</span><input id="bq" inputmode="decimal" autocomplete="off"></div></div>
+   <p class="hint" id="bqr"></p>
+   <button type="button" class="lnk" id="bx" hidden>Remover este fundo</button>
+  </form>
+ </div>
+ <div class="res">
+  <p id="bw"></p><p class="num big" id="btot"></p><p class="gain" id="bg" aria-live="polite"></p>
+  <div class="figs" id="bfig"></div>
+  <h3>Renda por mês ao fim de cada ano</h3>
+  <div id="bbar" role="img" aria-label="Renda mensal estimada ao fim de cada ano. Os números estão na tabela abaixo."></div><div id="bax" aria-hidden="true"></div>
+  <h3>Sobre o fundo</h3><div class="figs" id="bind" style="margin-top:10px"></div>
+  <p class="warn" id="bdv" style="margin-top:16px" hidden></p>
+ </div>
+</div></div></section>
+<section class="band evo"><div class="in"><h2 style="font-size:clamp(26px,3vw,36px);margin-bottom:16px">Comparar fundos</h2>
+<div class="k3"><div><label class="t" for="k1">Fundo 1</label><div class="f"><select id="k1" class="w"></select></div></div><div><label class="t" for="k2">Fundo 2</label><div class="f"><select id="k2" class="w"></select></div></div><div><label class="t" for="k3">Fundo 3</label><div class="f"><select id="k3" class="w"></select></div></div></div>
+<table id="kt"></table><p class="note">P/VP abaixo de 1 quer dizer que a cota custa menos que o patrimônio do fundo. Pode ser desconto ou sinal de problema, então veja também o preço em 12 meses.</p></div></section>
+<section class="band evo"><div class="in"><h2 style="font-size:clamp(26px,3vw,36px);margin-bottom:16px">Ano a ano</h2>
+<div class="scroll" tabindex="0" aria-label="Tabela ano a ano"><table id="btb"></table></div>
+<p class="note">A simulação supõe que o fundo continue pagando a mesma porcentagem do preço que pagou nos últimos 12 meses, dividida em partes iguais por mês. Na prática, o preço e os pagamentos sobem e descem. Compras são só de cotas inteiras; o troco fica para o mês seguinte. Impostos e corretagem não entram: os rendimentos em geral são isentos para pessoa física, mas a venda da cota com lucro paga 20%. A lista serve de exemplo e não é recomendação de compra.</p></div></section>
+</main>
+<main id="carteira" class="b" hidden>
+<section class="band"><div class="in">
+<h1>Minha carteira</h1>
+<p class="lead">Registre suas compras e o que você recebeu, e acompanhe quanto vale e quanto rende.</p>
+<p id="cst" role="status">Carregando sua carteira…</p>
+<div class="cols">
+ <form class="box" id="cf" style="margin-top:0" novalidate>
+  <h2 id="ch">Registrar compra</h2>
+  <div class="two">
+   <div><label class="t" for="cop">Operação</label><div class="f"><select id="cop" class="w"><option value="C">Compra</option><option value="V">Venda</option></select></div></div>
+   <div><label class="t" for="cda">Data</label><div class="f"><input type="date" id="cda"></div></div>
+  </div>
+  <div><label class="t" for="csel">Fundo</label><div class="f"><select id="csel" class="w"></select></div></div>
+  <div class="two">
+   <div><label class="t" for="cq">Quantidade</label><div class="f"><input id="cq" inputmode="numeric" autocomplete="off"></div></div>
+   <div><label class="t" for="cv">Preço de 1 cota</label><div class="f"><span>R$</span><input id="cv" inputmode="decimal" autocomplete="off"></div></div>
+  </div>
+  <p class="hint" id="cht"></p><p class="err" id="ce" role="alert"></p>
+  <div class="row"><button class="go" id="cs">Salvar compra</button><button type="button" class="lnk" id="cc" hidden>Cancelar</button></div>
+  <p class="hint">Não achou o fundo? Cadastre na aba <a href="#fundos" style="color:var(--lime)">Fundos imobiliários</a>.</p>
+ </form>
+ <div class="res">
+  <div id="cz"><p class="num" style="font-size:clamp(28px,4vw,42px)">Sua carteira está vazia</p><p class="gain" style="margin-top:12px">Escolha um fundo, diga quantas cotas comprou e quanto pagou. O total e a renda mensal aparecem aqui.</p></div>
+  <div id="cr" hidden><p id="cw2">Sua carteira rende por mês cerca de</p><p class="num big" id="ctot"></p><p class="gain" id="cg"></p><div class="figs" id="cfig"></div></div>
+  <div id="cundo" class="undo" role="status"></div>
+  <div id="cl"></div>
+ </div>
+</div></div></section>
+
+<section class="band sec"><div class="in"><h2>Meta e lembrete</h2><div class="par">
+ <form class="box" id="gf" novalidate>
+  <h2>Meta de renda</h2>
+  <div><label class="t" for="gv">Quero receber por mês</label><div class="f"><span>R$</span><input id="gv" inputmode="decimal" autocomplete="off" placeholder="100,00"></div></div>
+  <div id="gr" hidden><p class="big2" id="gp"></p><div class="bar" style="margin:10px 0"><i id="gb"></i></div><p id="gt"></p></div>
+  <p class="err" id="ge" role="alert"></p>
+  <div class="row"><button class="go">Salvar meta</button></div>
+ </form>
+ <form class="box" id="lf" novalidate>
+  <h2>Lembrete de depósito</h2>
+  <div id="lr" hidden><p class="big2" id="lp"></p><p id="lt" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button type="button" class="lnk" id="lok">Já depositei</button></div></div>
+  <div class="two">
+   <div><label class="t" for="ldia">Dia do mês</label><div class="f"><select id="ldia" class="w"></select></div></div>
+   <div><label class="t" for="lhora">Horário</label><div class="f"><input type="time" id="lhora"></div></div>
+  </div>
+  <div><label class="t" for="lval">Quanto depositar (opcional)</label><div class="f"><span>R$</span><input id="lval" inputmode="decimal" autocomplete="off"></div></div>
+  <p class="err" id="le" role="alert"></p>
+  <div class="row"><button type="button" class="go" id="gin" hidden>Enviar para minha Agenda</button><a class="go" id="lag" target="_blank" rel="noopener">Adicionar à Google Agenda</a><button class="lnk" id="lsv">Salvar só aqui</button></div>
+  <div id="glg" hidden><p><strong>Faça login para usar o lembrete automático</strong></p><p class="hint" style="margin:4px 0 12px">O lembrete vai para a Agenda da conta em que você entrar.</p><div id="glb"></div></div>
+  <div id="goo" hidden><p class="hint" id="gst" role="status"></p><button type="button" class="lnk" id="gout" style="margin-top:10px" hidden>Remover da Agenda</button></div>
+  <p class="hint" id="lhi">A Agenda abre com o lembrete mensal preenchido: é só salvar. Para receber também no Gmail, troque "Notificação" por "E-mail" antes de salvar.</p>
+ </form>
+</div></div></section>
+
+<section class="band sec"><div class="in"><h2>Rendimentos recebidos</h2><div class="cols">
+ <form class="box" id="pf" novalidate>
+  <h2 id="ph">Registrar rendimento</h2>
+  <div><label class="t" for="psel">Fundo</label><div class="f"><select id="psel" class="w"></select></div></div>
+  <div class="two"><div><label class="t" for="pda">Data que caiu</label><div class="f"><input type="date" id="pda"></div></div>
+  <div><label class="t" for="pva">Valor recebido</label><div class="f"><span>R$</span><input id="pva" inputmode="decimal" autocomplete="off"></div></div></div>
+  <p class="hint" id="pht"></p><p class="err" id="pe" role="alert"></p>
+  <div class="row"><button class="go" id="psv">Salvar rendimento</button></div>
+ </form>
+ <div><div class="figs" id="pfig" style="margin-top:0;border:0;padding:0"></div>
+  <div id="pgr" hidden><h3>Últimos 12 meses</h3><div class="pbar" id="pbar" role="img" aria-label="Rendimentos recebidos por mês. Os valores estão na lista abaixo."></div><div class="pax" id="pax"></div></div>
+  <div id="pundo" class="undo" role="status"></div><div id="pl" style="margin-top:12px"></div><button type="button" class="lnk" id="plm" style="margin-top:14px" hidden></button></div>
+</div></div></section>
+
+<section class="band sec"><div class="in"><p style="margin:0;font-size:17px"><a href="#historico" id="hlk" style="color:var(--lime);font-weight:600"></a></p>
+<p class="note">A renda mensal é uma média: soma o que cada fundo pagou nos últimos 12 meses e divide por 12. O resultado compara o preço de hoje com o preço médio que você pagou, sem impostos e corretagem. Vendas diminuem a quantidade e não mudam o preço médio.</p>
+</div></section>
+</main>
+<main id="historico" class="b" hidden>
+<section class="band"><div class="in">
+<h1>Meu histórico</h1>
+<div id="hfe" hidden><p class="lead">Entre com sua conta para ver quanto você já tem, quanto pode render e todas as suas movimentações.</p><button type="button" class="go" id="hen" style="margin-top:14px">Entrar</button></div>
+<div id="hab"><p class="lead">Quanto você já tem e quanto isso pode render daqui para frente.</p>
+<p style="margin:0 0 20px"><a href="#carteira" style="color:var(--lime)">Voltar para Minha carteira</a></p>
+<p class="vz" id="hv" hidden>Registre um depósito em juros compostos logo abaixo, ou uma compra na Minha carteira, para ver o gráfico.</p>
+<div id="hg" hidden>
+ <div class="hd"><div><p id="hw"></p><p class="num big" id="ht"></p></div>
+ <div class="seg" id="hz" role="group" aria-label="Prazo do gráfico"><button type="button" data-z="1">1 ano</button><button type="button" data-z="5">5 anos</button><button type="button" data-z="10">10 anos</button><button type="button" data-z="20">20 anos</button></div></div>
+ <div class="figs" id="hf"></div>
+ <div class="ch"><svg id="hsv" role="img" aria-label="Projeção do que você já tem, dividida em valor de hoje e rendimento. Os mesmos números estão na tabela abaixo."></svg><div id="htip" class="tip" style="width:250px" hidden></div></div>
+ <details style="margin-top:20px"><summary>Ver os números em tabela</summary><div class="scroll" tabindex="0" aria-label="Tabela da projeção"><table id="htb"></table></div></details>
+ <p class="note">Projeção sem nenhum depósito novo. Os juros compostos seguem a taxa que você informou. Nos fundos, a conta repete o que eles pagaram nos últimos 12 meses, reinveste tudo e mantém o preço da cota. Não desconta impostos e não é promessa de rendimento.</p>
+ <p style="margin:14px 0 0"><button type="button" class="go" id="hsim">Simular com depósitos mensais</button></p>
+</div></div></div></section>
+<div id="hab2">
+<section class="band sec"><div class="in"><h2>Guardado em juros compostos</h2><div class="cols">
+ <form class="box" id="jf" novalidate>
+  <h2 id="jh">Registrar depósito</h2>
+  <div><label class="t" for="jn">Onde está (opcional)</label><div class="f"><input id="jn" maxlength="30" autocomplete="off" placeholder="Caixinha, CDB, Tesouro"></div></div>
+  <div class="two"><div><label class="t" for="jv">Valor depositado</label><div class="f"><span>R$</span><input id="jv" inputmode="decimal" autocomplete="off"></div></div>
+  <div><label class="t" for="jd">Data do depósito</label><div class="f"><input type="date" id="jd"></div></div></div>
+  <div><label class="t" for="jt">Taxa de juros</label><div class="f"><input id="jt" inputmode="decimal" autocomplete="off"><select id="jtu" aria-label="Unidade da taxa do depósito"><option value="a">% ao ano</option><option value="m">% ao mês</option></select></div></div>
+  <p class="hint">Se rende 100% do CDI, use a taxa anual do CDI, que aparece no app do banco.</p>
+  <p class="err" id="je" role="alert"></p>
+  <div class="row"><button class="go" id="js">Salvar depósito</button><button type="button" class="lnk" id="jc" hidden>Cancelar</button></div>
+ </form>
+ <div><div class="figs" id="jfig" style="margin-top:0;border:0;padding:0"></div><div id="jundo" class="undo" role="status"></div><div id="jl" style="margin-top:12px"></div></div>
+</div></div></section>
+<section class="band sec"><div class="in"><h2>Compras e vendas</h2>
+<div id="hundo" class="undo" role="status"></div><p class="err" id="he" role="alert"></p><div id="hl"></div>
+<button type="button" class="lnk" id="hm" style="margin-top:14px" hidden></button>
+</div></section>
+<section class="band sec" id="sd" hidden><div class="in"><h2>Seus dados</h2>
+<p class="hint" style="max-width:62ch;margin-bottom:14px">Baixe uma cópia de tudo que você registrou ou traga de volta uma cópia baixada antes.</p>
+<div class="row"><button type="button" class="lnk" id="dx">Baixar meus dados</button><button type="button" class="lnk" id="di">Trazer uma cópia</button></div><input type="file" id="df" accept="application/json,.json" hidden aria-label="Arquivo com a cópia dos dados">
+<p class="hint" id="dm" role="status" style="margin-top:10px"></p></div></section></div>
+</main>
+
+
+
+<footer class="pe" id="pe0"><span>Simulação para estudo, não é recomendação de investimento.</span><a href="privacidade.html">Privacidade</a></footer>
+<script src="config.js"></script>
+<script src="calculo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{"consultado":"2026-12-28","fonte":"Investidor10","ativos":[
+{"t":"MXRF11","n":"Maxi Renda","tipo":"FII","seg":"Papel / híbrido","p":8.80,"d12":1.19,"pvp":0.95,"v12":4.64,"ult":0.095,"com":"30/11/2026","pag":"14/12/2026"},
+{"t":"GARE11","n":"Guardian Real Estate","tipo":"FII","seg":"Tijolo / híbrido","p":8.00,"d12":1.00,"pvp":0.81,"v12":-1.11,"ult":0.083,"com":"30/11/2026","pag":"07/12/2026"},
+{"t":"CPTS11","n":"Capitânia Securities II","tipo":"FII","seg":"Papel","p":6.76,"d12":1.08,"pvp":0.82,"v12":2.58,"ult":0.09,"com":"14/12/2026","pag":"21/12/2026"},
+{"t":"VGHF11","n":"Valora Hedge Fund","tipo":"FII","seg":"Papel / híbrido","p":3.95,"d12":0.78,"pvp":0.49,"v12":-38.18,"ult":0.055,"com":"30/11/2026","pag":"07/12/2026"},
+{"t":"XPML11","n":"XP Malls","tipo":"FII","seg":"Shoppings","p":91.08,"d12":10.80,"pvp":0.87,"v12":-7.15,"ult":0.80,"com":"16/12/2026","pag":"23/12/2026"},
+{"t":"VISC11","n":"Vinci Shopping Centers","tipo":"FII","seg":"Shoppings","p":104.34,"d12":10.05,"pvp":0.89,"v12":3.97,"ult":0.84,"com":"30/11/2026","pag":"14/12/2026"},
+{"t":"KNCR11","n":"Kinea Rendimentos","tipo":"FII","seg":"Papel","p":104.10,"d12":13.58,"pvp":1.02,"v12":11.08,"ult":1.00,"com":"30/11/2026","pag":"11/12/2026"}
+]}
