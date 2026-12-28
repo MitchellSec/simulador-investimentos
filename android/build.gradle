@@ -5,11 +5,11 @@ plugins {
 def site = 'simulador-investimentos-nine.vercel.app'
 
 android {
-    namespace 'br.com.mitchellsec.simulador'
+    namespace 'br.com.mitchellsec.rendai'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'br.com.mitchellsec.simulador'
+        applicationId 'br.com.mitchellsec.rendai'
         minSdk 26
         targetSdk 35
         versionCode appCodigo as int

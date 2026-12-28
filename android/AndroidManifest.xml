@@ -6,7 +6,7 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/icone"
-        android:label="Simulador"
+        android:label="Rendaí"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar">
 
@@ -17,7 +17,7 @@
         <activity
             android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
             android:exported="true"
-            android:label="Simulador">
+            android:label="Rendaí">
 
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
