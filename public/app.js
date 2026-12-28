@@ -234,7 +234,7 @@ function rendaFixa(){
   const k=e.h+'|'+TEM.ok+JSON.stringify(TEM.por); if($('rjb').dataset.k!==k){$('rjb').dataset.k=k;const a=document.activeElement?.dataset?.rx;$('rjb').innerHTML=escolhas(e.h,'rx',FIXA);if(a)$('rjb').querySelector(`[data-rx=${a}]`)?.focus()}
   const ja=jaDe(e.h,FIXA), ini0=ler(e.ri)??0, ini=ini0+ja, ap=ler(e.ra)??0, pz=ler(e.rp,1), meses=Math.round(e.rpu==='a'?pz*12:pz), a=ler(e.cdb,1), b=ler(e.lci,1), ruim=x=>!(x>0)||x>300;
   const erro=!TX?'Não consegui buscar as taxas. Recarregue a página.':isNaN(ini)||isNaN(ap)||ini0>1e9||ap>1e8?'Confira os valores: use só números, como 1.500,00.':!(meses>=1&&meses<=720)?'Informe um prazo de até 60 anos.':pct&&ruim(e.t==='cdb'?a:b)?'Informe a porcentagem do CDI, como 100 ou 92,5.':'';
-  $('rfe').textContent=TX||taxasOk?erro:''; $('rfr').hidden=$('rfd').hidden=$('rfc').hidden=$('rfq').hidden=!!erro; if(erro) return;
+  $('rfe').textContent=TX||taxasOk?erro:''; $('rfr').hidden=$('rfd').hidden=$('rfx').hidden=!!erro; if(erro) return;
   const qa=ruim(a)?100:a, qb=ruim(b)?90:b, x=rfConta(e.t,e.t==='cdb'?qa:qb,ini,ap,meses);
   $('rw').textContent=`Valor ${x.imp?'líquido':'final'} em ${prazo(meses)}`; $('rt').textContent=brl(x.v);
   $('rg').textContent='';
@@ -690,7 +690,7 @@ $('lok').onclick=async()=>{const o=STO.config.get('lembrete');try{await grava('c
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.25.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.25.1'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
 const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let n=0; const fila=new Map();
@@ -1112,7 +1112,7 @@ function miniVe(){cancelAnimationFrame(miniT);miniT=requestAnimationFrame(()=>{ 
  addEventListener('scroll',miniVe,{passive:true});addEventListener('resize',miniVe);
  $('mini').onclick=()=>{document.activeElement?.blur();miniAlvo?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 document.querySelectorAll('details.tab').forEach(d=>{d.open=innerWidth>=900});
-addEventListener('beforeprint',()=>document.querySelectorAll('details.tab').forEach(d=>d.open=true));
+addEventListener('beforeprint',()=>document.querySelectorAll('details.tab,#rfx').forEach(d=>d.open=true));
 /* início: o resumo de tudo que a pessoa registrou */
 function inicio(){
   $('ist').hidden=pronto; const tem=TEM.vale>0, nome=String(perfil?.nome||'').trim().split(/\s+/)[0]; $('iola').textContent=nome?`Olá, ${nome}`:'Início';
