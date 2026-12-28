@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application' version '8.10.1'
+}
+
+def site = 'simulador-investimentos-nine.vercel.app'
+
+android {
+    namespace 'br.com.mitchellsec.simulador'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'br.com.mitchellsec.simulador'
+        minSdk 26
+        targetSdk 35
+        versionCode appCodigo as int
+        versionName appVersao
+        // O site lê ?app= para mostrar a tela de login e saber se há um aplicativo mais novo
+        resValue 'string', 'endereco', "https://${site}/?app=${appCodigo}#carteira"
+        resValue 'string', 'vinculo', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${site}\\\"}}]"
+        manifestPlaceholders = [site: site]
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            res.srcDirs = ['res']
+        }
+    }
+
+    signingConfigs {
+        lancamento {
+            if (System.getenv('CHAVE_ARQUIVO')) {
+                storeFile file(System.getenv('CHAVE_ARQUIVO'))
+                storePassword System.getenv('CHAVE_SENHA')
+                keyAlias 'simulador'
+                keyPassword System.getenv('CHAVE_SENHA')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('CHAVE_ARQUIVO')) signingConfig signingConfigs.lancamento
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Abre o site em tela cheia pelo Chrome (Trusted Web Activity), onde o login do Google funciona
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}
