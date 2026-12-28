@@ -307,6 +307,7 @@ $('cenv').onclick=()=>{umSo();semCamada('cen');$('form').scrollIntoView({block:'
 $('cmp').onclick=()=>{camada('cen',umSo);S.cen.push({...structuredClone(C),nome:'Cenário B'});S.cur=1;fill();$('nome').focus();$('nome').select()};
 $('del').onclick=()=>{const v=guardaSim(),n=nomeDe(S.cur);S.cen.splice(S.cur,1);S.cur=0;fill();semCamada('cen');$('cmp').focus();avisa(`${n} removido.`,v)};
 $('rst').onclick=()=>{const v=guardaSim(),a=S.auto,t=S.antes;S={...zero(),b:S.b};fill();baseia();semCamada('cen');avisa('Voltou ao exemplo.',()=>{S.auto=a;if(t)S.antes=t;else delete S.antes;v()})};
+$('bvs').onclick=e=>{const v=e.target.closest('[data-bv]')?.dataset.bv;if(v){S.b.bv=v;bolsa();save()}};
 $('va').onclick=()=>{S.view='a';table();save()};
 $('vm').onclick=()=>{S.view='m';table();save()};
 $('cp').onclick=async()=>{const b=$('cp');try{await copiaTxt(T.map(r=>r.join('\t')).join('\n'));b.textContent='Copiada'}catch{b.textContent='Não foi possível copiar'}setTimeout(()=>b.textContent='Copiar tabela',2000)};
@@ -352,10 +353,14 @@ function bolsa(){
   $('bfig').innerHTML=[['Preço de 1 cota',brl(p)],['1 cota rende por mês','≈ '+brl3(Math.round(cu*1e4)/1e4)],['Patrimônio no fim',brl(f.total)],['Você investiu',brl(f.investido)],[S.b.bre?'Recebido e reinvestido':'Recebido no período',brl(f.recebido)],[inteiro?'Ações no fim':'Cotas no fim',nc(f.cotas)]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
   const dt=[['Rende ao ano (12 meses)',pct(Math.round(d/p*1e4)/100)]]; if(a.ult)dt.push(['Último pagamento',brl3(a.ult)]); if(a.com)dt.push(['Quem tinha até',a.com]); if(a.pag)dt.push(['Data do pagamento',a.pag]); if(a.pvp)dt.push(['Preço sobre patrimônio (P/VP)',(a.pvp*p/a.p).toLocaleString('pt-BR',{maximumFractionDigits:2})]); if(a.v12!=null)dt.push(['Preço em 12 meses',(a.v12>0?'+':'')+pct(a.v12)]); if(a.seg)dt.push([a.tipo==='Ação'?'Setor':'Tipo de fundo',a.seg]);
   $('bind').innerHTML=dt.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('');
-  const Y=L.filter(x=>x.m&&x.m%12===0), mx=Math.max(...Y.map(y=>y.renda),.01), ev=Math.max(1,Math.ceil(Y.length/6)), mostra=k=>(Y.length-1-k)%ev===0;
-  $('bbar').innerHTML=Y.map((y,k)=>`<div title="Ano ${k+1}: ${brl(y.renda)} por mês">${mostra(k)?`<span style="margin:${k===Y.length-1?'0 0 0 -60px;text-align:right':'0 -30px'}">${y.renda<100?num(y.renda):short(Math.round(y.renda))}</span>`:''}<i style="height:${y.renda/mx*85}%"></i></div>`).join('');
-  $('bax').innerHTML=Y.map((_,k)=>`<span>${mostra(k)?k+1:''}</span>`).join('');
-  $('btb').innerHTML=`<thead><tr>${['Ano',inteiro?'Ações':'Cotas','Renda por mês','Total investido','Total recebido','Patrimônio'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${Y.map((y,k)=>`<tr><td>${k+1}</td><td>${nc(y.cotas)}</td><td>${brl(y.renda)}</td><td>${brl(y.investido)}</td><td>${brl(y.recebido)}</td><td>${brl(y.total)}</td></tr>`).join('')}</tbody>`;
+  const mes=S.b.bv==='m', Y=L.filter(x=>x.m&&(mes||x.m%12===0)), un=mes?'Mês':'Ano', num1=y=>mes?y.m:y.m/12;
+  document.querySelectorAll('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.bv==='m')===mes));
+  // no gráfico cabem até 120 barras: prazos longos mostram um mês a cada 2, 3 ou 4
+  const salto=Math.ceil(Y.length/120), G=Y.filter((_,i)=>(Y.length-1-i)%salto===0), mx=Math.max(...G.map(y=>y.renda),.01), ev=mes&&Y.length>=24?Math.max(1,Math.round(Math.ceil(Y.length/72)*12/salto)):Math.max(1,Math.ceil(G.length/6)), mostra=i=>(G.length-1-i)%ev===0&&(!mes||i>=ev/2||i===G.length-1);
+  const fino=G.length>14, fim='0 0 0 -60px;text-align:right'; $('bbar').classList.toggle('fino',G.length>40); $('bax').classList.toggle('fino',G.length>40);
+  $('bbar').innerHTML=G.map((y,i)=>`<div title="${un} ${num1(y)}: ${brl(y.renda)} por mês">${mostra(i)?`<span style="margin:${fino||i===G.length-1?fim:'0 -30px'}">${y.renda<100?num(y.renda):short(Math.round(y.renda))}</span>`:''}<i style="height:${y.renda/mx*85}%"></i></div>`).join('');
+  $('bax').innerHTML=G.map((y,i)=>`<span>${mostra(i)?`<b style="margin:${i<G.length-1?'0 -30px':fino?fim:'0'}">${num1(y)}</b>`:''}</span>`).join('');
+  $('btb').innerHTML=`<thead><tr>${[un,inteiro?'Ações':'Cotas','Renda por mês','Total investido','Total recebido','Patrimônio'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${Y.map(y=>`<tr><td>${num1(y)}</td><td>${nc(y.cotas)}</td><td>${brl(y.renda)}</td><td>${brl(y.investido)}</td><td>${brl(y.recebido)}</td><td>${brl(y.total)}</td></tr>`).join('')}</tbody>`;
 }
 const brl3=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:4});
 function campos(){const a=sel();if(!a)return;BID.forEach(i=>$(i).value=S.b[i]||'');$('bre').checked=S.b.bre;const o=S.b.pr[a.t]||{};$('bp').value=o.bp??num(a.p);$('bd').value=o.bd??num(a.d12)}
@@ -670,7 +675,7 @@ $('lok').onclick=async()=>{const o=STO.config.get('lembrete');try{await grava('c
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.22.1'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.23.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
 const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let n=0; const fila=new Map();

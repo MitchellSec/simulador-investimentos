@@ -161,13 +161,14 @@
  <div class="res">
   <p id="bw"></p><p class="num big" id="btot"></p><p class="gain" id="bg" aria-live="polite"></p>
   <div class="figs" id="bfig"></div>
-  <h3>Renda mensal por ano</h3>
-  <div id="bbar" role="img" aria-label="Renda mensal estimada ao fim de cada ano. Os números estão na tabela abaixo."></div><div id="bax" aria-hidden="true"></div>
+  <h3>Renda mensal</h3>
+  <div class="seg" id="bvs" role="group" aria-label="Mostrar a renda"><button type="button" data-bv="a">Ano a ano</button><button type="button" data-bv="m">Mês a mês</button></div>
+  <div id="bbar" role="img" aria-label="Renda mensal estimada ao longo do prazo. Os números estão na tabela abaixo."></div><div id="bax" aria-hidden="true"></div>
   <h3>Sobre o fundo</h3><div class="figs" id="bind" style="margin-top:10px"></div>
   <p class="warn" id="bdv" style="margin-top:16px" hidden></p>
  </div>
 </div>
-<details class="mais tab" style="margin-top:28px"><summary>Ver ano a ano</summary><div class="scroll" tabindex="0" aria-label="Tabela ano a ano"><table id="btb"></table></div></details>
+<details class="mais tab" style="margin-top:28px"><summary>Ver os números em tabela</summary><div class="scroll" tabindex="0" aria-label="Tabela da renda do fundo"><table id="btb"></table></div></details>
 <details class="mais nt"><summary>Como calculamos</summary><p class="note" id="bfo"></p><p class="note" style="margin-top:12px">A simulação supõe que o fundo continue pagando a mesma porcentagem do preço que pagou nos últimos 12 meses, dividida em partes iguais por mês. Na prática, o preço e os pagamentos sobem e descem. Compras são só de cotas inteiras; o troco fica para o mês seguinte. Impostos e corretagem não entram: os rendimentos em geral são isentos para pessoa física, mas a venda da cota com lucro paga 20%. A lista serve de exemplo e não é recomendação de compra.</p></details></div>
 <div data-f="cmp" hidden>
 <div class="k3"><div><label class="t" for="k1">Fundo 1</label><div class="f"><select id="k1" class="w"></select></div></div><div><label class="t" for="k2">Fundo 2</label><div class="f"><select id="k2" class="w"></select></div></div><div><label class="t" for="k3">Fundo 3</label><div class="f"><select id="k3" class="w"></select></div></div></div>
