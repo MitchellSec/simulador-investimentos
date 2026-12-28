@@ -181,7 +181,7 @@ let cabeJa=0; const cabeLogo=()=>{cancelAnimationFrame(cabeJa);cabeJa=requestAni
 /* ---------- tema ---------- */
 const claro=()=>document.documentElement.dataset.cor==='claro';
 function rotulo(){const t=claro()?'Mudar para o tema escuro':'Mudar para o tema claro';$('cor').setAttribute('aria-label',t);$('cor').title=t;document.querySelector('meta[name=theme-color]')?.setAttribute('content',claro()?'#ffffff':'#000000')}
-$('cor').onclick=()=>{const c=!claro();if(c)document.documentElement.dataset.cor='claro';else delete document.documentElement.dataset.cor;try{localStorage.setItem('juros-cor',c?'claro':'escuro')}catch{}rotulo();if(!$('pm').hidden)botaoGoogle();gBotoes();telaApp()};rotulo();
+$('cor').onclick=()=>{const c=!claro();if(c)document.documentElement.dataset.cor='claro';else delete document.documentElement.dataset.cor;try{localStorage.setItem('juros-cor',c?'claro':'escuro')}catch{}rotulo();if(!$('pm').hidden)botaoGoogle();gBotoes();telaApp();if(NAT)NAT('cor',{claro:claro()})};rotulo();
 
 /* ---------- taxas de hoje e comparação ---------- */
 let TX=null;
@@ -245,7 +245,10 @@ $('rff').addEventListener('click',e=>{const {rt,q}=e.target.dataset,x=rfE();if(r
 $('rgr').onclick=()=>{const e=rfE();vaiPara('inv',()=>{if(!logado())return;trocaTipo(e.t[0]);modoJ(null);$('jv').value=e.ri;$('jt').value=e.t==='pou'?String(TX.poupanca).replace('.',','):e.t==='tes'?String(TX.selic).replace('.',','):e[e.t];$('jtu').value=e.t==='pou'?'m':e.t==='tes'?'a':'c';abreForm('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true})})};
 
 /* ---------- PDF e compartilhar (só no site) ---------- */
-$('pdf').onclick=()=>window.print();
+$('pdf').onclick=()=>NAT?NAT('imprimir'):window.print();
+const copiaTxt=async t=>{if(NAT)await NAT('copiar',{texto:t});else await navigator.clipboard.writeText(t)};
+async function baixa(nome,mime,texto){if(NAT){const r=await NAT('salvar',{nome,mime,texto});return !!r.ok}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:mime}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return true}
 let corAntes=null;
 addEventListener('beforeprint',()=>{
   corAntes=document.documentElement.dataset.cor||''; document.documentElement.dataset.cor='claro';
@@ -269,9 +272,9 @@ $('sbk').onclick=()=>{delete S.antes;avisoLink();save()};
 addEventListener('hashchange',()=>{if(abreLink()){fill();avisoLink();aba()}});
 $('shr').onclick=async()=>{const b=$('shr'),url=linkSim(),t=$('when').textContent+' '+$('tot').textContent+'.',diz=x=>{b.textContent=x;setTimeout(()=>b.textContent='Compartilhar',2500)};
   if(R?.ja) return diz2(url);
-  try{if(navigator.share)await navigator.share({title:'Simulação de investimento',text:t,url});else{await navigator.clipboard.writeText(url);diz('Link copiado')}}catch(e){if(e.name!=='AbortError')diz('Não foi possível')}};
+  try{if(NAT)await NAT('compartilhar',{texto:t+' '+url});else if(navigator.share)await navigator.share({title:'Simulação de investimento',text:t,url});else{await copiaTxt(url);diz('Link copiado')}}catch(e){if(e.name!=='AbortError')diz('Não foi possível')}};
 // com o guardado somado, o total revelaria quanto a pessoa tem: vai só o link
-async function diz2(url){const b=$('shr');try{if(navigator.share)await navigator.share({title:'Simulação de investimento',url});else{await navigator.clipboard.writeText(url);b.textContent='Link copiado';setTimeout(()=>b.textContent='Compartilhar',2500)}}catch{}}
+async function diz2(url){const b=$('shr');try{if(NAT)await NAT('compartilhar',{texto:url});else if(navigator.share)await navigator.share({title:'Simulação de investimento',url});else{await copiaTxt(url);b.textContent='Link copiado';setTimeout(()=>b.textContent='Compartilhar',2500)}}catch{}}
 
 /* ---------- eventos ---------- */
 $('form').addEventListener('submit',e=>e.preventDefault());
@@ -293,7 +296,7 @@ $('del').onclick=()=>{S.cen.splice(S.cur,1);S.cur=0;fill();$('cmp').focus()};
 $('rst').onclick=()=>{S={...zero(),b:S.b};fill();baseia()};
 $('va').onclick=()=>{S.view='a';table();save()};
 $('vm').onclick=()=>{S.view='m';table();save()};
-$('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText(T.map(r=>r.join('\t')).join('\n'));b.textContent='Copiada'}catch{b.textContent='Não foi possível copiar'}setTimeout(()=>b.textContent='Copiar tabela',2000)};
+$('cp').onclick=async()=>{const b=$('cp');try{await copiaTxt(T.map(r=>r.join('\t')).join('\n'));b.textContent='Copiada'}catch{b.textContent='Não foi possível copiar'}setTimeout(()=>b.textContent='Copiar tabela',2000)};
 $('svg').addEventListener('pointermove',tip);$('svg').addEventListener('pointerdown',tip);
 $('svg').addEventListener('pointerleave',()=>{$('tip').hidden=true;document.querySelectorAll('#svg g').forEach(g=>g.style.opacity=1)});
 
@@ -653,14 +656,18 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.18.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.19.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
+// Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
+const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let n=0; const fila=new Map();
+  c.onmessage=e=>{let o;try{o=JSON.parse(e.data)}catch{return} const f=fila.get(o.id); if(f){fila.delete(o.id);f(o)}};
+  return (tipo,mais={})=>new Promise(ok=>{fila.set(++n,ok);c.postMessage(JSON.stringify({id:n,tipo,...mais}))})})();
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
-let entCor=null;
+let entCor=null; if(NAT)NAT('cor',{claro:claro()});
 async function telaApp(){
   const v=!!APP&&gTem()&&!perfil; $('ent').hidden=!v; document.documentElement.style.overflow=v?'hidden':''; if(!v){entCor=null;return} if(entCor===claro()) return; entCor=claro();
-  try{await gInicia();$('entb').textContent='';google.accounts.id.renderButton($('entb'),gEstilo(280))}catch(e){entCor=null;$('ente').textContent=e.message}
+  try{await gBotao($('entb'),280)}catch(e){entCor=null;$('ente').textContent=e.message}
 }
 /* login opcional com Google: só na versão hospedada, onde config.js define o GOOGLE_CLIENT_ID */
 // Escopo mínimo: criar uma agenda própria e mexer só nela. O token fica na memória e expira sozinho.
@@ -677,6 +684,7 @@ function gTexto(){const l=STO.config.get('lembrete');return STO.config.get('goog
 function gScript(){return new Promise((ok,erro)=>{if(window.google?.accounts?.id)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>erro(Error('Não consegui abrir o login do Google. Veja se algum bloqueador está ativo.'));document.head.append(s)})}
 function gToken(escopo=G_ESCOPO){
   const t=gTok[escopo]; if(t&&t.ate>Date.now()) return Promise.resolve(t.v);
+  if(NAT) return NAT('agenda',{email:perfil?.email||''}).then(r=>{if(!r.token)throw Error('Sem a permissão da Agenda, o lembrete não pode ser criado.');gTok[escopo]={v:r.token,ate:Date.now()+45*6e4};return r.token});
   return new Promise((ok,erro)=>{
     google.accounts.oauth2.initTokenClient({client_id:gId(),scope:escopo,login_hint:perfil?.email,prompt:'',
       callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,escopo))return erro(Error('Sem a permissão da Agenda, o lembrete não pode ser criado.'));gTok[escopo]={v:r.access_token,ate:Date.now()+(r.expires_in-60)*1000};ok(r.access_token)},
@@ -700,29 +708,39 @@ document.addEventListener('pointerdown',e=>{if(!$('pm').hidden&&!e.target.closes
 // Um servidor nunca deve confiar nele sem antes validar a assinatura.
 let gPronto=false;
 function lerJwt(t){const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function gNonce(){const n=hex(crypto.getRandomValues(new Uint8Array(16)));return [n,hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))]}
+async function gBotao(e,w){
+  if(!NAT){await gInicia();e.textContent='';google.accounts.id.renderButton(e,gEstilo(w));return}
+  const b=document.createElement('button'), er=document.createElement('p'); b.type='button';b.className='go';b.textContent='Entrar com o Google';b.style.width='100%';b.style.justifyContent='center';er.className='err';er.setAttribute('role','alert');
+  b.onclick=async()=>{b.disabled=true;er.textContent='';const [n,h]=await gNonce(),r=await NAT('login',{nonce:h});if(r.token)await gEntrou(r.token,n);else if(r.erro!=null||!/cancel+ed by the user/i.test(r.cancelado||'')){er.textContent='O login não foi concluído. Confira a internet e tente de novo.';window.avisaErro?.('login app: '+(r.erro??r.cancelado))}b.disabled=false};
+  e.replaceChildren(b,er);
+}
 async function gInicia(){
   await gScript();
-  if(!gPronto){const nonce=NV?[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''):undefined,nHash=nonce&&[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    if(!gPronto)google.accounts.id.initialize({client_id:gId(),nonce:nHash,callback:async r=>{
-      try{const u=lerJwt(r.credential);perfil={nome:String(u.name||''),email:String(u.email||'')}}catch{$('pe2').textContent='O login não foi concluído. Tente de novo.';return}
+  if(!gPronto){const [nonce,nHash]=NV?await gNonce():[];
+    if(!gPronto)google.accounts.id.initialize({client_id:gId(),nonce:nHash,callback:r=>gEntrou(r.credential,nonce)});gPronto=true}
+}
+async function gEntrou(credential,nonce){
+      try{const u=lerJwt(credential);perfil={nome:String(u.name||''),email:String(u.email||'')}}catch{$('pe2').textContent='O login não foi concluído. Tente de novo.';return}
       const guarda=()=>{try{localStorage.setItem('juros-perfil',JSON.stringify(perfil))}catch{}};
-      if(NV){try{await nvTroca('id_token',{provider:'google',id_token:r.credential,nonce});await nvLiga()}catch{sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');return}}
+      if(NV){try{await nvTroca('id_token',{provider:'google',id_token:credential,nonce});await nvLiga()}catch{sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');return}}
       guarda(); $('pe2').textContent=$('ente').textContent='';sobra();verPerfil();if(!$('pm').hidden){abre(false);$('per').focus({preventScroll:true})}
       if($('pm').hidden&&!$('mper').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
-      else if(!$('pm').hidden)$('pout').focus()}});gPronto=true}
-}
+      else if(!$('pm').hidden)$('pout').focus()}
+
 const gEstilo=w=>({type:'standard',theme:claro()?'outline':'filled_black',size:'large',text:'signin_with',shape:'rectangular',logo_alignment:'left',width:w,locale:'pt-BR'});
 async function botaoGoogle(){
   if(!gTem()||perfil) return;
-  try{await gInicia();$('pin').textContent='';google.accounts.id.renderButton($('pin'),gEstilo(Math.min(282,$('pm').clientWidth-36)))}catch(e){$('pe2').textContent=e.message}
+  try{await gBotao($('pin'),Math.min(282,$('pm').clientWidth-36))}catch(e){$('pe2').textContent=e.message}
 }
 let gCor=null;
 async function botaoCartao(){
   if(gCor===claro()) return; gCor=claro();
-  try{await gInicia();$('glb').textContent='';google.accounts.id.renderButton($('glb'),gEstilo(260))}catch(e){gCor=null;$('glb').textContent=e.message}
+  try{await gBotao($('glb'),260)}catch(e){gCor=null;$('glb').textContent=e.message}
 }
 function sair(msg){
-  const x=ses; perfil=null; gPronto=false; gCor=null; window.google?.accounts?.id?.disableAutoSelect(); for(const k in gTok)delete gTok[k]; try{localStorage.removeItem('juros-perfil')}catch{}
+  const x=ses; perfil=null; gPronto=false; gCor=null; window.google?.accounts?.id?.disableAutoSelect(); if(NAT)NAT('sair'); for(const k in gTok)delete gTok[k]; try{localStorage.removeItem('juros-perfil')}catch{}
   if(x){if(x.ate>Date.now())fetch(NV.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:NV.chave,Authorization:'Bearer '+x.a}}).catch(()=>{});guardaSes(null);COLS=null;pronto=true;['gv','lval','sv','sq'].forEach(i=>$(i).value='');doLocal();$('cst').textContent='Salvo só neste navegador.';formularios();carteira()}
   $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg){if(APP)$('ente').textContent=msg;else{abre(true);$('pe2').textContent=msg;$('pe2').classList.add('feito')}}
 }
@@ -755,7 +773,7 @@ function gEvento(l){
   const u=new URL(linkAgenda(l)).searchParams, [a,b]=u.get('dates').split('/'), d=x=>x.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/,'$1-$2-$3T$4:$5:$6'), z=u.get('ctz');
   return {summary:u.get('text'),description:u.get('details'),start:{dateTime:d(a),timeZone:z},end:{dateTime:d(b),timeZone:z},recurrence:[u.get('recur')],reminders:{useDefault:false,overrides:[{method:'email',minutes:0},{method:'popup',minutes:0}]}};
 }
-async function gFaz(f){$('gin').disabled=$('gout').disabled=true;$('gst').textContent='Enviando…';try{if(!window.google?.accounts?.id)await gScript();await gToken();$('gst').textContent=await f();gFalhou=false}catch(e){gFalhou=true;$('gst').textContent=(e instanceof TypeError?'Sem conexão com o Google.':e.message)+' Se preferir, use o botão "Adicionar à Google Agenda".'}finally{$('gin').disabled=$('gout').disabled=false;gBotoes()}}
+async function gFaz(f){$('gin').disabled=$('gout').disabled=true;$('gst').textContent='Enviando…';try{if(!NAT&&!window.google?.accounts?.id)await gScript();await gToken();$('gst').textContent=await f();gFalhou=false}catch(e){gFalhou=true;$('gst').textContent=(e instanceof TypeError?'Sem conexão com o Google.':e.message)+' Se preferir, use o botão "Adicionar à Google Agenda".'}finally{$('gin').disabled=$('gout').disabled=false;gBotoes()}}
 $('gin').onclick=()=>{
   if(!perfil) return;
   if(!pronto) return; const x=ler($('lval').value); if(x!=null&&(isNaN(x)||x>1e8)) return $('le').textContent='Confira o valor: use só números, como 300,00.'; $('le').textContent='';
@@ -1039,7 +1057,7 @@ $('ras').onchange=resumoAno;
 $('rcs').onclick=()=>{
   const n=v=>v==null?'':String(Math.round(v*100)/100).replace('.',','), cel=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?[\d,]+$/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const L=[...ops().map(o=>[o.data,o.tp==='V'?'Venda':'Compra',o.t,o.q,n(o.v),n(o.q*o.v)]),...[...STO.proventos.values()].map(p=>[p.data,'Dividendo',p.t,'','',n(p.v)]),...[...STO.guardado.values()].flatMap(g=>[[g.data,'Depósito',g.n||nomeTp(g),'','',n(g.v)],...g.rs.map(x=>[x.data,'Resgate',g.n||nomeTp(g),'','',n(x.v)])])].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(l=>[l[0]?dia2(l[0]):'',...l.slice(1)]);
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Data','Tipo','Investimento','Cotas','Preço','Total'],...L].map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=`rendario-movimentacoes-${hoje()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('rmm').textContent=`Planilha baixada com ${L.length} ${L.length===1?'movimentação':'movimentações'}. Abre no Excel e no Google Planilhas.`;
+  baixa(`rendario-movimentacoes-${hoje()}.csv`,'text/csv','\ufeff'+[['Data','Tipo','Investimento','Cotas','Preço','Total'],...L].map(l=>l.map(cel).join(';')).join('\r\n'));$('rmm').textContent=`Planilha baixada com ${L.length} ${L.length===1?'movimentação':'movimentações'}. Abre no Excel e no Google Planilhas.`;
 };
 /* histórico */
 function historico(){
@@ -1103,7 +1121,7 @@ $('cl').onclick=e=>{const d=e.target.dataset;
 /* cópia dos dados */
 $('sd').hidden=!gTem();
 $('dx').onclick=()=>{const l={};for(const k of LISTAS)l[k]=Object.fromEntries([...STO[k]].filter(([i])=>i!=='google').map(([i,{id:_,...d}])=>[i,d]));
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'simulador-investimentos',versao:1,em:hoje(),listas:l},null,2)],{type:'application/json'}));a.download=`rendario-copia-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('dm').textContent='Cópia baixada.'};
+  baixa(`rendario-copia-${hoje()}.json`,'application/json',JSON.stringify({app:'simulador-investimentos',versao:1,em:hoje(),listas:l},null,2)).then(ok=>$('dm').textContent=ok?'Cópia baixada.':'A cópia não foi salva.')};
 $('di').onclick=()=>$('df').click();
 $('df').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!pronto)return;const M=x=>$('dm').textContent=x;let j;
   try{if(f.size>2e6)throw 0;j=JSON.parse(await f.text());if(j?.app!=='simulador-investimentos'||!j.listas)throw 0}catch{return M('Esse arquivo não é uma cópia feita por este site.')}

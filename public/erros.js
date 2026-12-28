@@ -10,6 +10,7 @@
       body: JSON.stringify({ versao: window.VERSAO_APP || '?', mensagem: limpa(msg), onde, tela: location.hash.slice(1, 21).replace(/[^\w-]/g, ''), aparelho: /Android/.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Computador' }),
     }).catch(() => {});
   };
+  window.avisaErro = msg => manda(msg, 'app.js:1:1');
   const linha = t => (String(t).match(/(\w+\.js):(\d+):(\d+)/) || [''])[0];
   addEventListener('error', e => { if (e.message && String(e.filename).startsWith(location.origin)) manda(e.message, linha(`${e.filename}:${e.lineno}:${e.colno}`)); });
   addEventListener('unhandledrejection', e => {
