@@ -377,11 +377,26 @@ $('bor').onclick=()=>{delete S.b.pr[sel().t];campos();bolsa();save();$('bp').foc
 $('bf').addEventListener('focusout',e=>{const t=e.target;if(!['bini','bapo','bq','bp','bd'].includes(t.id))return;const v=ler(t.value);if(v==null||isNaN(v))return;t.value=num(v);if(t.id==='bp'||t.id==='bd'){const o=S.b.pr[sel().t];if(o?.[t.id]!=null)o[t.id]=t.value}else S.b[t.id]=t.value;save()});
 $('bx').onclick=()=>{delete S.b.pr[S.b.sel];S.b.meus=S.b.meus.filter(m=>m.t!==S.b.sel);escolher(BD.ativos[0]?.t)};
 function aba(){const h=location.hash.slice(1),v=h==='baixar'?'baixar':h==='renda-fixa'||h==='cdb'?'rf':h==='fundos'||h==='bolsa'?'bolsa':h==='carteira'||h==='historico'||h==='inicio'?h:'juros'; $('historico').hidden=v!=='historico'; trava();
-  [['inicio','tin'],['juros','ta'],['rf','trf'],['baixar','tdl'],['bolsa','tb2'],['carteira','tc']].forEach(([m,t])=>{$(m).hidden=m!==v;$(t).toggleAttribute('aria-current',m===(v==='historico'?'carteira':v))});
+  [['inicio','tin'],['juros','ta'],['rf','trf'],['baixar','tdl'],['bolsa','tb2'],['carteira','tc']].forEach(([m,t])=>{$(m).hidden=m!==v;$(t).toggleAttribute('aria-current',m===(v==='historico'?'carteira':v))}); $('olho').hidden=!['inicio','carteira','historico'].includes(v);
   if(v==='juros')draw();if(v==='carteira'||v==='historico'||v==='inicio')carteira()}
 // no Claude a pessoa já está na própria conta; no site, precisa entrar
 const logado=()=>!!perfil||!gTem();
 function trava(){const l=logado();$('tin').hidden=!l;document.body.classList.toggle('cini',l);$('ife').hidden=l;$('iab').hidden=!l;$('hfe').hidden=l;$('hab').hidden=$('hab2').hidden=!l;$('phi').hidden=!l;$('hlk').textContent=l?'Ver meu histórico e quanto vai render':'Entre para ver seu histórico e quanto vai render'}
+/* olho: troca os valores pessoais por pontos na tela, sem mexer no que está salvo */
+let olho=false; try{olho=localStorage.getItem('rendai-olho')==='1'}catch{}
+const ORIG=new WeakMap(), PESSOAL=['inicio','carteira','historico','jtb','rjb','ob1'];
+const cobre=t=>t.replace(/R\$[\s\u00a0]*\d[\d.,]*(?:\s(?:mil|mi|bi)\b)?/g,'R$ ••••').replace(/\d[\d.,]*(?=\s(?:cotas|mil|mi|bi)\b)/g,'••').replace(/\b1 cota(?! hoje)\b/g,'•• cota');
+function escondeNo(n){
+  if(n.nodeType===1){if(n.closest('form'))return;const w=document.createTreeWalker(n,4);while(w.nextNode())escondeNo(w.currentNode);return}
+  if(n.nodeType!==3||n.parentElement?.closest('form,option,script')) return; const t=cobre(n.data); if(t!==n.data){ORIG.set(n,n.data);n.data=t}
+}
+const OBS=new MutationObserver(l=>l.forEach(m=>m.type==='childList'?m.addedNodes.forEach(escondeNo):escondeNo(m.target)));
+function poeOlho(){
+  document.documentElement.toggleAttribute('data-olho',olho); $('olho').setAttribute('aria-label',olho?'Mostrar valores':'Esconder valores'); $('olho').title=olho?'Mostrar valores':'Esconder valores'; OBS.disconnect();
+  PESSOAL.forEach(i=>{const e=$(i); if(olho){escondeNo(e);OBS.observe(e,{childList:true,subtree:true,characterData:true})}
+    else{const w=document.createTreeWalker(e,4);while(w.nextNode()){const n=w.currentNode;if(ORIG.has(n)){n.data=ORIG.get(n);ORIG.delete(n)}}}});
+}
+$('olho').onclick=()=>{olho=!olho;try{localStorage.setItem('rendai-olho',olho?'1':'0')}catch{}poeOlho()}; poeOlho();
 $('hen').onclick=$('ien').onclick=()=>abre(true);$('phi').onclick=()=>abre(false);
 addEventListener('hashchange',()=>{aba();scrollTo(0,0)});
 /* ---------- minha carteira ---------- */
@@ -553,7 +568,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.9.1';
+const VERSAO='1.10.0';
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
