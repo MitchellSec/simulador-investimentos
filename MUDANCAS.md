@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.16.0
+- Barra com o resultado nas calculadoras do celular
+- Fundos dividido em Simular e Comparar
+- Tabelas longas recolhidas no celular
+- Editar e Apagar atrás dos três pontos nas listas
+- Metas ficam só no Meu perfil
+- Menos tamanhos de letra e de canto, atraso em amarelo e links maiores para o toque
+
 ## 1.15.0
 - Salário atual no Meu perfil, com a parte que a pessoa quer guardar
 - Estimativa de quanto guardar conforme o salário (10%, 15% ou 20%)
