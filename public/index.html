@@ -110,6 +110,13 @@
   <p class="hint bs" data-bs="ra"></p>
   <div><label class="t" for="rp">Prazo</label><div class="f"><input id="rp" inputmode="numeric" autocomplete="off"><select id="rpu" aria-label="Unidade do prazo da renda fixa"><option value="a">anos</option><option value="m">meses</option></select></div></div>
   <details class="mais" id="op4" style="margin-top:0"><summary>Somar o que já tenho<i id="ob4"></i></summary><div class="jt" id="rjb"></div></details>
+  <details class="mais aj" id="aj-r"><summary>Reajuste anual<i id="ajo-r"></i></summary>
+   <div><label class="t" for="ajp-r">Aumentar todo ano</label><div class="f"><input id="ajp-r" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-r"></div>
+   <button type="button" class="lnk add" id="add-r">Adicionar reajuste</button>
+   <p class="err" id="aje-r" role="alert"></p>
+  </details>
   <p class="err" id="rfe" role="alert"></p>
 </form>
 <div class="res" id="rfr"><p id="rw"></p><p class="num big" id="rt"></p><p class="gain" id="rg" aria-live="polite"></p><div class="figs" id="rff2"></div>
@@ -154,6 +161,13 @@
     <div><label class="t" for="bval">Valorização</label><div class="f"><input id="bval" inputmode="text" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
    </div>
    <p class="hint bs" data-bs="bapo"></p>
+   <details class="mais aj" id="aj-b"><summary>Reajuste anual<i id="ajo-b"></i></summary>
+   <div><label class="t" for="ajp-b">Aumentar todo ano</label><div class="f"><input id="ajp-b" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-b"></div>
+   <button type="button" class="lnk add" id="add-b">Adicionar reajuste</button>
+   <p class="err" id="aje-b" role="alert"></p>
+  </details>
    <label class="ck"><input type="checkbox" id="bre"> Reinvestir dividendos</label>
    <p class="err" id="be" role="alert"></p>
    <div><label class="t" for="bq">Renda mensal desejada</label><div class="f"><span>R$</span><input id="bq" inputmode="decimal" autocomplete="off"></div></div>
