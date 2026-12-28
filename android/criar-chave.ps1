@@ -7,7 +7,8 @@ $arquivo = Join-Path $pasta 'rendario.jks'
 function CopiarChave {
   [Convert]::ToBase64String([IO.File]::ReadAllBytes($arquivo)) | Set-Clipboard
   Write-Host ''
-  Write-Host 'A chave foi copiada. No GitHub, em Settings, Secrets and variables, Actions, New repository secret:'
+  Start-Process 'https://github.com/MitchellSec/simulador-investimentos/settings/secrets/actions/new'
+  Write-Host 'A chave foi copiada e o GitHub abriu no navegador. Se nao abriu: Settings, Secrets and variables, Actions, New repository secret.'
   Write-Host '  1. Nome ANDROID_CHAVE. No campo Secret, cole com Ctrl+V.'
   Write-Host '  2. Nome ANDROID_SENHA. No campo Secret, digite a senha que voce criou.'
   Read-Host 'Depois de salvar o ANDROID_CHAVE, aperte Enter para limpar a area de transferencia' | Out-Null
@@ -37,7 +38,7 @@ if (-not $keytool) {
 }
 
 New-Item -ItemType Directory -Force $pasta | Out-Null
-Write-Host 'Crie uma senha com pelo menos 6 letras ou numeros. Ela nao aparece enquanto voce digita.'
+Write-Host 'Crie uma senha com 6 ou mais letras e numeros, sem acento nem espaco. Ela nao aparece enquanto voce digita. Anote em um lugar seguro.'
 # O keytool pede a senha na tela: ela não fica no histórico do terminal
 & $keytool -genkeypair -keystore $arquivo -storetype PKCS12 -alias simulador -keyalg RSA -keysize 4096 -validity 10000 -dname 'CN=Rendario'
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $arquivo)) { Write-Host 'A chave nao foi criada. Rode de novo.'; exit 1 }
