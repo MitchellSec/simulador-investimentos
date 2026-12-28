@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.13.0
+- Carteira reorganizada em Investimentos, Evolução e Extrato, sem números nem listas repetidos
+- "Dividendo" é o nome usado em todas as telas
+- Objetivo e meta de renda guardados para a futura tela de Perfil
+
 ## 1.12.0
 - Resumo do ano e planilha com as movimentações
 - Primeiros passos para quem entra pela primeira vez

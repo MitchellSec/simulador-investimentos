@@ -4,13 +4,13 @@ Simulador de investimentos.
 
 Site para simular juros compostos com aportes que mudam a cada ano, acompanhar fundos imobiliários e ver quanto a sua carteira pode render.
 
-![Histórico com a projeção da carteira](docs/historico.png)
+![Projeção da carteira](docs/historico.png)
 
 ## O que faz
 
 - **Juros compostos:** reajuste do aporte por ano, inflação, imposto de renda regressivo e comparação de dois cenários. Também calcula quanto investir ou quanto tempo falta para uma meta.
 - **Fundos imobiliários:** preço, rendimento e simulação com cotas inteiras. O preço é o da última consulta, com a data à vista, e a pessoa pode digitar o atual.
-- **Carteira e histórico:** compras, vendas, rendimentos, depósitos e resgates, com um espaço para cada tipo de investimento. Um botão esconde os valores na tela.
+- **Carteira:** investimentos separados por tipo, evolução e extrato com compras, vendas, dividendos, depósitos e resgates. Um botão esconde os valores na tela.
 - **Taxas do dia:** CDI, Selic e poupança do Banco Central, com CDB em % do CDI e comparação entre investimentos.
 - **Projeção e evolução:** quanto a carteira pode render em até 20 anos, como ela cresceu mês a mês e a comparação com o CDI.
 - **Rendimentos:** previsão dos próximos pagamentos dos fundos.
