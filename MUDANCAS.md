@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.22.0
+- Perguntas frequentes em uma parte própria, "Sobre", abaixo de "Sair" no menu do perfil
+
 ## 1.21.0
 - Visual refeito: faixa verde no topo, campos e resultados em lista, sem caixas, números menores e textos curtos
 - Início com um bloco para cada investimento e atalho para o extrato
