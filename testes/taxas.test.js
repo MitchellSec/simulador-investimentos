@@ -16,3 +16,12 @@ test('valor estranho vira erro com cache curto', async t => {
   const r = await handler({ method: 'GET' }, resposta());
   assert.equal(r.s, 503); assert.match(r.h['Cache-Control'], /s-maxage=900/);
 });
+test('resposta vazia (304) tenta de novo e usa a data mais nova', async t => {
+  t.mock.method(globalThis, 'fetch', async u => {
+    if (!u.includes('sgs.195')) return falso()(u);
+    if (u.includes('ultimos/1?')) return { ok: false, status: 304 };
+    return { ok: true, json: async () => [{ data: '24/12/2026', valor: '0.6399' }, { data: '23/12/2026', valor: '0.6694' }] };
+  });
+  const r = await handler({ method: 'GET' }, resposta());
+  assert.equal(r.s, 200); assert.equal(r.j.poupanca, 0.6399);
+});
