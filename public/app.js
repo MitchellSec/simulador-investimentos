@@ -623,7 +623,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.17.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.17.1'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
@@ -660,9 +660,9 @@ function verPerfil(){
   const p=$('pn'); p.textContent=''; const f=document.createElement('b'); f.textContent=n||'Entrar é opcional'; p.append(f); if(perfil?.nome) p.append(document.createElement('br'),perfil.email);
   $('pi').textContent=!gTem()?'O login com Google funciona no site. Aqui no Claude, sua carteira já fica salva na sua conta.':n?(ses?'Tudo fica salvo na sua conta, em qualquer aparelho.':'Os dados ficam salvos só neste navegador.'):'Entre para salvar sua carteira em qualquer aparelho, ver sua evolução e criar lembretes na Google Agenda. O resto do site funciona sem login.';
   $('pav').textContent=n?[...n][0].toUpperCase():''; if(!n)$('pav').innerHTML=BONECO; $('pno').textContent=n||(gTem()?'Você não entrou':'Sua conta do Claude'); $('pem').textContent=perfil?.email||(gTem()?'Metas e lembrete ficam só neste aparelho. Entre para salvar na sua conta.':'Seus dados ficam salvos na sua conta.'); $('ppe').hidden=!!n||!gTem();
-  $('pin').hidden=!!n||!gTem(); $('pout').hidden=!n; $('pdel').hidden=!n||!ses; $('psite').hidden=gTem(); gBotoes(); trava(); $('gst').textContent=gTexto(); telaApp();
+  $('pin').hidden=!!n||!gTem(); $('pout').hidden=!n; $('pdel').hidden=!n||!ses; $('psite').hidden=gTem(); $('ppf').className=n?'go':'lnk la'; gBotoes(); trava(); $('gst').textContent=gTexto(); telaApp();
 }
-function abre(v){$('pm').hidden=!v;$('per').setAttribute('aria-expanded',v);$('pe2').textContent='';if(v){botaoGoogle();($('pin').hidden?$('pout').hidden?$('psite'):$('pout'):$('pm')).focus()}}
+function abre(v){$('pm').hidden=!v;$('per').setAttribute('aria-expanded',v);$('pe2').textContent='';$('pe2').classList.remove('feito');if(v){botaoGoogle();($('pin').hidden?$('pout').hidden?$('psite'):$('pout'):$('pm')).focus()}}
 $('per').onclick=()=>abre($('pm').hidden);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pm').hidden){abre(false);$('per').focus()}});
 document.addEventListener('pointerdown',e=>{if(!$('pm').hidden&&!e.target.closest('#pm,#per'))abre(false)});
@@ -677,7 +677,7 @@ async function gInicia(){
       try{const u=lerJwt(r.credential);perfil={nome:String(u.name||''),email:String(u.email||'')}}catch{$('pe2').textContent='O login não foi concluído. Tente de novo.';return}
       const guarda=()=>{try{localStorage.setItem('juros-perfil',JSON.stringify(perfil))}catch{}};
       if(NV){try{await nvTroca('id_token',{provider:'google',id_token:r.credential,nonce});await nvLiga()}catch{sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');return}}
-      guarda(); $('pe2').textContent=$('ente').textContent='';sobra();verPerfil();
+      guarda(); $('pe2').textContent=$('ente').textContent='';sobra();verPerfil();if(!$('pm').hidden){abre(false);$('per').focus({preventScroll:true})}
       if($('pm').hidden&&!$('mper').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
       else if(!$('pm').hidden)$('pout').focus()}});gPronto=true}
 }
@@ -694,7 +694,7 @@ async function botaoCartao(){
 function sair(msg){
   const x=ses; perfil=null; gPronto=false; gCor=null; window.google?.accounts?.id?.disableAutoSelect(); for(const k in gTok)delete gTok[k]; try{localStorage.removeItem('juros-perfil')}catch{}
   if(x){if(x.ate>Date.now())fetch(NV.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:NV.chave,Authorization:'Bearer '+x.a}}).catch(()=>{});guardaSes(null);COLS=null;pronto=true;['gv','lval','sv','sq'].forEach(i=>$(i).value='');doLocal();$('cst').textContent='Salvo só neste navegador.';formularios();carteira()}
-  $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg){if(APP)$('ente').textContent=msg;else{abre(true);$('pe2').textContent=msg}}
+  $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg){if(APP)$('ente').textContent=msg;else{abre(true);$('pe2').textContent=msg;$('pe2').classList.add('feito')}}
 }
 /* primeiros passos: aparece uma vez, para quem entra e ainda não registrou nada */
 const GI=(d)=>`<svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
