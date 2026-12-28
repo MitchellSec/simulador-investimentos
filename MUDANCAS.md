@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.20.0
+- Botão Voltar na comparação de cenários, nos formulários, no perfil e no download; o voltar do Android fecha o que estiver aberto
+- Desfazer ao remover cenário, reajuste, fundo, salário ou meta, ao voltar ao exemplo, ao usar o salário e ao marcar o depósito
+- Visual refeito: letra Onest servida pelo próprio site, cantos, botões e barra de baixo novos, nos dois temas
+- Barra do rendimento: quanto você colocou e quanto rendeu, no início e nas calculadoras
+- Atalhos com ícone no início e telas grandes melhor aproveitadas
+- Texto da página de download corrigido: o aplicativo não depende do Chrome
+
 ## 1.19.1
 - Botão de login com o ícone oficial do Google, no aplicativo e no perfil
 
