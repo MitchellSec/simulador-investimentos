@@ -9,8 +9,8 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 ## O que faz
 
 - **Juros compostos:** reajuste do aporte por ano, inflação, imposto de renda regressivo e comparação de dois cenários. Também calcula quanto investir ou quanto tempo falta para uma meta.
-- **Fundos imobiliários:** preço, rendimento e simulação com cotas inteiras. O preço se atualiza sozinho.
-- **Carteira:** compras, vendas, rendimentos, depósitos e resgates em juros compostos.
+- **Fundos imobiliários:** preço, rendimento e simulação com cotas inteiras. O preço é o da última consulta, com a data à vista, e a pessoa pode digitar o atual.
+- **Carteira e histórico:** compras, vendas, rendimentos, depósitos e resgates, com um espaço para cada tipo de investimento. Um botão esconde os valores na tela.
 - **Taxas do dia:** CDI, Selic e poupança do Banco Central, com CDB em % do CDI e comparação entre investimentos.
 - **Projeção e evolução:** quanto a carteira pode render em até 20 anos, como ela cresceu mês a mês e a comparação com o CDI.
 - **Rendimentos:** previsão dos próximos pagamentos dos fundos.
@@ -24,7 +24,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 |---|---|---|
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `public/calculo.js` | Funções puras, cobertas por testes |
-| Preços | `api/cotacoes.js` | Função na Vercel que consulta a brapi.dev e guarda em cache |
+| Preços | `public/cotacoes.json` e `api/cotacoes.js` | Preços da última consulta. A função que busca na brapi.dev só funciona com um token configurado |
 | Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |
 
@@ -60,6 +60,6 @@ A pasta `android/` abre o site em tela cheia pelo Chrome (Trusted Web Activity).
 
 Ideia, decisões de produto e testes de uso de Mayck Mitchell. O código foi escrito com ajuda de IA (Claude).
 
-Os preços vêm da brapi.dev, e os rendimentos foram consultados no Investidor10. É uma simulação para estudo, não uma recomendação de investimento.
+Os preços e rendimentos dos fundos foram consultados no Investidor10. É uma simulação para estudo, não uma recomendação de investimento.
 
 Licença [MIT](LICENSE).
