@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Só a imagem de abertura, que é passada ao navegador -->
+    <files-path name="twa_splash" path="twa_splash/" />
+</paths>
