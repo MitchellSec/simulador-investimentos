@@ -15,9 +15,10 @@ android {
         versionCode appCodigo as int
         versionName appVersao
         // O site lê ?app= para mostrar a tela de login e saber se há um aplicativo mais novo
-        resValue 'string', 'endereco', "https://${site}/?app=${appCodigo}#carteira"
-        resValue 'string', 'vinculo', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${site}\\\"}}]"
-        manifestPlaceholders = [site: site, nome: 'Rendário']
+        resValue 'string', 'site', "https://${site}"
+        resValue 'string', 'endereco', "https://${site}/?app=${appCodigo}#inicio"
+        // Identificador público do login, o mesmo de public/config.js
+        resValue 'string', 'cliente_web', '1022177615101-f4upl6vll4cs67fh873n1it5qv9bo2o0.apps.googleusercontent.com'
     }
 
     sourceSets {
@@ -43,12 +44,11 @@ android {
         // Instala ao lado da versão oficial, para testar sem a chave
         debug {
             applicationIdSuffix '.teste'
-            manifestPlaceholders = [site: site, nome: 'Rendário']
         }
         release {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'regras.pro'
             if (System.getenv('CHAVE_ARQUIVO')) signingConfig signingConfigs.lancamento
         }
     }
@@ -60,6 +60,11 @@ android {
 }
 
 dependencies {
-    // Abre o site em tela cheia pelo Chrome (Trusted Web Activity), onde o login do Google funciona
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.13.0'
+    // Login do Google e permissão da Agenda pelas telas do Android
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
 }
