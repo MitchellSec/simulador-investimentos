@@ -181,31 +181,15 @@
 <main id="carteira" class="b" hidden>
 <section class="band"><div class="in">
 <h1>Minha carteira</h1>
-<div class="sub"><a href="#carteira" aria-current="page">Fundos</a><a href="#historico">Histórico e juros</a></div>
-<p class="lead">Registre suas compras e o que você recebeu, e acompanhe quanto vale e quanto rende.</p>
+<div class="sub"><a href="#carteira" aria-current="page">Fundos</a><a href="#historico">Histórico</a></div>
+<p class="lead">Quanto seus fundos valem e quanto rendem por mês.</p>
 <p id="cst" role="status">Carregando sua carteira…</p>
-<div class="cols">
- <form class="box" id="cf" style="margin-top:0" novalidate>
-  <h2 id="ch">Registrar compra</h2>
-  <div class="two">
-   <div><label class="t" for="cop">Operação</label><div class="f"><select id="cop" class="w"><option value="C">Compra</option><option value="V">Venda</option></select></div></div>
-   <div><label class="t" for="cda">Data</label><div class="f"><input type="date" id="cda"></div></div>
-  </div>
-  <div><label class="t" for="csel">Fundo</label><div class="f"><select id="csel" class="w"></select></div></div>
-  <div class="two">
-   <div><label class="t" for="cq">Quantidade</label><div class="f"><input id="cq" inputmode="numeric" autocomplete="off"></div></div>
-   <div><label class="t" for="cv">Preço de 1 cota</label><div class="f"><span>R$</span><input id="cv" inputmode="decimal" autocomplete="off"></div></div>
-  </div>
-  <p class="hint" id="cht"></p><p class="err" id="ce" role="alert"></p>
-  <div class="row"><button class="go" id="cs">Salvar compra</button><button type="button" class="lnk" id="cc" hidden>Cancelar</button></div>
-  <p class="hint">Não achou o fundo? Cadastre na aba <a href="#fundos" style="color:var(--lime)">Fundos imobiliários</a>.</p>
- </form>
- <button type="button" class="go abre" data-abre="cf" data-t="Registrar compra ou venda">Registrar compra ou venda</button>
+<div style="max-width:820px;margin-top:22px">
  <div class="res">
-  <div id="cz"><p class="num" style="font-size:clamp(28px,4vw,42px)">Sua carteira está vazia</p><p class="gain" style="margin-top:12px">Escolha um fundo, diga quantas cotas comprou e quanto pagou. O total e a renda mensal aparecem aqui.</p></div>
+  <div id="cz"><p class="num" style="font-size:clamp(28px,4vw,42px)">Nenhum fundo ainda</p><p class="gain" style="margin-top:12px">Registre a primeira compra no Histórico. O total e a renda mensal aparecem aqui.</p></div>
   <div id="cr" hidden><p id="cw2">Sua carteira rende por mês cerca de</p><p class="num big" id="ctot"></p><p class="gain" id="cg"></p><div class="figs" id="cfig"></div></div>
-  <div id="cundo" class="undo" role="status"></div>
   <div id="cl"></div>
+  <button type="button" class="go" id="cnv" style="margin-top:20px">Registrar compra ou venda</button>
  </div>
 </div></div></section>
 
@@ -259,11 +243,11 @@
 <main id="historico" class="b" hidden>
 <section class="band"><div class="in">
 <h1>Meu histórico</h1>
-<div class="sub"><a href="#carteira">Fundos</a><a href="#historico" aria-current="page">Histórico e juros</a></div>
+<div class="sub"><a href="#carteira">Fundos</a><a href="#historico" aria-current="page">Histórico</a></div>
 <div id="hfe" hidden><p class="lead">Entre com sua conta para ver quanto você já tem, quanto pode render e todas as suas movimentações.</p><button type="button" class="go" id="hen" style="margin-top:14px">Entrar</button></div>
 <div id="hab"><p class="lead">Quanto você já tem e quanto isso pode render daqui para frente.</p>
 <p class="vz" id="hst" role="status" hidden></p>
-<p class="vz" id="hv" hidden>Registre um depósito em juros compostos logo abaixo, ou uma compra na Minha carteira, para ver o gráfico.</p>
+<p class="vz" id="hv" hidden>Escolha um tipo de investimento logo abaixo e registre o primeiro para ver o gráfico.</p>
 <div id="hg" hidden>
  <div class="hd"><div><p id="hw"></p><p class="num big" id="ht"></p></div>
  <div class="seg" id="hz" role="group" aria-label="Prazo do gráfico"><button type="button" data-z="1">1 ano</button><button type="button" data-z="5">5 anos</button><button type="button" data-z="10">10 anos</button><button type="button" data-z="20">20 anos</button></div></div>
@@ -274,6 +258,44 @@
  <p style="margin:14px 0 0"><button type="button" class="go" id="hsim">Simular com depósitos mensais</button></p>
 </div></div></div></section>
 <div id="hab2">
+<section class="band sec" id="inv"><div class="in"><h2>Meus investimentos</h2>
+<p style="margin:-8px 0 16px;color:var(--soft,var(--mut))">Escolha o tipo para registrar e ver só o que é dele.</p>
+<div class="tip6" id="tps" role="group" aria-label="Tipo de investimento"></div>
+<div id="tf" hidden><div class="cols">
+ <form class="box" id="cf" style="margin-top:0" novalidate>
+  <h2 id="ch">Registrar compra</h2>
+  <div class="two">
+   <div><label class="t" for="cop">Operação</label><div class="f"><select id="cop" class="w"><option value="C">Compra</option><option value="V">Venda</option></select></div></div>
+   <div><label class="t" for="cda">Data</label><div class="f"><input type="date" id="cda"></div></div>
+  </div>
+  <div><label class="t" for="csel">Fundo</label><div class="f"><select id="csel" class="w"></select></div></div>
+  <div class="two">
+   <div><label class="t" for="cq">Quantidade</label><div class="f"><input id="cq" inputmode="numeric" autocomplete="off"></div></div>
+   <div><label class="t" for="cv">Preço de 1 cota</label><div class="f"><span>R$</span><input id="cv" inputmode="decimal" autocomplete="off"></div></div>
+  </div>
+  <p class="hint" id="cht"></p><p class="err" id="ce" role="alert"></p>
+  <div class="row"><button class="go" id="cs">Salvar compra</button><button type="button" class="lnk" id="cc" hidden>Cancelar</button></div>
+  <p class="hint">Não achou o fundo? Cadastre na aba <a href="#fundos" style="color:var(--lime)">Fundos imobiliários</a>.</p>
+ </form>
+ <button type="button" class="go abre" data-abre="cf" data-t="Registrar compra ou venda">Registrar compra ou venda</button>
+ <div><div class="figs" id="ffig" style="margin-top:0;border:0;padding:0"></div><div id="cundo" class="undo" role="status"></div><p class="err" id="fe" role="alert"></p><div id="fl" style="margin-top:12px"></div><button type="button" class="lnk" id="fm" style="margin-top:14px" hidden></button></div>
+</div></div>
+<div id="tj"><div class="cols">
+ <form class="box" id="jf" novalidate>
+  <h2 id="jh">Registrar depósito</h2>
+  <div class="two" id="jpl"><div id="jpb"><label class="t" for="jp">Tipo</label><div class="f"><select id="jp" class="w"><option value="c">CDB ou caixinha</option><option value="l">LCI ou LCA</option><option value="t">Tesouro Selic</option><option value="p">Poupança</option><option value="j">Outro</option></select></div></div>
+  <div><label class="t" for="jn">Nome (opcional)</label><div class="f"><input id="jn" maxlength="30" autocomplete="off" placeholder="Nome do banco"></div></div></div>
+  <div class="two"><div><label class="t" for="jv">Valor depositado</label><div class="f"><span>R$</span><input id="jv" inputmode="decimal" autocomplete="off"></div></div>
+  <div><label class="t" for="jd">Data do depósito</label><div class="f"><input type="date" id="jd"></div></div></div>
+  <div><label class="t" for="jt">Taxa de juros</label><div class="f"><input id="jt" inputmode="decimal" autocomplete="off"><select id="jtu" aria-label="Unidade da taxa do depósito"><option value="a">% ao ano</option><option value="m">% ao mês</option><option value="c">% do CDI</option></select></div></div>
+  <p class="hint">Rende 110% do CDI? Digite 110 e escolha "% do CDI". A conta usa o CDI de hoje para todo o período.</p>
+  <p class="err" id="je" role="alert"></p>
+  <div class="row"><button class="go" id="js">Salvar depósito</button><button type="button" class="lnk" id="jc" hidden>Cancelar</button></div>
+ </form>
+ <button type="button" class="go abre" data-abre="jf" data-t="Registrar depósito">Registrar depósito</button>
+ <div><div class="figs" id="jfig" style="margin-top:0;border:0;padding:0"></div><div id="jundo" class="undo" role="status"></div><div id="jl" style="margin-top:12px"></div></div>
+</div></div>
+</div></section>
 <section class="band sec" id="obj"><div class="in"><h2>Meu objetivo</h2><div class="cols">
  <form class="box" id="of" novalidate style="margin-top:0">
   <div><label class="t" for="on">Para que é (opcional)</label><div class="f"><input id="on" maxlength="40" autocomplete="off" placeholder="Moto, viagem, reserva"></div></div>
@@ -301,23 +323,8 @@
  <details style="margin-top:20px"><summary>Ver os números em tabela</summary><div class="scroll" tabindex="0" aria-label="Tabela de rendimentos por mês"><table id="gtb"></table></div></details>
  <p class="note">Os dividendos são os que você registra em Minha carteira. Os juros são calculados com a taxa de cada depósito, antes do imposto.</p>
 </div></section>
-<section class="band sec"><div class="in"><h2>Guardado em juros compostos</h2><div class="cols">
- <form class="box" id="jf" novalidate>
-  <h2 id="jh">Registrar depósito</h2>
-  <div class="two"><div><label class="t" for="jp">Tipo</label><div class="f"><select id="jp" class="w"><option value="c">CDB ou caixinha</option><option value="l">LCI ou LCA</option><option value="t">Tesouro Selic</option><option value="p">Poupança</option><option value="j">Outro</option></select></div></div>
-  <div><label class="t" for="jn">Nome (opcional)</label><div class="f"><input id="jn" maxlength="30" autocomplete="off" placeholder="Nome do banco"></div></div></div>
-  <div class="two"><div><label class="t" for="jv">Valor depositado</label><div class="f"><span>R$</span><input id="jv" inputmode="decimal" autocomplete="off"></div></div>
-  <div><label class="t" for="jd">Data do depósito</label><div class="f"><input type="date" id="jd"></div></div></div>
-  <div><label class="t" for="jt">Taxa de juros</label><div class="f"><input id="jt" inputmode="decimal" autocomplete="off"><select id="jtu" aria-label="Unidade da taxa do depósito"><option value="a">% ao ano</option><option value="m">% ao mês</option><option value="c">% do CDI</option></select></div></div>
-  <p class="hint">Rende 110% do CDI? Digite 110 e escolha "% do CDI". A conta usa o CDI de hoje para todo o período.</p>
-  <p class="err" id="je" role="alert"></p>
-  <div class="row"><button class="go" id="js">Salvar depósito</button><button type="button" class="lnk" id="jc" hidden>Cancelar</button></div>
- </form>
- <button type="button" class="go abre" data-abre="jf" data-t="Registrar depósito">Registrar depósito</button>
- <div><div class="figs" id="jfig" style="margin-top:0;border:0;padding:0"></div><div id="jundo" class="undo" role="status"></div><div id="jl" style="margin-top:12px"></div></div>
-</div></div></section>
 <section class="band sec"><div class="in"><h2>Todas as movimentações</h2>
-<div class="row" id="mfl" role="group" aria-label="Filtrar movimentações" style="margin-bottom:8px"><button type="button" class="lnk" data-mf="tudo">Tudo</button><button type="button" class="lnk" data-mf="fundos">Fundos</button><button type="button" class="lnk" data-mf="rend">Dividendos</button><button type="button" class="lnk" data-mf="juros">Juros compostos</button></div>
+<div class="row" id="mfl" role="group" aria-label="Filtrar movimentações" style="margin-bottom:8px"></div>
 <div id="hundo" class="undo" role="status"></div><p class="err" id="he" role="alert"></p><div id="hl"></div>
 <button type="button" class="lnk" id="hm" style="margin-top:14px" hidden></button>
 </div></section>
