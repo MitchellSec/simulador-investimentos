@@ -433,7 +433,7 @@ async function nvLiga(){
   try{await nvCarrega()}catch{if(ses){$('cst').textContent=$('hst').textContent='Sem conexão com seus dados. Recarregue a página.'}return false}
   $('hst').hidden=true;
   COLS=Object.fromEntries(LISTAS.map(k=>[k,nvCol(k,ses.id)])); pronto=true; $('cst').textContent='Salva na sua conta. Só você vê.'; ['gv','lval'].forEach(i=>$(i).value=''); formularios(); carteira(); verPerfil();
-  sobra(); return true;
+  sobra(); guiaTalvez(); return true;
 }
 // O que foi registrado sem login pode ser de outra pessoa que usa o mesmo aparelho: só entra na conta se a pessoa confirmar.
 function sobra(){
@@ -568,7 +568,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.11.0';
+const VERSAO='1.12.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
@@ -640,6 +640,22 @@ function sair(msg){
   if(x){if(x.ate>Date.now())fetch(NV.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:NV.chave,Authorization:'Bearer '+x.a}}).catch(()=>{});guardaSes(null);COLS=null;pronto=true;['gv','lval'].forEach(i=>$(i).value='');doLocal();$('cst').textContent='Salvo só neste navegador.';formularios();carteira()}
   $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg){if(APP)$('ente').textContent=msg;else{abre(true);$('pe2').textContent=msg}}
 }
+/* primeiros passos: aparece uma vez, para quem entra e ainda não registrou nada */
+const GI=(d)=>`<svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const GUIA=[
+  ['Simule antes de investir','Em Juros, CDB e Fundos você vê quanto seu dinheiro pode render, com aporte mensal, prazo e taxa do dia.',GI('<path d="M4 20V4M4 20h16M8 16v-3M12 16V9M16 16V5"/>')],
+  ['Registre o que você já tem','No Histórico, escolha o tipo, diga quanto e quando. O valor de hoje e o que já rendeu aparecem sozinhos.',GI('<path d="M4 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8V6a2 2 0 0 1 2-2h10v4M12 11v6M9 14h6"/>')],
+  ['Acompanhe sem esquecer','Crie um objetivo e um lembrete de depósito na sua Agenda. O olho no topo esconde os valores quando precisar.',GI('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/>')]];
+let gPasso=0, gVolta=null;
+function guiaMostra(){
+  const [t,p,d]=GUIA[gPasso], fim=gPasso===GUIA.length-1; $('gi').innerHTML=d; $('gt').textContent=t; $('gp').textContent=p; $('gn').textContent=`${gPasso+1} de ${GUIA.length}`;
+  $('gav').textContent=fim?'Registrar o primeiro':'Continuar'; $('gpu').textContent=fim?'Só olhar por enquanto':'Pular'; $('gt').focus();
+}
+function guiaAbre(){gVolta=document.activeElement;gPasso=0;$('guia').hidden=false;document.querySelectorAll('body>*:not(#guia):not(script)').forEach(e=>e.inert=true);document.documentElement.style.overflow='hidden';guiaMostra()}
+function guiaFecha(){$('guia').hidden=true;document.querySelectorAll('body>*:not(#guia):not(script)').forEach(e=>e.inert=false);document.documentElement.style.overflow='';try{localStorage.setItem('rendario-guia','1')}catch{} if(gVolta?.isConnected)gVolta.focus({preventScroll:true})}
+function guiaTalvez(){let v=1;try{v=localStorage.getItem('rendario-guia')}catch{} if(!v&&ses&&!ops().length&&!STO.guardado.size&&!STO.proventos.size&&$('jb').hidden)guiaAbre()}
+$('gav').onclick=()=>{if(gPasso<GUIA.length-1){gPasso++;guiaMostra();return} guiaFecha(); trocaTipo('c'); location.hash='historico'; setTimeout(()=>{modoJ(null);abreForm('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true})},80)};
+$('gpu').onclick=guiaFecha; $('guia').onkeydown=e=>{if(e.key==='Escape')guiaFecha()}; $('pgu').onclick=()=>{abre(false);guiaAbre()};
 $('pout').onclick=()=>{sair();abre(false);$('per').focus()};
 $('pdel').onclick=()=>{$('pdz').hidden=!$('pdz').hidden;if(!$('pdz').hidden)$('pdn').focus()};
 $('pdn').onclick=()=>{$('pdz').hidden=true;$('pdel').focus()};
@@ -896,6 +912,32 @@ const linhaMov=o=>`<div class="li"><b>${esc(o.t)}</b><b class="${o.c||''}">${o.v
 const movs=(f,bt)=>[...(f==='tudo'||f==='fundos'?ops().map(o=>({data:o.data,t:`${o.tp==='V'?'Venda':'Compra'} · ${o.t}`,v:brl(o.q*o.v),d:`${cotas(o.q)} a ${brl(o.v)}`,b:bt('eh',o.id,'Editar')+bt('dh',o.id,'Apagar')})):[]),
     ...(f==='tudo'||f==='rend'?[...STO.proventos.values()].map(p=>({data:p.data,t:`Dividendo · ${p.t}`,v:'+ '+brl(p.v),c:'up',d:'Rendimento recebido',b:bt('dv',p.id,'Apagar')})):[]),
     ...(f==='tudo'||NOMES[f]?[...STO.guardado.values()].filter(g=>f==='tudo'||g.tp===f).flatMap(g=>[{data:g.data,t:`Depósito · ${g.n||nomeTp(g)}`,v:brl(g.v),d:`${pct(g.tx*100)} ao ano`,b:bt('ed',g.id,'Editar')+bt('ad',g.id,'Apagar')},...g.rs.map((x,k)=>({data:x.data,t:`Resgate · ${g.n||nomeTp(g)}`,v:'− '+brl(x.v),d:'Saiu do depósito',b:bt('xr',g.id+'|'+k,'Apagar')}))]):[])].sort(datasDesc);
+/* resumo do ano */
+// lucro de cada venda: preço vendido menos o preço médio até aquele dia
+function vendasDo(ano){
+  const m=new Map(), V=[]; [...ops()].sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.tp<b.tp?-1:a.tp>b.tp?1:0).forEach(o=>{
+    const c=m.get(o.t)||{q:0,pm:0}; if(o.tp==='V'){const q=Math.min(o.q,c.q);if(o.data.slice(0,4)===ano)V.push({t:o.t,data:o.data,q:o.q,total:o.q*o.v,lucro:q*(o.v-c.pm)});c.q-=q}else{c.pm=(c.q*c.pm+o.q*o.v)/(c.q+o.q);c.q+=o.q} m.set(o.t,c)}); return V;
+}
+function resumoAno(){
+  const A=[...ops().map(o=>o.data),...[...STO.proventos.values()].map(p=>p.data),...[...STO.guardado.values()].map(g=>g.data)].filter(Boolean).map(d=>d.slice(0,4)), at=hoje().slice(0,4), tem=ops().length+STO.proventos.size+STO.guardado.size>0;
+  $('ran').hidden=!tem; if(!tem) return; const de=A.length?A.reduce((a,b)=>a<b?a:b):at, anos=[]; for(let y=+at;y>=+de;y--)anos.push(String(y));
+  const ano=anos.includes($('ras').value)?$('ras').value:anos[0], fim=ano===at?hoje():ano+'-12-31';
+  $('ras').innerHTML=anos.map(y=>`<option${y===ano?' selected':''}>${y}</option>`).join('');
+  const F=[...posicoes(ops().filter(o=>!o.data||o.data<=fim)).m.values()], P=[...STO.proventos.values()].filter(p=>p.data.slice(0,4)===ano), D=[...STO.guardado.values()].filter(g=>g.data<=fim).map(g=>({n:g.n||nomeTp(g),v:Math.max(0,saldoEm(g,fim))})).filter(g=>g.v>=.005), V=vendasDo(ano);
+  const porT=[...new Set(P.map(p=>p.t))].sort().map(t=>[t,soma(P.filter(p=>p.t===t),p=>p.v)]), quando=ano===at?'hoje':'em 31/12/'+ano;
+  const bloco=(t,l,tot)=>`<h3 style="font-size:18px;margin:22px 0 4px">${t}</h3>${l.length?l.join('')+(tot!=null?`<div class="li"><b>Total</b><b>${brl(tot)}</b></div>`:''):'<p class="vz" style="margin:4px 0">Nada neste ano.</p>'}`;
+  const li=(a,b,c,k='')=>`<div class="li"><b>${esc(a)}</b><b class="${k}">${b}</b><span>${c}</span></div>`;
+  $('rad').innerHTML=bloco(ano===at?'Fundos que você tem hoje, pelo que pagou':`Fundos que você tinha ${quando}, pelo que pagou`,F.map(c=>li(c.t,brl(c.q*c.pm),`${cotas(c.q)} · preço médio ${brl(c.pm)}`)),soma(F,c=>c.q*c.pm))
+    +bloco(`Rendimentos recebidos em ${ano}`,porT.map(([t,v])=>li(t,brl(v),'Soma do ano')),soma(P,p=>p.v))
+    +bloco(`Depósitos ${quando}`,D.map(g=>li(g.n,brl(g.v),'Estimativa antes do imposto')),soma(D,g=>g.v))
+    +bloco(`Vendas de fundos em ${ano}`,V.map(v=>li(v.t,sinal(v.lucro),`${dia2(v.data)} · ${cotas(v.q)} por ${brl(v.total)}`,cl(v.lucro))),null);
+}
+$('ras').onchange=resumoAno;
+$('rcs').onclick=()=>{
+  const n=v=>v==null?'':String(Math.round(v*100)/100).replace('.',','), cel=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?[\d,]+$/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const L=[...ops().map(o=>[o.data,o.tp==='V'?'Venda':'Compra',o.t,o.q,n(o.v),n(o.q*o.v)]),...[...STO.proventos.values()].map(p=>[p.data,'Rendimento',p.t,'','',n(p.v)]),...[...STO.guardado.values()].flatMap(g=>[[g.data,'Depósito',g.n||nomeTp(g),'','',n(g.v)],...g.rs.map(x=>[x.data,'Resgate',g.n||nomeTp(g),'','',n(x.v)])])].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(l=>[l[0]?dia2(l[0]):'',...l.slice(1)]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Data','Tipo','Investimento','Cotas','Preço','Total'],...L].map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=`rendario-movimentacoes-${hoje()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('rmm').textContent=`Planilha baixada com ${L.length} ${L.length===1?'movimentação':'movimentações'}. Abre no Excel e no Google Planilhas.`;
+};
 /* histórico */
 function historico(){
   investimentos(); objetivo(); projecao(); evolucao(); agenda(); foto();
@@ -904,7 +946,7 @@ function historico(){
   $('mfl').innerHTML=F.length>2?F.map(([k,n])=>`<button type="button" class="lnk" data-mf="${k}" aria-pressed="${k===f}">${n}</button>`).join(''):'';
   const l=movs(f,btn), n=tudo?l.length:12;
   $('hl').innerHTML=l.length?l.slice(0,n).map(linhaMov).join(''):pronto?'<p class="vz">Nada registrado aqui ainda. O que você registrar aparece da data mais nova para a mais antiga.</p>':'';
-  dobra(); inicio();
+  dobra(); inicio(); resumoAno();
   $('hm').hidden=l.length<=12; $('hm').textContent=tudo?'Mostrar menos':'Mostrar tudo';
 }
 $('hm').onclick=()=>{tudo=!tudo;carteira()};
@@ -957,7 +999,7 @@ $('cl').onclick=e=>{const d=e.target.dataset;
 /* cópia dos dados */
 $('sd').hidden=!gTem();
 $('dx').onclick=()=>{const l={};for(const k of LISTAS)l[k]=Object.fromEntries([...STO[k]].filter(([i])=>i!=='google').map(([i,{id:_,...d}])=>[i,d]));
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'simulador-investimentos',versao:1,em:hoje(),listas:l},null,2)],{type:'application/json'}));a.download=`simulador-investimentos-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('dm').textContent='Cópia baixada.'};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'simulador-investimentos',versao:1,em:hoje(),listas:l},null,2)],{type:'application/json'}));a.download=`rendario-copia-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('dm').textContent='Cópia baixada.'};
 $('di').onclick=()=>$('df').click();
 $('df').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!pronto)return;const M=x=>$('dm').textContent=x;let j;
   try{if(f.size>2e6)throw 0;j=JSON.parse(await f.text());if(j?.app!=='simulador-investimentos'||!j.listas)throw 0}catch{return M('Esse arquivo não é uma cópia feita por este site.')}
