@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.23.0
+- Fundos: renda ano a ano ou mês a mês, no gráfico e na tabela
+
 ## 1.22.1
 - Rodapé (baixar o app, privacidade, termos e aviso) levado para "Sobre"
 
