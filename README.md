@@ -67,4 +67,6 @@ Ideia, decisões de produto e testes de uso de Mayck Mitchell. O código foi esc
 
 Os preços e rendimentos dos fundos foram consultados no Investidor10. É uma simulação para estudo, não uma recomendação de investimento.
 
+O ícone do Google no botão de login vem do [FirebaseUI](https://github.com/firebase/FirebaseUI-Android) (Apache 2.0).
+
 Licença [MIT](LICENSE).

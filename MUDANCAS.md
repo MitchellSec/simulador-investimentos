@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.19.1
+- Botão de login com o ícone oficial do Google, no aplicativo e no perfil
+
 ## 1.19.0
 - Aplicativo Android com janela própria: não depende mais do Chrome nem mostra barra de endereço
 - No aplicativo, login, agenda, arquivos, impressão e compartilhamento usam as telas do Android
