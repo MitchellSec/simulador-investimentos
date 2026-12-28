@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.12.0
+- Resumo do ano e planilha com as movimentações
+- Primeiros passos para quem entra pela primeira vez
+- Cópia diária dos registros, guardada por 14 dias
+- Aviso automático de falhas, sem dados pessoais
+- Contato por e-mail
+
 ## 1.11.0
 - O app agora se chama Rendário
 - Endereço novo e aplicativo Android com o nome novo
