@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.21.0
+- Visual refeito: faixa verde no topo, campos e resultados em lista, sem caixas, números menores e textos curtos
+- Início com um bloco para cada investimento e atalho para o extrato
+- Explicações dos cálculos reunidas em "Como calculamos"
+- Letra Hanken Grotesk, servida pelo próprio site
+
 ## 1.20.0
 - Botão Voltar na comparação de cenários, nos formulários, no perfil e no download; o voltar do Android fecha o que estiver aberto
 - Desfazer ao remover cenário, reajuste, fundo, salário ou meta, ao voltar ao exemplo, ao usar o salário e ao marcar o depósito

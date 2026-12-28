@@ -55,7 +55,7 @@ Para usar as suas contas, troque os valores de `public/config.js` e o endereço 
 
 ## App Android
 
-A pasta `android/` tem um aplicativo em Java com janela própria (WebView). O conteúdo vem do site e se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. Login do Google, permissão da Agenda, arquivos, impressão e compartilhamento usam as telas do Android, por um canal que só aceita mensagens do endereço do Rendário. O APK é gerado e assinado pelo GitHub Actions e distribuído pelo próprio site. A chave nunca fica no repositório.
+A pasta `android/` tem um aplicativo em Java com janela própria (WebView). O conteúdo vem do site e se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. Login do Google, permissão da Agenda, arquivos, impressão e compartilhamento usam as telas do Android, por um canal que só aceita mensagens do endereço do site. O APK é gerado e assinado pelo GitHub Actions e distribuído pelo próprio site. A chave nunca fica no repositório.
 
 ## Próximos passos
 
@@ -68,5 +68,7 @@ Ideia, decisões de produto e testes de uso de Mayck Mitchell. O código foi esc
 Os preços e rendimentos dos fundos foram consultados no Investidor10. É uma simulação para estudo, não uma recomendação de investimento.
 
 O ícone do Google no botão de login vem do [FirebaseUI](https://github.com/firebase/FirebaseUI-Android) (Apache 2.0).
+
+A letra é a Hanken Grotesk (SIL Open Font License), com a licença em `public/fontes/`.
 
 Licença [MIT](LICENSE).
