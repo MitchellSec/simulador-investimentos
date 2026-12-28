@@ -31,3 +31,39 @@ function simular({inicial, aportes, taxaMes, meses, inflacao, ir}){
   }
   return linhas;
 }
+
+/* ---------- trabalhista (sem tela) ----------
+   Tabelas de 2026: INSS da Portaria MPS/MF 13/2026; IR da Lei 15.191/2025 com a redução da Lei 15.270/2025.
+   Atualizar todo janeiro. */
+const TRAB={ano:2026,inss:[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]],ir:[[2428.8,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],dep:189.59,simples:607.2,mei:81000};
+const cent=v=>Math.round(v*100+1e-7)/100;
+function inssDe(v){let a=0,t=0;for(const [ate,p] of TRAB.inss){if(v<=a)break;t+=(Math.min(v,ate)-a)*p;a=ate}return Math.floor(t*100+1e-6)/100}
+// Vale o maior desconto entre INSS + dependentes e o simplificado. Até R$ 5.000 o imposto zera; até R$ 7.350 cai aos poucos.
+function irDe(v,inss,dep=0){const b=Math.max(0,v-Math.max(inss+dep*TRAB.dep,TRAB.simples)),[,p,d]=TRAB.ir.find(x=>b<=x[0]); const t=b*p-d; return v<=5000?0:cent(Math.max(0,t-(v<=7350?978.62-.133145*v:0)))}
+const DIA=864e5, dUTC=s=>{const [a,m,d]=s.split('-').map(Number);return Date.UTC(a,m-1,d)}, dTxt=t=>new Date(t).toISOString().slice(0,10);
+function maisMeses(t,n){const d=new Date(t),a=d.getUTCFullYear(),m=d.getUTCMonth()+n,u=new Date(Date.UTC(a,m+1,0)).getUTCDate();return Date.UTC(a,m,Math.min(d.getUTCDate(),u))}
+// 13º: conta o mês em que a pessoa trabalhou 15 dias ou mais
+function mesesNoAno(ini,fim,ano){let n=0;for(let m=0;m<12;m++){const a=Math.max(ini,Date.UTC(ano,m,1)),b=Math.min(fim,Date.UTC(ano,m+1,0));if((b-a)/DIA+1>=15)n++}return n}
+const mesesCheios=(ini,fim)=>{let n=0;while(maisMeses(ini,n+1)-DIA<=fim)n++;return n};
+// férias: meses contados do dia em que começou; sobra de 15 dias ou mais vale um mês
+const mesesFerias=(ini,fim)=>{const n=mesesCheios(ini,fim);return n+((fim-maisMeses(ini,n))/DIA+1>=15?1:0)};
+const aliqFgts=tipo=>tipo==='apr'?.02:.08;
+function decimo({sal,ini,ano,dep=0}){const av=ini==null?12:mesesNoAno(ini,Date.UTC(ano,11,31),ano),bruto=cent(sal*av/12),p1=cent(bruto/2),inss=inssDe(bruto),ir=irDe(bruto,inss,dep);return{av,bruto,p1,inss,ir,p2:cent(bruto-p1-inss-ir),liq:cent(bruto-inss-ir)}}
+function ferias({sal,dias=30,vende=false,dep=0}){const d=vende?Math.min(dias,20):dias,f=cent(sal/30*d),t=cent(f/3),abono=vende?cent(sal/30*10*4/3):0,inss=inssDe(f+t),ir=irDe(f+t,inss,dep);return{d,f,t,abono,inss,ir,liq:cent(f+t+abono-inss-ir)}}
+// depósitos estimados: salário de hoje em todos os meses, mais o 13º dos anos já pagos; sem rendimento
+function fgtsAte({sal,tipo,ini,ate,ano13}){if(ate<ini)return 0;const q=aliqFgts(tipo),n=mesesCheios(ini,ate),r=Math.min(30,(ate-maisMeses(ini,n))/DIA+1);let t=sal*(n+Math.max(0,r)/30);for(let a=new Date(ini).getUTCFullYear();a<=ano13;a++)t+=sal*mesesNoAno(ini,Date.UTC(a,11,31),a)/12;return cent(t*q)}
+/* motivos: sem (sem justa causa), pedido, acordo, justa, fim (contrato com prazo), empresa (aprendiz dispensado antes do prazo) */
+function rescisao({tipo,motivo,sal,ini,sai,aviso='i',vencidas=0,dep=0,fgts=null,adiantado=0,previsto=null}){
+  const D=new Date(sai),ano=D.getUTCFullYear(),mes1=Date.UTC(ano,D.getUTCMonth(),1),ult=Date.UTC(ano,D.getUTCMonth()+1,0),de=Math.max(ini,mes1);
+  const dias=de===mes1&&sai===ult?30:Math.min(30,(sai-de)/DIA+1), saldo=cent(sal/30*dias);
+  const anos=Math.floor(mesesCheios(ini,sai)/12), temAv=tipo==='clt'&&(motivo==='sem'||motivo==='acordo'), dAv=temAv?Math.min(90,30+3*anos):0, ind=temAv&&aviso==='i', dInd=ind?(motivo==='acordo'?dAv/2:dAv):0, vAv=cent(sal/30*dInd);
+  const P=sai+Math.floor(dInd)*DIA, prop=motivo!=='justa';
+  const av13=prop?mesesNoAno(ini,Math.min(P,Date.UTC(ano,11,31)),ano)+(new Date(P).getUTCFullYear()>ano?mesesNoAno(ini,P,ano+1):0):0, d13=cent(sal*av13/12);
+  const avF=prop?Math.max(0,mesesFerias(ini,P)-anos*12):0, fp=cent(sal*avF/12), fv=cent(sal*vencidas), t3=cent((fp+fv)/3);
+  const multa479=motivo==='empresa'&&previsto>sai?cent(sal/30*((previsto-sai)/DIA)/2):0;
+  const inss=inssDe(saldo), ir=irDe(saldo,inss,dep), inss13=inssDe(d13), ir13=irDe(d13,inss13,dep), falta=tipo==='clt'&&motivo==='pedido'&&aviso==='n'?cent(sal):0, ad=Math.min(adiantado,d13);
+  const bruto=cent(saldo+vAv+d13+fp+fv+t3+multa479), desc=cent(inss+ir+inss13+ir13+falta+ad);
+  const q=aliqFgts(tipo), base=fgts!=null?fgts:fgtsAte({sal,tipo,ini,ate:mes1-DIA,ano13:ano-1}), dep8=cent(q*(saldo+vAv+Math.max(0,d13-ad))), pMulta=motivo==='sem'||motivo==='empresa'?.4:motivo==='acordo'?.2:0, multa=cent((base+dep8)*pMulta), conta=cent(base+dep8+multa), pSaque=['sem','fim','empresa'].includes(motivo)?1:motivo==='acordo'?.8:0;
+  return{dias,saldo,anos,dAv,dInd,vAv,av13,d13,avF,fp,fv,t3,multa479,inss,ir,inss13,ir13,falta,ad,bruto,desc,liq:cent(bruto-desc),base,dep8,pMulta,multa,conta,saca:pSaque===.8?cent((base+dep8)*.8+multa):cent(conta*pSaque)}}
+// PJ: quanto separar do que entra para ter o que a CLT daria. Ano CLT = 12 salários + 13º + 1/3 de férias, com FGTS de 8%
+function pjConta({fat,imp,meses=12}){const n=Math.max(0,fat-imp),x=n*meses/((13+1/3)*1.08);return{n:cent(n),x:cent(x),r13:cent(x/meses),rf:cent((x/3+(12-meses)*x)/meses),rg:cent(x*(13+1/3)*.08/meses)}}
