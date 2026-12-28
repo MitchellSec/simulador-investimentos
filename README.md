@@ -1,4 +1,6 @@
-# Simulador de investimentos
+# Rendaí
+
+Simulador de investimentos.
 
 Site para simular juros compostos com aportes que mudam a cada ano, acompanhar fundos imobiliários e ver quanto a sua carteira pode render.
 
