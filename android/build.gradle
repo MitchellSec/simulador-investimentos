@@ -17,7 +17,7 @@ android {
         // O site lê ?app= para mostrar a tela de login e saber se há um aplicativo mais novo
         resValue 'string', 'endereco', "https://${site}/?app=${appCodigo}#carteira"
         resValue 'string', 'vinculo', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${site}\\\"}}]"
-        manifestPlaceholders = [site: site]
+        manifestPlaceholders = [site: site, nome: 'Rendaí']
     }
 
     sourceSets {
@@ -39,6 +39,12 @@ android {
     }
 
     buildTypes {
+        // Instala ao lado da versão oficial, para testar sem a chave
+        debug {
+            applicationIdSuffix '.teste'
+            versionNameSuffix '-teste'
+            manifestPlaceholders = [site: site, nome: 'Rendaí teste']
+        }
         release {
             minifyEnabled true
             shrinkResources true
