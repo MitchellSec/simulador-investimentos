@@ -2,12 +2,21 @@
 // Selic e CDI em % ao ano; poupança em % ao mês.
 export const SERIES = { selic: [432, 60], cdi: [4389, 60], poupanca: [195, 3] };
 
+// O Banco Central às vezes devolve uma resposta vazia (304) para um endereço. Pedir 2 ou 3 valores em vez de 1 muda o endereço e resolve.
 async function serie(nome, [id, max]) {
-  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${id}/dados/ultimos/1?formato=json`, { signal: AbortSignal.timeout(6000) });
-  if (!r.ok) throw new Error(`${nome}: ${r.status}`);
-  const v = Number((await r.json()).at(-1)?.valor);
-  if (!(v > 0 && v < max)) throw new Error(`${nome}: valor inesperado`);
-  return [nome, v];
+  let erro;
+  for (const n of [1, 2, 3]) {
+    try {
+      const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${id}/dados/ultimos/${n}?formato=json`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+      if (!r.ok) throw new Error(`${nome}: ${r.status}`);
+      // A ordem da lista varia, então vale a data mais nova
+      const iso = x => x.data.split('/').reverse().join('-');
+      const v = Number((await r.json()).sort((a, b) => iso(a) < iso(b) ? 1 : -1)[0]?.valor);
+      if (!(v > 0 && v < max)) throw new Error(`${nome}: valor inesperado`);
+      return [nome, v];
+    } catch (e) { erro = e; }
+  }
+  throw erro;
 }
 
 // CDI acumulado em cada mês fechado dos últimos 5 anos (série 4391). O mês atual fica de fora por estar incompleto.
