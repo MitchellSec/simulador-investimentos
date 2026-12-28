@@ -127,7 +127,7 @@
 <div class="sub s2" id="bsub"><a href="#fundos">Simular</a><a href="#comparar-fundos">Comparar</a></div>
 <div data-f="sim">
 <p class="lead">Escolha um fundo e veja quanto ele pagaria com o valor que você quer investir.</p>
-<p id="bst" role="status">Carregando cotações…</p>
+<p id="bst" class="atz" role="status">Carregando cotações…</p>
 <div class="cols">
  <div>
   <div class="hdr"><span>Fundo</span><span>Preço de 1 cota</span><span>Rende ao ano</span></div>
@@ -142,6 +142,7 @@
   </form>
   <form class="box" id="bf" novalidate>
    <h2 id="bt"></h2>
+   <div class="gpr" id="gpb" hidden></div>
    <div class="pz"><div class="two">
     <div><label class="t" for="bp">Preço da cota</label><div class="f"><span>R$</span><input id="bp" inputmode="decimal" autocomplete="off"></div></div>
     <div><label class="t" for="bd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="bd" inputmode="decimal" autocomplete="off"></div></div>
@@ -201,6 +202,7 @@
    <div><label class="t" for="cda">Data</label><div class="f"><input type="date" id="cda"></div></div>
   </div>
   <div><label class="t" for="csel">Fundo</label><div class="f"><select id="csel" class="w"></select></div></div>
+  <div class="gpr" id="gpc" hidden></div>
   <div class="two">
    <div><label class="t" for="cq">Quantidade</label><div class="f"><input id="cq" inputmode="numeric" autocomplete="off"></div></div>
    <div><label class="t" for="cv">Preço de 1 cota</label><div class="f"><span>R$</span><input id="cv" inputmode="decimal" autocomplete="off"></div></div>
@@ -210,7 +212,7 @@
   <p class="hint">Não achou o fundo? Cadastre na aba <a href="#fundos" style="color:var(--lime)">Fundos imobiliários</a>.</p>
  </form>
  <button type="button" class="go abre" data-abre="cf" data-t="Registrar compra ou venda">Registrar compra ou venda</button>
- <div><div id="cr" hidden><p id="cw2" style="margin:0">Seus fundos rendem por mês cerca de</p><p class="num big" id="ctot"></p><p class="gain" id="cg"></p><div class="figs" id="cfig"></div></div>
+ <div><div id="cr" hidden><p id="cw2" style="margin:0">Seus fundos rendem por mês cerca de</p><p class="num big" id="ctot"></p><p class="gain" id="cg"></p><p class="atz" id="cat"></p><div class="figs" id="cfig"></div></div>
   <div id="cl"></div>
  <div id="cundo" class="undo" role="status"></div><p class="err" id="fe" role="alert"></p><div id="fl" style="margin-top:12px"></div><button type="button" class="lnk" id="fm" style="margin-top:14px" hidden></button>
  <p id="fex" style="margin:18px 0 0" hidden><button type="button" class="lnk" id="fxb">Ver compras e vendas</button></p>

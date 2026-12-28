@@ -321,7 +321,7 @@ function bolsa(){
   compara(); const a=sel(); if(!a) return; ov=S.b.pr[a.t]||{}; lista();
   const base=BD.ativos.some(x=>x.t===a.t);
   $('bem').textContent=ov.em?`Você atualizou em ${dia(ov.em)}. O valor original era ${brl(a.p)}.`:(base?`Preço de ${a.em?quando(a.em):dia(BD.consultado)}. `:'Preço que você cadastrou. ')+'Se estiver desatualizado, digite o valor de hoje.';
-  $('bor').hidden=!ov.em;
+  $('bor').hidden=!ov.em; grafB();
   $('bt').textContent='Simular '+a.t; $('bx').hidden=!S.b.meus.some(m=>m.t===a.t)||BD.ativos.some(x=>x.t===a.t); {const md=a.d12/12,baixo=a.ult>0&&a.ult<md*.9&&ov.bd==null;$('bdv').hidden=!baixo;if(baixo)$('bdv').textContent=`O último pagamento (${brl3(a.ult)}) foi menor que a média de 12 meses (${brl3(md)}). A renda pode ficar abaixo da simulação: no ritmo atual, seriam ${brl(a.ult*12)} por ano. Você pode usar esse valor em "Pagou em 12 meses".`}
   const inteiro=a.tipo==='Ação'; document.querySelector('label[for=bp]').textContent=inteiro?'Preço da ação':'Preço da cota';
   const bad={}, n=(id,max,obr,taxa,src=S.b)=>{const v=ler(src[id],taxa);if(v==null){if(obr)bad[id]=1;return 0}if(isNaN(v)||v>max){bad[id]=1;return 0}return v};
@@ -344,6 +344,35 @@ function bolsa(){
 const brl3=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:4});
 function campos(){const a=sel();if(!a)return;BID.forEach(i=>$(i).value=S.b[i]||'');$('bre').checked=S.b.bre;const o=S.b.pr[a.t]||{};$('bp').value=o.bp??num(a.p);$('bd').value=o.bd??num(a.d12)}
 function escolher(t){S.b.sel=t;campos();bolsa();save()}
+/* gráfico do preço, na tela do fundo e no registro de compra */
+const HIST=new Map(), PER=[['1 sem',7],['1 mês',31],['3 meses',93],['1 ano',366]]; let perS=93;
+async function histDe(t){
+  if(!gTem()||!BD.ativos.some(a=>a.t===t)) return [];
+  let h=HIST.get(t); if(!h||Date.now()-h.em>18e5){h={em:Date.now(),d:pega('api/historico?t='+t).then(j=>(j.dias||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&x[1]>0)).catch(()=>{HIST.delete(t);return []})};HIST.set(t,h)} return h.d;
+}
+async function grafPreco(id,t){
+  const el=$(id); if(el.dataset.t!==t){el.hidden=true;el.dataset.t=t} const H=await histDe(t); if(el.dataset.t!==t) return;
+  if(H.length<2){el.hidden=true;return}
+  const a=achar(t), ult=H.at(-1), idade=d=>Math.round((new Date(ult[0])-new Date(d))/864e5), P=PER.filter(([,n],i)=>!i||idade(H[0][0])>PER[i-1][1]), per=P.some(x=>x[1]===perS)?perS:P.at(-1)[1];
+  const D=H.filter(x=>idade(x[0])<=per), ini=D[0][1], W=Math.max(220,el.parentElement.clientWidth-(id==='gpb'||id==='gpc'?parseFloat(getComputedStyle(el.parentElement).paddingLeft)*2:0)), A=150, v=D.map(x=>x[1]), mn=Math.min(...v), mx=Math.max(...v), fx=mx-mn||mx*.01, X=i=>D.length<2?W/2:4+i*(W-8)/(D.length-1), Y=p=>10+(mx-p)/fx*(A-24);
+  const linha=D.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[1]).toFixed(1)}`).join(''), sobe=ult[1]>=ini;
+  const txt=(p,d)=>{const dif=p-ini,pc=Math.round(dif/ini*1e4)/100;return `<b class="num">${brl(p)}</b><span class="${dif>=0?'up':'dn'}">${dif>=0?'▲':'▼'} ${brl(Math.abs(dif))} (${pct(Math.abs(pc))})</span><span>${d||`em ${PER.find(x=>x[1]===per)[0].replace('sem','semana')}`}</span>`};
+  const foco=el.contains(document.activeElement)&&document.activeElement.dataset.pe;
+  el.hidden=false; el.classList.toggle('cai',!sobe);
+  el.innerHTML=`<p class="gpn">${id==='gpb'?esc(a?.n||t):esc(t)+(a?.n?' · '+esc(a.n):'')}</p><p class="gpv">${txt(ult[1])}</p>
+<svg width="${W}" height="${A}" viewBox="0 0 ${W} ${A}" role="img" aria-label="Preço de ${esc(t)}: ${brl(ini)} em ${dia(D[0][0])}, ${brl(ult[1])} em ${dia(ult[0])}. Mínimo de ${brl(mn)} e máximo de ${brl(mx)}."><path class="ar" d="${linha}L${X(D.length-1).toFixed(1)} ${A}L${X(0).toFixed(1)} ${A}Z"/><path class="li2" d="${linha}"/><line class="cur" y1="0" y2="${A}" hidden/><circle class="pt" r="5" cx="${X(D.length-1)}" cy="${Y(ult[1])}"/></svg>
+<div class="gpd"><span>${dia(D[0][0])}</span><span>${dia(ult[0])}</span></div>
+<div class="gpp" role="group" aria-label="Período do gráfico">${P.map(([n,q])=>`<button type="button" data-pe="${q}" aria-pressed="${q===per}">${n}</button>`).join('')}</div>
+${a?.em?`<p class="atz">${atz(a.em)}</p>`:''}`;
+  if(foco)el.querySelector(`[data-pe="${foco}"]`)?.focus();
+  const g=el.querySelector('svg'), c=g.querySelector('.cur'), pt=g.querySelector('.pt'), tx=el.querySelector('.gpv');
+  const vai=e=>{const b=g.getBoundingClientRect(),i=Math.max(0,Math.min(D.length-1,Math.round(((e.clientX-b.left)/b.width*W-4)/(W-8)*(D.length-1)))),x=X(i);c.removeAttribute('hidden');c.setAttribute('x1',x);c.setAttribute('x2',x);pt.setAttribute('cx',x);pt.setAttribute('cy',Y(D[i][1]));tx.innerHTML=txt(D[i][1],dia(D[i][0]))};
+  const sai=()=>{c.setAttribute('hidden','');pt.setAttribute('cx',X(D.length-1));pt.setAttribute('cy',Y(ult[1]));tx.innerHTML=txt(ult[1])};
+  g.onpointermove=g.onpointerdown=vai; g.onpointerleave=g.onpointercancel=sai;
+}
+const grafC=()=>{if(!$('carteira').hidden&&$('cf').offsetParent)grafPreco('gpc',$('csel').value)}, grafB=()=>{if(!$('bolsa').hidden)grafPreco('gpb',sel()?.t)};
+document.addEventListener('click',e=>{const p=e.target.dataset?.pe;if(p){perS=+p;grafC();grafB()}});
+{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;grafC();grafB()}})}
 const limpo=j=>{const l=(j?.ativos||[]).map(a=>({...a,t:String(a.t),p:+a.p,d12:+a.d12||0,ult:+a.ult||0,pvp:+a.pvp||0,v12:a.v12==null?null:+a.v12})).filter(a=>a.p>0);if(!l.length)throw 0;return l};
 async function pega(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
 // Só no site: /api/cotacoes busca o preço no servidor. Se falhar, fica o preço com data do arquivo.
@@ -356,13 +385,14 @@ async function aoVivo(){
   if(n)try{localStorage.setItem(K,JSON.stringify(g))}catch{}
 }
 const hm=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), diaDe=d=>{const n=Math.round((new Date(iso(d)+'T12:00')-new Date(hoje()+'T12:00'))/864e5);return n===0?'hoje':n===1?'amanhã':n===-1?'ontem':n>1&&n<7?d.toLocaleDateString('pt-BR',{weekday:'long'}):dia(iso(d))};
+const atz=d=>{const x=diaDe(d);return x==='hoje'?`Atualizado às ${hm(d)}`:x==='ontem'?`Atualizado ontem às ${hm(d)}`:`Atualizado em ${dia(iso(d))} às ${hm(d)}`};
 let prox=null, proxT=0;
 function faixa(){
-  const e=BD.ativos.filter(a=>a.em).map(a=>a.em), b=$('bst'); clearTimeout(proxT); b.classList.toggle('vivo',!!prox);
+  const e=BD.ativos.filter(a=>a.em).map(a=>a.em), b=$('bst'); clearTimeout(proxT); $('cat').textContent=e.length?atz(new Date(Math.max(...e))):'';
   if(!BD.ativos.length) return b.textContent='Não foi possível carregar os preços. Adicione um fundo com o preço de hoje.';
   if(!e.length) return b.textContent=`Preços de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.`;
   const u=new Date(Math.max(...e)), falta=BD.ativos.length-e.length;
-  b.innerHTML=`<strong>Preços de ${diaDe(u)}, ${hm(u)}</strong>${prox&&prox>new Date()?`<br>Próxima atualização: ${diaDe(prox)}, ${hm(prox)}`:''}${falta?`<br>${falta} ${falta>1?'fundos ainda têm':'fundo ainda tem'} o preço de ${dia(BD.consultado)}`:''}`;
+  b.textContent=atz(u)+(prox&&prox>new Date()?` · próxima ${diaDe(prox)==='hoje'?'às':diaDe(prox)+' às'} ${hm(prox)}`:'')+(falta?`. ${falta} ${falta>1?'fundos ainda têm':'fundo ainda tem'} o preço de ${dia(BD.consultado)}`:'');
   // com a tela aberta, busca de novo um minuto depois da hora marcada
   if(prox)proxT=setTimeout(()=>{if(!document.hidden)cotacoes()},Math.min(Math.max(prox-Date.now(),0)+6e4,2e9));
 }
@@ -377,7 +407,7 @@ async function cotacoes(){ultima=Date.now();
   $('bfo').textContent=BD.ativos.length?`Fontes: ${auto?`preços da brapi.dev, com atraso de cerca de 30 minutos, e dividendos do ${BD.fonte}`:`preços e dividendos do ${BD.fonte}`}, de ${dia(BD.consultado)}.`:'';
   campos();bolsa();carteira();
 }
-$('lista').onclick=e=>{const b=e.target.closest('[data-t]');if(b)escolher(b.dataset.t)};
+$('lista').onclick=e=>{const b=e.target.closest('[data-t]');if(b){escolher(b.dataset.t);if(innerWidth<900)$('bf').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}};
 $('bf').addEventListener('submit',e=>e.preventDefault());
 $('bf').addEventListener('input',e=>{const t=e.target;if(t.id==='bre')S.b.bre=t.checked;else if(t.id==='bp'||t.id==='bd')S.b.pr[sel().t]={...S.b.pr[sel().t],[t.id]:t.value,em:hoje()};else S.b[t.id]=t.value;bolsa();save()});
 $('nab').onclick=()=>{$('novo').hidden=false;$('nab').hidden=true;$('nt').focus()};
@@ -400,7 +430,7 @@ function mostraParte(l){
 function aba(){const h=location.hash.slice(1),v=h==='baixar'?'baixar':h==='renda-fixa'||h==='cdb'?'rf':h==='fundos'||h==='bolsa'||h==='comparar-fundos'?'bolsa':PARTES[h]?'carteira':h==='perfil'||h==='metas'?'mper':h==='inicio'?h:'juros'; $('mper').hidden=v!=='mper'; $('per').toggleAttribute('aria-current',v==='mper'); if(PARTES[h])parte=PARTES[h]; trava();
   [['inicio','tin'],['juros','ta'],['rf','trf'],['baixar','tdl'],['bolsa','tb2'],['carteira','tc']].forEach(([m,t])=>{$(m).hidden=m!==v;$(t).toggleAttribute('aria-current',m===v)}); $('olho').hidden=!['inicio','carteira','mper'].includes(v);
   if(v==='bolsa'){const c=h==='comparar-fundos';document.querySelectorAll('#bolsa [data-f]').forEach(e=>e.hidden=(e.dataset.f==='cmp')!==c);document.querySelectorAll('#bsub a').forEach(a=>a.toggleAttribute('aria-current',(a.hash==='#comparar-fundos')===c))}
-  miniVe(); if(v==='juros')draw();if(v==='carteira'||v==='inicio'||v==='mper')carteira()}
+  miniVe(); if(v==='juros')draw();if(v==='bolsa')grafB();if(v==='carteira'||v==='inicio'||v==='mper')carteira()}
 // no Claude a pessoa já está na própria conta; no site, precisa entrar
 const logado=()=>!!perfil||!gTem();
 function trava(){const l=logado();$('tin').hidden=!l;document.body.classList.toggle('cini',l);$('ife').hidden=l;$('iab').hidden=!l;$('phi').hidden=!l;$('obj').hidden=!l;mostraParte(l)}
@@ -945,7 +975,7 @@ if(gTem()&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js
 /* No celular, quem já tem registros vê primeiro os números: o formulário abre no botão. */
 const aberto=new Set();
 function dobra(){for(const [f,tem] of [['cf',ops().length],['pf',STO.proventos.size],['jf',[...STO.guardado.values()].some(g=>g.tp===tpA())],['of',+STO.config.get('objetivo')?.v>0],['slf',!!salario()]]){
-  const a=aberto.has(f), b=document.querySelector(`[data-abre=${f}]`); $(f).classList.toggle('tem',!!tem); $(f).classList.toggle('ab',a); b.textContent=a?'Fechar':b.dataset.t; b.setAttribute('aria-expanded',a)}}
+  const a=aberto.has(f), b=document.querySelector(`[data-abre=${f}]`); $(f).classList.toggle('tem',!!tem); $(f).classList.toggle('ab',a); b.textContent=a?'Fechar':b.dataset.t; b.setAttribute('aria-expanded',a)} grafC()}
 const abreForm=f=>{aberto.add(f);dobra();return $(f)}, fechaForm=f=>{aberto.delete(f);dobra()};
 document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>{const f=b.dataset.abre;if(aberto.has(f))fechaForm(f);else abreForm(f).scrollIntoView({block:'center'})});
 /* celular: enquanto o resultado está fora da tela, uma barra mostra o valor e leva até ele */
@@ -1054,7 +1084,7 @@ const cliqueOp=(errId,undoId)=>async e=>{const {eh,dh}=e.target.dataset; $(errId
   if(dh){const o=ops().find(x=>x.id===dh),k=o.base?'base':'compras',orig=STO[k].get(dh),p=posicoes(ops().filter(x=>x.id!==dh)); if(p.falta) return $(errId).textContent=`Apague antes a venda de ${p.falta}: sem esta compra, ela venderia mais cotas do que você tinha.`;
     try{await apaga(k,dh);if(edit===dh)modo(null);desfazer(undoId,`${o.tp==='V'?'Venda':'Compra'} de ${o.t} apagada.`,()=>grava(k,dh,orig))}catch{$(errId).textContent='Não consegui apagar. Tente de novo.'}}};
 $('hl').onclick=cliqueOp('he','hundo'); $('fl').onclick=cliqueOp('fe','cundo');
-$('csel').onchange=()=>{const p=hojeP($('csel').value);if(!edit)$('cv').value=p?num(p):''};
+$('csel').onchange=()=>{grafC();const p=hojeP($('csel').value);if(!edit)$('cv').value=p?num(p):''};
 $('cda').addEventListener('input',()=>{dataMexida=true});
 $('cf').addEventListener('input',()=>{titulo();dica();if(!edit){S.b.cd={q:$('cq').value,v:$('cv').value,t:$('csel').value};save()}});
 $('cc').onclick=()=>{modo(null);fechaForm('cf')};
