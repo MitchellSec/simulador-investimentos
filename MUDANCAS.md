@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.23.1
+- Faixa larga onde começa outro assunto, como entre a lista de fundos e a simulação
+- O fundo tocado não fica mais destacado depois que a simulação muda
+
 ## 1.23.0
 - Fundos: renda ano a ano ou mês a mês, no gráfico e na tabela
 
