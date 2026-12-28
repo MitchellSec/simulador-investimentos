@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.25.0
+- Tabelas ano a ano ou mês a mês em CDB, fundos e carteira, com botão de copiar
+- CDB e renda fixa ganhou a tabela de evolução
+
 ## 1.24.0
 - Trabalhista, no menu do perfil: 13º, FGTS, férias e rescisão para jovem aprendiz e CLT, e quanto separar para PJ
 - Lista de direitos de cada tipo de contrato e testes das contas com exemplos oficiais
