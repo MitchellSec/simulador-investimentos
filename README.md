@@ -55,7 +55,7 @@ Para usar as suas contas, troque os valores de `public/config.js` e o endereço 
 
 ## App Android
 
-A pasta `android/` abre o site em tela cheia pelo Chrome (Trusted Web Activity). O conteúdo se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. O APK é gerado e assinado pelo GitHub Actions e distribuído pelo próprio site. A chave nunca fica no repositório.
+A pasta `android/` tem um aplicativo em Java com janela própria (WebView). O conteúdo vem do site e se atualiza sozinho; um APK novo só é preciso quando o aplicativo muda. Login do Google, permissão da Agenda, arquivos, impressão e compartilhamento usam as telas do Android, por um canal que só aceita mensagens do endereço do Rendário. O APK é gerado e assinado pelo GitHub Actions e distribuído pelo próprio site. A chave nunca fica no repositório.
 
 ## Próximos passos
 

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.19.0
+- Aplicativo Android com janela própria: não depende mais do Chrome nem mostra barra de endereço
+- No aplicativo, login, agenda, arquivos, impressão e compartilhamento usam as telas do Android
+
 ## 1.18.0
 - Gráfico do preço de 1 semana a 1 ano no fundo escolhido e no registro de compra
 - "Atualizado às" nos preços
