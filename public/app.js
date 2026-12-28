@@ -378,20 +378,20 @@ $('bf').addEventListener('focusout',e=>{const t=e.target;if(!['bini','bapo','bq'
 $('bx').onclick=()=>{delete S.b.pr[S.b.sel];S.b.meus=S.b.meus.filter(m=>m.t!==S.b.sel);escolher(BD.ativos[0]?.t)};
 // partes da carteira. "historico" é o endereço antigo
 const PARTES={carteira:'inv',historico:'inv',evolucao:'evo',extrato:'ext'}, ROTAS={inv:'carteira',evo:'evolucao',ext:'extrato'}; let parte='inv';
-function vaiPara(p,f){const h=ROTAS[p]; if(location.hash==='#'+h){f?.();return} location.hash=h; if(f)setTimeout(f,80)}
+function vaiPara(p,f){const h=ROTAS[p]||p; if(location.hash==='#'+h){f?.();return} location.hash=h; if(f)setTimeout(f,80)}
 function mostraParte(l){
   const preso=!l&&(parte==='evo'||parte==='ext'); document.querySelectorAll('#carteira [data-g]').forEach(e=>e.hidden=e.dataset.g!==parte||preso); $('hfe').hidden=!preso;
   document.querySelectorAll('#sub a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+ROTAS[parte]));
 }
-function aba(){const h=location.hash.slice(1),v=h==='baixar'?'baixar':h==='renda-fixa'||h==='cdb'?'rf':h==='fundos'||h==='bolsa'?'bolsa':PARTES[h]?'carteira':h==='inicio'?h:'juros'; if(PARTES[h])parte=PARTES[h]; trava();
-  [['inicio','tin'],['juros','ta'],['rf','trf'],['baixar','tdl'],['bolsa','tb2'],['carteira','tc']].forEach(([m,t])=>{$(m).hidden=m!==v;$(t).toggleAttribute('aria-current',m===v)}); $('olho').hidden=!['inicio','carteira'].includes(v);
-  if(v==='juros')draw();if(v==='carteira'||v==='inicio')carteira()}
+function aba(){const h=location.hash.slice(1),v=h==='baixar'?'baixar':h==='renda-fixa'||h==='cdb'?'rf':h==='fundos'||h==='bolsa'?'bolsa':PARTES[h]?'carteira':h==='perfil'||h==='metas'?'mper':h==='inicio'?h:'juros'; $('mper').hidden=v!=='mper'; $('per').toggleAttribute('aria-current',v==='mper'); if(PARTES[h])parte=PARTES[h]; trava();
+  [['inicio','tin'],['juros','ta'],['rf','trf'],['baixar','tdl'],['bolsa','tb2'],['carteira','tc']].forEach(([m,t])=>{$(m).hidden=m!==v;$(t).toggleAttribute('aria-current',m===v)}); $('olho').hidden=!['inicio','carteira','mper'].includes(v);
+  if(v==='juros')draw();if(v==='carteira'||v==='inicio'||v==='mper')carteira()}
 // no Claude a pessoa já está na própria conta; no site, precisa entrar
 const logado=()=>!!perfil||!gTem();
-function trava(){const l=logado();$('tin').hidden=!l;document.body.classList.toggle('cini',l);$('ife').hidden=l;$('iab').hidden=!l;$('phi').hidden=!l;mostraParte(l)}
+function trava(){const l=logado();$('tin').hidden=!l;document.body.classList.toggle('cini',l);$('ife').hidden=l;$('iab').hidden=!l;$('phi').hidden=!l;$('obj').hidden=!l;mostraParte(l)}
 /* olho: troca os valores pessoais por pontos na tela, sem mexer no que está salvo */
 let olho=false; try{olho=localStorage.getItem('rendario-olho')==='1'}catch{}
-const ORIG=new WeakMap(), PESSOAL=['inicio','carteira','jtb','rjb','ob1'];
+const ORIG=new WeakMap(), PESSOAL=['inicio','carteira','mper','jtb','rjb','ob1'];
 const cobre=t=>t.replace(/R\$[\s\u00a0]*\d[\d.,]*(?:\s(?:mil|mi|bi)\b)?/g,'R$ ••••').replace(/\d[\d.,]*(?=\s(?:cotas|mil|mi|bi)\b)/g,'••').replace(/\b1 cota(?! hoje)\b/g,'•• cota');
 function escondeNo(n){
   if(n.nodeType===1){if(n.closest('form'))return;const w=document.createTreeWalker(n,4);while(w.nextNode())escondeNo(w.currentNode);return}
@@ -404,7 +404,7 @@ function poeOlho(){
     else{const w=document.createTreeWalker(e,4);while(w.nextNode()){const n=w.currentNode;if(ORIG.has(n)){n.data=ORIG.get(n);ORIG.delete(n)}}}});
 }
 $('olho').onclick=()=>{olho=!olho;try{localStorage.setItem('rendario-olho',olho?'1':'0')}catch{}poeOlho()}; poeOlho();
-$('hen').onclick=$('ien').onclick=()=>abre(true);$('phi').onclick=()=>abre(false);
+$('hen').onclick=$('ien').onclick=()=>abre(true);$('phi').onclick=$('ppf').onclick=()=>abre(false);$('ppe').onclick=()=>abre(true);
 addEventListener('hashchange',()=>{aba();scrollTo(0,0)});
 /* ---------- minha carteira ---------- */
 // Quatro listas privadas da pessoa. "base" é o formato antigo (um total por fundo) e entra como compra sem data.
@@ -575,7 +575,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.13.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.14.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){$('tdl').hidden=$('pdl').hidden=true;if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
@@ -610,7 +610,8 @@ function verPerfil(){
   const b=$('per'), n=perfil&&(perfil.nome||perfil.email); b.classList.toggle('on',!!n); if(n)b.textContent=[...n][0].toUpperCase();else b.innerHTML=BONECO;
   b.setAttribute('aria-label',n?'Perfil de '+n:'Entrar'); b.title=n||'Entrar';
   const p=$('pn'); p.textContent=''; const f=document.createElement('b'); f.textContent=n||'Entrar é opcional'; p.append(f); if(perfil?.nome) p.append(document.createElement('br'),perfil.email);
-  $('pi').textContent=!gTem()?'O login com Google funciona no site. Aqui no Claude, sua carteira já fica salva na sua conta.':n?'Aqui você vê seu histórico. Na aba Minha carteira, pode criar o lembrete automático. '+(ses?'Tudo fica salvo na sua conta, em qualquer aparelho.':'Os dados ficam salvos só neste navegador.'):'Entre para salvar sua carteira em qualquer aparelho, ver sua evolução e criar lembretes na Google Agenda. O resto do site funciona sem login.';
+  $('pi').textContent=!gTem()?'O login com Google funciona no site. Aqui no Claude, sua carteira já fica salva na sua conta.':n?(ses?'Tudo fica salvo na sua conta, em qualquer aparelho.':'Os dados ficam salvos só neste navegador.'):'Entre para salvar sua carteira em qualquer aparelho, ver sua evolução e criar lembretes na Google Agenda. O resto do site funciona sem login.';
+  $('pav').textContent=n?[...n][0].toUpperCase():''; if(!n)$('pav').innerHTML=BONECO; $('pno').textContent=n||(gTem()?'Você não entrou':'Sua conta do Claude'); $('pem').textContent=perfil?.email||(gTem()?'Metas e lembrete ficam só neste aparelho. Entre para salvar na sua conta.':'Seus dados ficam salvos na sua conta.'); $('ppe').hidden=!!n||!gTem();
   $('pin').hidden=!!n||!gTem(); $('pout').hidden=!n; $('pdel').hidden=!n||!ses; $('psite').hidden=gTem(); gBotoes(); trava(); $('gst').textContent=gTexto(); telaApp();
 }
 function abre(v){$('pm').hidden=!v;$('per').setAttribute('aria-expanded',v);$('pe2').textContent='';if(v){botaoGoogle();($('pin').hidden?$('pout').hidden?$('psite'):$('pout'):$('pm')).focus()}}
@@ -629,7 +630,7 @@ async function gInicia(){
       const guarda=()=>{try{localStorage.setItem('juros-perfil',JSON.stringify(perfil))}catch{}};
       if(NV){try{await nvTroca('id_token',{provider:'google',id_token:r.credential,nonce});await nvLiga()}catch{sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');return}}
       guarda(); $('pe2').textContent=$('ente').textContent='';sobra();verPerfil();
-      if($('pm').hidden&&!$('carteira').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
+      if($('pm').hidden&&!$('mper').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
       else if(!$('pm').hidden)$('pout').focus()}});gPronto=true}
 }
 const gEstilo=w=>({type:'standard',theme:claro()?'outline':'filled_black',size:'large',text:'signin_with',shape:'rectangular',logo_alignment:'left',width:w,locale:'pt-BR'});
@@ -652,7 +653,7 @@ const GI=(d)=>`<svg viewBox="0 0 24 24" width="84" height="84" fill="none" strok
 const GUIA=[
   ['Simule antes de investir','Em Juros, CDB e Fundos você vê quanto seu dinheiro pode render, com aporte mensal, prazo e taxa do dia.',GI('<path d="M4 20V4M4 20h16M8 16v-3M12 16V9M16 16V5"/>')],
   ['Registre o que você já tem','Em Carteira, escolha o tipo, diga quanto e quando. O valor de hoje e o que já rendeu aparecem sozinhos.',GI('<path d="M4 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8V6a2 2 0 0 1 2-2h10v4M12 11v6M9 14h6"/>')],
-  ['Acompanhe sem esquecer','Crie um lembrete de depósito na sua Agenda. O olho no topo esconde os valores quando precisar.',GI('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/>')]];
+  ['Acompanhe sem esquecer','No seu perfil, crie metas e um lembrete de depósito. O olho no topo esconde os valores quando precisar.',GI('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/>')]];
 let gPasso=0, gVolta=null;
 function guiaMostra(){
   const [t,p,d]=GUIA[gPasso], fim=gPasso===GUIA.length-1; $('gi').innerHTML=d; $('gut').textContent=t; $('gup').textContent=p; $('gn').textContent=`${gPasso+1} de ${GUIA.length}`;
@@ -666,7 +667,7 @@ $('gpu').onclick=guiaFecha; $('guia').onkeydown=e=>{if(e.key==='Escape')guiaFech
 $('pout').onclick=()=>{sair();abre(false);$('per').focus()};
 $('pdel').onclick=()=>{$('pdz').hidden=!$('pdz').hidden;if(!$('pdz').hidden)$('pdn').focus()};
 $('pdn').onclick=()=>{$('pdz').hidden=true;$('pdel').focus()};
-$('pds').onclick=async()=>{$('pds').disabled=true;try{await nv('POST','rpc/apagar_minha_conta',{});sair('Sua conta e seus dados foram apagados.')}catch{$('pe2').textContent='Não consegui apagar agora. Tente de novo.'}$('pds').disabled=false};
+$('pds').onclick=async()=>{$('pde').textContent='';$('pds').disabled=true;try{await nv('POST','rpc/apagar_minha_conta',{});sair('Sua conta e seus dados foram apagados.')}catch{$('pde').textContent='Não consegui apagar agora. Tente de novo.'}$('pds').disabled=false};
 async function gApi(metodo,caminho,corpo){
   const r=await fetch(G_API+caminho,{method:metodo,headers:{Authorization:'Bearer '+await gToken(),'Content-Type':'application/json'},body:corpo&&JSON.stringify(corpo)});
   if(r.ok) return r.status===204?null:r.json(); if(r.status===401) delete gTok[G_ESCOPO]; const e=Error('A Agenda não respondeu. Tente de novo em alguns minutos.'); e.status=r.status; throw e;
@@ -776,7 +777,7 @@ function objetivo(){
   const o=STO.config.get('objetivo'), v=+o?.v||0, ap=Math.max(0,+o?.ap||0); $('os').disabled=!pronto; $('ox').hidden=!v;
   const k=JSON.stringify(o||0); if(k!==oVi){oVi=k;$('of').reset();if(v){$('on').value=String(o.n||'').slice(0,40);$('ov').value=num(v);$('oa').value=ap?num(ap):'';$('od').value=dataOk(o.ate)?o.ate:''}}
   if(!v){$('or').innerHTML=pronto?'<p class="vz">Diga quanto quer juntar e quanto consegue guardar. Mostro quanto já andou e quando você chega lá, contando com o que já registrou.</p>':'';return}
-  const T=taxasMinhas(), tem=TEM.vale, p=Math.min(100,Math.floor(tem/v*1000)/10), nome=o.n?esc(String(o.n).slice(0,40)):'Seu objetivo', L=[];
+  const T=taxasMinhas(), tem=TEM.vale, p=Math.min(100,Math.floor(tem/v*1000)/10), nome=o.n?esc(String(o.n).slice(0,40)):'Sua meta', L=[];
   let m=0; while(m<=MAX&&T.tem(m)+ap*T.fator(m)<v-.005) m++;
   if(tem>=v-.005) L.push('<strong>Você chegou lá.</strong> O que você já tem cobre esse valor.');
   else if(m>MAX) L.push(ap?'Com esse valor por mês, levaria mais de 60 anos. Tente guardar um pouco mais.':'Informe quanto guarda por mês para eu calcular quando você chega.');
@@ -906,14 +907,14 @@ function inicio(){
   $('itot').textContent=brl(TEM.vale); $('irn').textContent=mes>=.005?`Rendeu ${brl(mes)} neste mês.`:'Ainda não rendeu neste mês.';
   const P=Object.entries(TEM.por).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]); $('ion').hidden=!tem;
   $('iond').innerHTML=P.map(([k,v])=>`<div class="ond"><span>${k==='j'?'Outros':TIPOS[k]}</span><b>${brl(v)}</b><div class="bar"><i style="width:${v/TEM.vale*100}%"></i></div></div>`).join('');
-  const o=STO.config.get('objetivo'), v=+o?.v||0, p=v?Math.min(100,Math.floor(TEM.vale/v*1000)/10):0; $('iob').hidden=true;
-  $('iobd').innerHTML=v?`<p style="margin:0">${o.n?esc(String(o.n).slice(0,40)):'Meu objetivo'}: <strong>${p.toLocaleString('pt-BR')}%</strong></p><div class="bar" style="height:12px;border-radius:6px;margin:10px 0"><i style="width:${p}%"></i></div><p style="margin:0">${p>=100?'Você chegou lá.':`Faltam ${brl(v-TEM.vale)} de ${brl(v)}.`}</p>`:'<p style="margin:0 0 12px">Diga quanto quer juntar e veja quando chega lá.</p><button type="button" class="lnk" data-ia="of">Criar objetivo</button>';
+  const o=STO.config.get('objetivo'), v=+o?.v||0, p=v?Math.min(100,Math.floor(TEM.vale/v*1000)/10):0; $('iob').hidden=!M.length&&!v;
+  $('iobd').innerHTML=v?`<p style="margin:0">${o.n?esc(String(o.n).slice(0,40)):'Juntar um valor'}: <strong>${p.toLocaleString('pt-BR')}%</strong></p><div class="bar" style="height:12px;border-radius:6px;margin:10px 0"><i style="width:${p}%"></i></div><p style="margin:0">${p>=100?'Você chegou lá.':`Faltam ${brl(v-TEM.vale)} de ${brl(v)}.`}</p>`:'<p style="margin:0 0 12px">Diga quanto quer juntar e veja quando chega lá.</p><button type="button" class="lnk" data-ia="of">Criar meta</button>';
   $('ilm').hidden=$('lr').hidden; $('ilp').textContent=$('lp').textContent; $('ilt').textContent=$('lt').textContent; $('ilo').hidden=$('lok').hidden;
   $('iul').hidden=!M.length; $('iuld').innerHTML=M.slice(0,4).map(x=>`<div class="li"><b>${esc(x.t)}</b><b class="${x.c||''}">${x.v}</b><span>${x.data?dia2(x.data):'Sem data'}</span></div>`).join('');
 }
 $('ilo').onclick=()=>$('lok').click();
 $('inicio').addEventListener('click',e=>{const f=e.target.dataset.ia;if(!f)return;if(f==='cf'||f==='pf')trocaTipo('f');if(f==='jf'&&tpA()==='f')trocaTipo('c');
-  vaiPara('inv',()=>{if(f==='jf')modoJ(null);if(f==='cf')modo(null);aberto.add(f);if(f==='pf')$('prs').hidden=false;foca(f,{jf:'jv',cf:'cq',pf:'pva',of:'ov'}[f])})});
+  vaiPara(f==='of'?'perfil':'inv',()=>{if(f==='jf')modoJ(null);if(f==='cf')modo(null);aberto.add(f);if(f==='pf')$('prs').hidden=false;foca(f,{jf:'jv',cf:'cq',pf:'pva',of:'ov'}[f])})});
 const btn=(a,i,t)=>`<button type="button" class="lnk" data-${a}="${esc(i)}">${t}</button>`;
 const linhaMov=o=>`<div class="li"><b>${esc(o.t)}</b><b class="${o.c||''}">${o.v}</b><span>${o.data?dia2(o.data):'Sem data'} · <span style="display:inline-block">${o.d}</span></span><div class="row">${o.b}</div></div>`;
 const movs=(f,bt)=>[...(f==='tudo'||f==='fundos'?ops().map(o=>({data:o.data,t:`${o.tp==='V'?'Venda':'Compra'} · ${o.t}`,v:brl(o.q*o.v),d:`${cotas(o.q)} a ${brl(o.v)}`,b:bt('eh',o.id,'Editar')+bt('dh',o.id,'Apagar')})):[]),
