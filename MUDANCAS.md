@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.9.1
+- Corrigido: sem login, "Registrar compra" volta a funcionar para fundos
+
 ## 1.9.0
 - "Meus investimentos" no Histórico: cada tipo com seu formulário, seus totais e seus registros
 - Compra e venda de fundos saíram da Carteira e foram para o Histórico
