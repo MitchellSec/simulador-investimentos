@@ -53,6 +53,7 @@
     <div><label class="t" for="tx">Taxa de juros</label><div class="f"><input id="tx" inputmode="decimal" autocomplete="off"><select id="txu" aria-label="Unidade da taxa"><option value="a">% ao ano</option><option value="m">% ao mês</option><option value="c">% do CDI</option></select></div></div>
     <div id="bpz"><label class="t" for="pz">Prazo</label><div class="f"><input id="pz" inputmode="numeric" autocomplete="off"><select id="pzu" aria-label="Unidade do prazo"><option value="a">anos</option><option value="m">meses</option></select></div></div>
   </div>
+  <p class="hint bs" data-bs="ap"></p>
   <div><label class="t" for="ir">Imposto de renda</label><div class="f"><select id="ir" class="w"><option value="0">Não descontar</option><option value="1">Descontar (CDB, Tesouro)</option></select></div></div>
   <p class="err" id="err" role="alert"></p>
   <div class="ops"><span class="t" id="opl">Opcionais</span>
@@ -105,6 +106,7 @@
     <div class="row" id="oq" style="margin-top:10px"></div></div>
   <div class="two"><div><label class="t" for="ri">Valor inicial</label><div class="f"><span>R$</span><input id="ri" inputmode="decimal" autocomplete="off"></div></div>
   <div><label class="t" for="ra">Aporte mensal</label><div class="f"><span>R$</span><input id="ra" inputmode="decimal" autocomplete="off"></div></div></div>
+  <p class="hint bs" data-bs="ra"></p>
   <div><label class="t" for="rp">Prazo</label><div class="f"><input id="rp" inputmode="numeric" autocomplete="off"><select id="rpu" aria-label="Unidade do prazo da renda fixa"><option value="a">anos</option><option value="m">meses</option></select></div></div>
   <details class="mais" id="op4" style="margin-top:0"><summary>Somar o que já tenho<i id="ob4"></i></summary><div class="jt" id="rjb"></div></details>
   <p class="err" id="rfe" role="alert"></p>
@@ -146,6 +148,7 @@
     <div><label class="t" for="banos">Prazo</label><div class="f"><input id="banos" inputmode="numeric" autocomplete="off"><span>anos</span></div></div>
     <div><label class="t" for="bval">Valorização</label><div class="f"><input id="bval" inputmode="text" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
    </div>
+   <p class="hint bs" data-bs="bapo"></p>
    <label class="ck"><input type="checkbox" id="bre"> Reinvestir o que receber</label>
    <p class="err" id="be" role="alert"></p>
    <div><label class="t" for="bq">Quero receber por mês</label><div class="f"><span>R$</span><input id="bq" inputmode="decimal" autocomplete="off"></div></div>
@@ -299,6 +302,17 @@
 <div class="qm"><span class="av" id="pav" aria-hidden="true"></span><div><p id="pno"></p><p class="hint" id="pem"></p></div></div>
 <button type="button" class="go" id="ppe" style="margin-top:16px" hidden>Entrar com o Google</button>
 </div></section>
+<section class="band sec"><div class="in"><h2>Meu salário</h2>
+<form class="box" id="slf" novalidate style="max-width:620px;margin-top:0">
+ <div class="two"><div><label class="t" for="sv">Salário atual</label><div class="f"><span>R$</span><input id="sv" inputmode="decimal" autocomplete="off"></div></div>
+ <div><label class="t" for="sq">Quero guardar</label><div class="f"><input id="sq" inputmode="decimal" autocomplete="off" placeholder="10"><select id="su" aria-label="Como guardar"><option value="p">% do salário</option><option value="r">R$ por mês</option></select></div></div></div>
+ <div id="sid" class="vl" hidden><p id="sit"></p><button type="button" class="lnk" id="sib"></button></div>
+ <p id="sr" class="vl" aria-live="polite"></p>
+ <details class="mais" style="margin-top:0"><summary>Como estimamos o ideal</summary><ul class="fx"><li>Até 1 salário mínimo: <strong>10%</strong></li><li>De 1 a 2 salários mínimos: <strong>15%</strong></li><li>Acima de 2 salários mínimos: <strong>20%</strong></li></ul><p class="hint">As porcentagens vêm das regras 60-30-10, 50-35-15 e 50-30-20, comuns em sites de finanças. As faixas de salário são uma estimativa do Rendário. Se 10% pesar, comece com 5%. Se tiver dívida atrasada, pague antes.</p></details>
+ <p class="hint">Use o valor que cai na sua conta. Juros, CDB, Fundos, sua meta e seu lembrete começam com esse valor. Dá para mudar em cada tela.</p>
+ <p class="err" id="se" role="alert"></p><p class="ok" id="sok" role="status" hidden></p>
+ <div class="row"><button class="go">Salvar salário</button><button type="button" class="lnk" id="sx" hidden>Apagar</button></div>
+</form></div></section>
 <section class="band sec"><div class="in"><h2>Minhas metas</h2>
 <div id="obj"><h3 class="h3p">Juntar um valor</h3><p class="h3s">Para uma moto, uma viagem, uma reserva. Conta com o que você já tem.</p><div class="cols">
  <form class="box" id="of" novalidate style="margin-top:0">
@@ -315,14 +329,14 @@
 <div id="mrd" style="max-width:620px"> <form class="box" id="gf" novalidate>
   <h2>Receber por mês</h2><p style="margin:-6px 0 4px;color:var(--soft)">Quanto quer receber dos seus fundos por mês.</p>
   <div><label class="t" for="gv">Quero receber por mês</label><div class="f"><span>R$</span><input id="gv" inputmode="decimal" autocomplete="off" placeholder="100,00"></div></div>
-  <div id="gr" hidden><p class="big2" id="gp"></p><div class="bar" style="margin:10px 0"><i id="gb"></i></div><p id="gt"></p></div>
+  <div id="gr" class="vl" hidden><p class="big2" id="gp"></p><div class="bar" style="margin:10px 0"><i id="gb"></i></div><p id="gt"></p></div>
   <p class="err" id="ge" role="alert"></p>
   <div class="row"><button class="go">Salvar meta</button></div>
  </form></div>
 </div></section>
 <section class="band sec"><div class="in"><div style="max-width:620px"> <form class="box" id="lf" novalidate>
   <h2>Lembrete de depósito</h2>
-  <div id="lr" hidden><p class="big2" id="lp"></p><p id="lt" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button type="button" class="lnk" id="lok">Já depositei</button></div></div>
+  <div id="lr" class="vl" hidden><p class="big2" id="lp"></p><p id="lt" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button type="button" class="lnk" id="lok">Já depositei</button></div></div>
   <div class="two">
    <div><label class="t" for="ldia">Dia do mês</label><div class="f"><select id="ldia" class="w"></select></div></div>
    <div><label class="t" for="lhora">Horário</label><div class="f"><input type="time" id="lhora"></div></div>
