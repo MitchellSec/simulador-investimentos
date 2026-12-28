@@ -4,6 +4,12 @@ on:
   push:
     paths: ['android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
+    inputs:
+      tipo:
+        description: 'teste: não usa a chave. final: assinado com a sua chave.'
+        type: choice
+        options: [teste, final]
+        default: teste
 
 permissions:
   contents: read
@@ -21,40 +27,46 @@ jobs:
         with: { gradle-version: 8.11.1 }
       - run: gradle -p android assembleRelease --no-daemon
 
-  # Botão "Run workflow": gera o APK assinado. Ele é baixado daqui e colocado no site, sem link público no GitHub.
-  lancar:
+  # Botão "Run workflow": gera o APK e coloca no site.
+  publicar:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency: publicar-apk
+    permissions:
+      contents: write
+    env:
+      TIPO: ${{ inputs.tipo }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.11.1 }
-      - name: Gerar e assinar
+      - name: Gerar versão de teste
+        if: inputs.tipo == 'teste'
+        run: |
+          gradle -p android assembleDebug --no-daemon
+          cp android/build/outputs/apk/debug/*-debug.apk "$RUNNER_TEMP/app.apk"
+      - name: Gerar e assinar versão final
+        if: inputs.tipo == 'final'
         env:
           CHAVE: ${{ secrets.ANDROID_CHAVE }}
           CHAVE_SENHA: ${{ secrets.ANDROID_SENHA }}
           CHAVE_ARQUIVO: ${{ runner.temp }}/simulador.jks
         run: |
           test -n "$CHAVE" -a -n "$CHAVE_SENHA" || { echo "::error::Cadastre ANDROID_CHAVE e ANDROID_SENHA nos Secrets do repositório"; exit 1; }
-          echo "$CHAVE" | base64 -d > "$CHAVE_ARQUIVO"
           trap 'rm -f "$CHAVE_ARQUIVO"' EXIT
+          echo "$CHAVE" | base64 -d > "$CHAVE_ARQUIVO"
           gradle -p android assembleRelease --no-daemon
-      - name: Conferir
+          cp android/build/outputs/apk/release/*-release.apk "$RUNNER_TEMP/app.apk"
+      - name: Colocar no site
         run: |
           set -eo pipefail
-          V=$(sed -n 's/^appVersao=//p' android/gradle.properties)
-          C=$(sed -n 's/^appCodigo=//p' android/gradle.properties)
-          cp android/build/outputs/apk/release/*-release.apk rendai.apk
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          CERT=$("$APKSIGNER" verify --print-certs rendai.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F | sed 's/../&:/g; s/:$//')
-          SHA=$(sha256sum rendai.apk | cut -d' ' -f1)
-          {
-            echo "### APK $V (código $C)"
-            echo "- Arquivo (SHA-256): \`$SHA\`"
-            echo "- Tamanho: $(du -h rendai.apk | cut -f1)"
-            echo "- Certificado para o assetlinks.json: \`$CERT\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with: { name: rendai-apk, path: rendai.apk, retention-days: 7 }
+          CERT=$("$APKSIGNER" verify --print-certs "$RUNNER_TEMP/app.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F | sed 's/../&:/g; s/:$//')
+          node android/publicar.mjs "$TIPO" "$RUNNER_TEMP/app.apk" "$CERT" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com"
+          git add public
+          git commit -m "APK do Rendaí ($TIPO)"
+          git push
