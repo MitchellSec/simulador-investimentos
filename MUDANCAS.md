@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.24.0
+- Trabalhista, no menu do perfil: 13º, FGTS, férias e rescisão para jovem aprendiz e CLT, e quanto separar para PJ
+- Lista de direitos de cada tipo de contrato e testes das contas com exemplos oficiais
+
 ## 1.23.1
 - Faixa larga onde começa outro assunto, como entre a lista de fundos e a simulação
 - O fundo tocado não fica mais destacado depois que a simulação muda

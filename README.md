@@ -17,6 +17,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **Carteira:** investimentos separados por tipo, evolução e extrato com compras, vendas, dividendos, depósitos e resgates. Um botão esconde os valores na tela.
 - **Perfil:** salário como base dos aportes, com uma estimativa de quanto guardar, metas e lembrete de depósito.
 - **Taxas do dia:** CDI, Selic e poupança do Banco Central, com CDB em % do CDI e comparação entre investimentos.
+- **Trabalhista:** 13º, FGTS, férias e rescisão para jovem aprendiz e CLT, e quanto separar trabalhando como PJ, com as tabelas de 2026.
 - **Projeção e evolução:** quanto a carteira pode render em até 20 anos, como ela cresceu mês a mês e a comparação com o CDI.
 - **Rendimentos:** previsão dos próximos pagamentos dos fundos.
 - **PDF e link:** salva ou compartilha a simulação.
