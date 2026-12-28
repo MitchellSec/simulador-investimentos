@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.7.0
+- "Meu objetivo" no histórico: progresso, previsão de chegada e quanto guardar para chegar até uma data
+- Botão para repetir um depósito
+- Aplicativo Android de teste, com tela de abertura e preferência pelo Chrome
+
 ## 1.6.0
 - Nome novo: Rendaí, com ícone próprio no site e no aplicativo
 
