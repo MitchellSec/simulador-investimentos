@@ -10,5 +10,17 @@
         "4C:BB:ED:83:18:63:34:24:91:E3:FB:F9:3D:D8:B1:BF:E2:25:B3:98:54:5E:67:DA:20:A7:50:70:5F:A8:CB:D2"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.mitchellsec.rendario.teste",
+      "sha256_cert_fingerprints": [
+        "44:A8:B8:A6:0E:20:2A:BA:7A:57:38:02:91:CB:A5:6A:A5:0F:72:9E:AE:D1:08:28:67:51:9A:7B:AF:C9:1C:FC"
+      ]
+    }
   }
 ]
