@@ -42,6 +42,10 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.11.1 }
+      # Guarda a assinatura de teste: assim uma versão de teste instala por cima da outra
+      - uses: actions/cache@v4
+        if: inputs.tipo == 'teste'
+        with: { path: ~/.android/debug.keystore, key: assinatura-de-teste }
       - name: Gerar versão de teste
         if: inputs.tipo == 'teste'
         run: |
