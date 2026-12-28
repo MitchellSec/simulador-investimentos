@@ -1,33 +1,433 @@
 package br.com.mitchellsec.rendario;
 
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import com.google.androidbrowserhelper.trusted.LauncherActivity;
-import com.google.androidbrowserhelper.trusted.TwaLauncher;
+import android.accounts.Account;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.content.IntentSender;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.Scope;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 /**
- * Abre o site em tela cheia. Prefere o Chrome mesmo quando outro navegador é o padrão, porque
- * bloqueadores podem impedir o botão do Google. Sem Chrome, usa o navegador padrão da pessoa.
+ * Janela do Rendário. O conteúdo vem do site e se atualiza sozinho; login, agenda, arquivos, impressão e
+ * compartilhamento usam as telas do próprio Android. Só o endereço do Rendário consegue falar com esta parte.
  */
-public class Abertura extends LauncherActivity {
+public class Abertura extends Activity {
 
-    private static final String CHROME = "com.android.chrome";
-    /** Primeira versão do Chrome que abre sites em tela cheia dentro de aplicativos. */
-    private static final int CHROME_MINIMO = 362600000;
+    private static final int ARQUIVO_ABRIR = 1, ARQUIVO_SALVAR = 2, AGENDA = 3;
 
-    @Override
-    protected TwaLauncher createTwaLauncher() {
-        return temChrome() ? new TwaLauncher(this, CHROME) : super.createTwaLauncher();
+    private String site;
+    private FrameLayout raiz;
+    private WebView web;
+    private View capa, falha;
+    private CredentialManager contas;
+    private ValueCallback<Uri[]> escolha;
+    private String textoSalvar;
+    private Pedido salvando, agenda;
+
+    /** Um pedido da página, com o caminho para responder. */
+    private static final class Pedido {
+        final int id;
+        final JavaScriptReplyProxy volta;
+
+        Pedido(int id, JavaScriptReplyProxy volta) {
+            this.id = id;
+            this.volta = volta;
+        }
+
+        void responde(String campo, String valor) {
+            try {
+                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).toString());
+            } catch (JSONException impossivel) {
+                throw new IllegalStateException(impossivel);
+            }
+        }
     }
 
-    @SuppressWarnings("deprecation") // versionCode em int atende do Android 8 em diante
-    private boolean temChrome() {
-        try {
-            PackageManager pm = getPackageManager();
-            ApplicationInfo app = pm.getApplicationInfo(CHROME, 0);
-            return app.enabled && pm.getPackageInfo(CHROME, 0).versionCode >= CHROME_MINIMO;
-        } catch (PackageManager.NameNotFoundException semChrome) {
-            return false;
+    @Override
+    protected void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        site = getString(R.string.site);
+        contas = CredentialManager.create(this);
+        raiz = new FrameLayout(this);
+        raiz.setBackgroundColor(Color.BLACK);
+        setContentView(raiz);
+        margens();
+        criaWeb();
+        capa = criaCapa();
+        raiz.addView(capa);
+        web.loadUrl(getString(R.string.endereco));
+    }
+
+    /** Deixa a página entre a barra de status, a de navegação e o teclado. */
+    private void margens() {
+        if (Build.VERSION.SDK_INT < 30) return; // antes do Android 11 o sistema já faz isso
+        getWindow().setDecorFitsSystemWindows(false);
+        raiz.setOnApplyWindowInsetsListener((v, i) -> {
+            Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            v.setPadding(s.left, s.top, s.right, s.bottom);
+            return WindowInsets.CONSUMED;
+        });
+    }
+
+    private void criaWeb() {
+        web = new WebView(this);
+        web.setBackgroundColor(Color.BLACK);
+        WebSettings c = web.getSettings();
+        c.setJavaScriptEnabled(true);
+        c.setDomStorageEnabled(true);
+        c.setAllowFileAccess(false);
+        c.setAllowContentAccess(false);
+        c.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        c.setTextZoom(100);
+        web.setWebViewClient(new Paginas());
+        web.setWebChromeClient(new Janelas());
+        web.setDownloadListener((url, agente, disposicao, tipo, tamanho) -> fora(Uri.parse(url)));
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "AppRendario", Collections.singleton(site),
+                    (tela, mensagem, origem, principal, volta) -> {
+                        if (principal) recebe(mensagem.getData(), volta);
+                    });
         }
+        raiz.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private View criaCapa() {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackgroundColor(Color.BLACK);
+        ImageView marca = new ImageView(this);
+        marca.setImageResource(R.drawable.abertura);
+        f.addView(marca, new FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER));
+        return f;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    /* ---------- páginas ---------- */
+
+    private final class Paginas extends WebViewClient {
+        private boolean deuErro;
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl();
+            if (!r.isForMainFrame()) return false;
+            String caminho = u.getPath() == null ? "" : u.getPath();
+            if (site.equals(u.getScheme() + "://" + u.getAuthority()) && !caminho.endsWith(".apk")) return false;
+            fora(u);
+            return true;
+        }
+
+        @Override
+        public void onPageStarted(WebView v, String url, Bitmap icone) {
+            deuErro = false;
+        }
+
+        @Override
+        public void onPageCommitVisible(WebView v, String url) {
+            if (deuErro) return;
+            if (falha != null) falha.setVisibility(View.GONE);
+            tiraCapa();
+        }
+
+        @Override
+        public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+            if (!r.isForMainFrame()) return;
+            deuErro = true;
+            semInternet();
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            raiz.removeView(web);
+            web.destroy();
+            criaWeb();
+            web.loadUrl(getString(R.string.endereco));
+            return true;
+        }
+    }
+
+    private void tiraCapa() {
+        if (capa.getVisibility() != View.VISIBLE) return;
+        capa.animate().alpha(0f).setDuration(200).withEndAction(() -> capa.setVisibility(View.GONE));
+    }
+
+    private void semInternet() {
+        if (falha == null) {
+            LinearLayout l = new LinearLayout(this);
+            l.setOrientation(LinearLayout.VERTICAL);
+            l.setGravity(Gravity.CENTER);
+            l.setBackgroundColor(Color.BLACK);
+            l.setPadding(dp(32), 0, dp(32), 0);
+            TextView t = new TextView(this);
+            t.setText(R.string.sem_internet);
+            t.setTextColor(Color.WHITE);
+            t.setTextSize(18);
+            t.setGravity(Gravity.CENTER);
+            l.addView(t);
+            Button b = new Button(this);
+            b.setText(R.string.tentar);
+            b.setAllCaps(false);
+            b.setOnClickListener(x -> web.loadUrl(getString(R.string.endereco)));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+            p.topMargin = dp(20);
+            l.addView(b, p);
+            l.setClickable(true);
+            falha = l;
+            raiz.addView(l);
+        }
+        falha.setVisibility(View.VISIBLE);
+        capa.setVisibility(View.GONE);
+    }
+
+    /** Links de outros endereços e o APK novo abrem no navegador ou no app certo. */
+    private void fora(Uri u) {
+        String s = u.getScheme();
+        if (!"https".equals(s) && !"mailto".equals(s)) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (ActivityNotFoundException semApp) {
+            avisa(R.string.sem_app);
+        }
+    }
+
+    private void avisa(int texto) {
+        android.widget.Toast.makeText(this, texto, android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    private final class Janelas extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> volta, FileChooserParams p) {
+            if (escolha != null) escolha.onReceiveValue(null);
+            escolha = volta;
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ARQUIVO_ABRIR);
+            } catch (ActivityNotFoundException semApp) {
+                escolha = null;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    /* ---------- pedidos da página ---------- */
+
+    private void recebe(String texto, JavaScriptReplyProxy volta) {
+        try {
+            JSONObject o = new JSONObject(texto == null ? "{}" : texto);
+            Pedido p = new Pedido(o.optInt("id"), volta);
+            switch (o.optString("tipo")) {
+                case "login": entrar(o.getString("nonce"), p); break;
+                case "agenda": pedeAgenda(o.optString("email"), p); break;
+                case "sair": sair(p); break;
+                case "salvar": salvar(o.getString("nome"), o.getString("mime"), o.getString("texto"), p); break;
+                case "copiar":
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Rendário", o.getString("texto")));
+                    p.responde("ok", "1");
+                    break;
+                case "compartilhar":
+                    startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, o.getString("texto")), null));
+                    p.responde("ok", "1");
+                    break;
+                case "imprimir":
+                    getSystemService(PrintManager.class).print("Rendario", web.createPrintDocumentAdapter("Rendario"), new PrintAttributes.Builder().build());
+                    p.responde("ok", "1");
+                    break;
+                case "cor": cor(o.optBoolean("claro")); p.responde("ok", "1"); break;
+                default: p.responde("erro", "pedido desconhecido");
+            }
+        } catch (JSONException invalido) {
+            // mensagem fora do formato: ignora
+        }
+    }
+
+    private void cor(boolean claro) {
+        int fundo = claro ? Color.WHITE : Color.BLACK;
+        raiz.setBackgroundColor(fundo);
+        web.setBackgroundColor(fundo);
+        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
+            int barras = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(claro ? barras : 0, barras);
+            if (Build.VERSION.SDK_INT < 35) {
+                getWindow().setStatusBarColor(Color.TRANSPARENT);
+                getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            }
+        }
+    }
+
+    /** Login pela tela de contas do Android. O token vai só para a página do Rendário, que o troca pela sessão. */
+    private void entrar(String nonce, Pedido p) {
+        GetCredentialRequest r = new GetCredentialRequest.Builder()
+                .addCredentialOption(new GetSignInWithGoogleOption.Builder(getString(R.string.cliente_web)).setNonce(nonce).build())
+                .build();
+        contas.getCredentialAsync(this, r, null, ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse x) {
+                        Credential c = x.getCredential();
+                        if (!c.getType().startsWith("com.google.android.libraries.identity.googleid.TYPE_GOOGLE_ID_TOKEN")) {
+                            p.responde("erro", "tipo de conta inesperado");
+                            return;
+                        }
+                        p.responde("token", GoogleIdTokenCredential.createFrom(c.getData()).getIdToken());
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) {
+                        p.responde(e instanceof GetCredentialCancellationException ? "cancelado" : "erro", e.getClass().getSimpleName() + ": " + e.getMessage());
+                    }
+                });
+    }
+
+    private void sair(Pedido p) {
+        contas.clearCredentialStateAsync(new ClearCredentialStateRequest(), null, ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<Void, ClearCredentialException>() {
+                    @Override
+                    public void onResult(Void nada) {
+                        p.responde("ok", "1");
+                    }
+
+                    @Override
+                    public void onError(ClearCredentialException e) {
+                        p.responde("ok", "1");
+                    }
+                });
+    }
+
+    /** Permissão da Google Agenda, só quando a pessoa pede o lembrete automático. */
+    private void pedeAgenda(String email, Pedido p) {
+        AuthorizationRequest.Builder r = AuthorizationRequest.builder()
+                .setRequestedScopes(Collections.singletonList(new Scope("https://www.googleapis.com/auth/calendar.app.created")));
+        if (!email.isEmpty()) r.setAccount(new Account(email, "com.google"));
+        Identity.getAuthorizationClient(this).authorize(r.build())
+                .addOnSuccessListener(x -> {
+                    if (!x.hasResolution() || x.getPendingIntent() == null) {
+                        p.responde("token", x.getAccessToken());
+                        return;
+                    }
+                    try {
+                        agenda = p;
+                        startIntentSenderForResult(x.getPendingIntent().getIntentSender(), AGENDA, null, 0, 0, 0);
+                    } catch (IntentSender.SendIntentException e) {
+                        agenda = null;
+                        p.responde("erro", "não abriu a permissão");
+                    }
+                })
+                .addOnFailureListener(e -> p.responde("erro", String.valueOf(e.getMessage())));
+    }
+
+    private void salvar(String nome, String mime, String texto, Pedido p) {
+        salvando = p;
+        textoSalvar = texto;
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(mime).putExtra(Intent.EXTRA_TITLE, nome), ARQUIVO_SALVAR);
+        } catch (ActivityNotFoundException semApp) {
+            salvando = null;
+            p.responde("erro", "sem app de arquivos");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int pedido, int resultado, Intent dados) {
+        super.onActivityResult(pedido, resultado, dados);
+        Uri u = resultado == RESULT_OK && dados != null ? dados.getData() : null;
+        if (pedido == ARQUIVO_ABRIR && escolha != null) {
+            escolha.onReceiveValue(u == null ? null : new Uri[]{u});
+            escolha = null;
+        } else if (pedido == ARQUIVO_SALVAR && salvando != null) {
+            Pedido p = salvando;
+            String t = textoSalvar;
+            salvando = null;
+            textoSalvar = null;
+            if (u == null) {
+                p.responde("cancelado", "1");
+                return;
+            }
+            try (OutputStream s = getContentResolver().openOutputStream(u, "wt")) {
+                s.write(t.getBytes(StandardCharsets.UTF_8));
+                p.responde("ok", "1");
+            } catch (Exception e) {
+                p.responde("erro", "não gravou");
+            }
+        } else if (pedido == AGENDA && agenda != null) {
+            Pedido p = agenda;
+            agenda = null;
+            try {
+                AuthorizationResult r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(dados);
+                p.responde("token", r.getAccessToken());
+            } catch (ApiException e) {
+                p.responde("cancelado", "1");
+            }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        raiz.removeAllViews();
+        web.destroy();
+        super.onDestroy();
     }
 }
