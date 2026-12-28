@@ -1,0 +1,32 @@
+// GET /api/taxas: Selic (meta), CDI e poupança de hoje, das séries públicas do Banco Central (SGS).
+// Selic e CDI em % ao ano; poupança em % ao mês.
+export const SERIES = { selic: [432, 60], cdi: [4389, 60], poupanca: [195, 3] };
+
+async function serie(nome, [id, max]) {
+  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${id}/dados/ultimos/1?formato=json`, { signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error(`${nome}: ${r.status}`);
+  const v = Number((await r.json()).at(-1)?.valor);
+  if (!(v > 0 && v < max)) throw new Error(`${nome}: valor inesperado`);
+  return [nome, v];
+}
+
+// CDI acumulado em cada mês fechado dos últimos 5 anos (série 4391). O mês atual fica de fora por estar incompleto.
+async function cdiPorMes() {
+  const br = d => d.toISOString().slice(0, 10).split('-').reverse().join('/'), hoje = new Date(Date.now() - 3 * 3600e3);
+  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.4391/dados?formato=json&dataInicial=${br(new Date(Date.UTC(hoje.getUTCFullYear() - 5, hoje.getUTCMonth(), 1)))}&dataFinal=${br(hoje)}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`cdiMes: ${r.status}`);
+  const atual = hoje.toISOString().slice(0, 7);
+  return Object.fromEntries((await r.json()).map(x => [x.data.split('/').reverse().join('-').slice(0, 7), Number(x.valor)]).filter(([m, v]) => m < atual && v >= 0 && v < 5));
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') return res.status(405).setHeader('Allow', 'GET').json({ erro: 'Use GET' });
+  const r = await Promise.allSettled(Object.entries(SERIES).map(([n, s]) => serie(n, s)));
+  const ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
+  r.filter(x => x.status === 'rejected').forEach(x => console.warn(x.reason.message));
+  const completo = ok.length === r.length;
+  res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${completo ? 12 * 3600 : 900}, stale-while-revalidate=600`);
+  if (!completo) return res.status(503).json({ erro: 'O Banco Central não respondeu' });
+  const cdiMes = await cdiPorMes().catch(e => { console.warn(e.message); return undefined; });
+  return res.status(200).json({ consultado: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fonte: 'Banco Central', ...Object.fromEntries(ok), cdiMes });
+}
