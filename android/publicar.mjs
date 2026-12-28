@@ -8,8 +8,8 @@ if (!['teste', 'final'].includes(tipo)) throw new Error('Tipo deve ser teste ou 
 if (!/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(cert ?? '')) throw new Error('Certificado inválido');
 
 const final = tipo === 'final';
-const pacote = 'br.com.mitchellsec.rendai' + (final ? '' : '.teste');
-const arquivo = final ? 'rendai.apk' : 'rendai-teste.apk';
+const pacote = 'br.com.mitchellsec.rendario' + (final ? '' : '.teste');
+const arquivo = final ? 'rendario.apk' : 'rendario-teste.apk';
 copyFileSync(apk, `public/${arquivo}`);
 
 const LINKS = 'public/assetlinks.json';

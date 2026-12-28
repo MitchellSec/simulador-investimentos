@@ -15,7 +15,7 @@
             android:resource="@string/vinculo" />
 
         <activity
-            android:name="br.com.mitchellsec.rendai.Abertura"
+            android:name="br.com.mitchellsec.rendario.Abertura"
             android:exported="true"
             android:label="${nome}">
 

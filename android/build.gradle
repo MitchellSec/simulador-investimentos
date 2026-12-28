@@ -2,14 +2,14 @@ plugins {
     id 'com.android.application' version '8.10.1'
 }
 
-def site = 'simulador-investimentos-nine.vercel.app'
+def site = 'rendario.vercel.app'
 
 android {
-    namespace 'br.com.mitchellsec.rendai'
+    namespace 'br.com.mitchellsec.rendario'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'br.com.mitchellsec.rendai'
+        applicationId 'br.com.mitchellsec.rendario'
         minSdk 26
         targetSdk 35
         versionCode appCodigo as int
@@ -17,7 +17,7 @@ android {
         // O site lê ?app= para mostrar a tela de login e saber se há um aplicativo mais novo
         resValue 'string', 'endereco', "https://${site}/?app=${appCodigo}#carteira"
         resValue 'string', 'vinculo', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${site}\\\"}}]"
-        manifestPlaceholders = [site: site, nome: 'Rendaí']
+        manifestPlaceholders = [site: site, nome: 'Rendário']
     }
 
     sourceSets {
@@ -44,7 +44,7 @@ android {
         debug {
             applicationIdSuffix '.teste'
             versionNameSuffix '-teste'
-            manifestPlaceholders = [site: site, nome: 'Rendaí teste']
+            manifestPlaceholders = [site: site, nome: 'Rendário teste']
         }
         release {
             minifyEnabled true
