@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.17.1
+- O menu fecha depois do login e não cobre mais o aviso de trazer os registros
+- A confirmação de conta apagada não aparece mais como erro
+
 ## 1.17.0
 - Corrigida a barra do resultado, que cobria os campos com o teclado aberto
 - Preços dos fundos preparados para atualizar de hora em hora no pregão, com a chave gratuita da brapi.dev
