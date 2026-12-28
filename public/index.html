@@ -278,7 +278,8 @@
 <section class="band sec"><div class="in"><h2>Guardado em juros compostos</h2><div class="cols">
  <form class="box" id="jf" novalidate>
   <h2 id="jh">Registrar depósito</h2>
-  <div><label class="t" for="jn">Onde está (opcional)</label><div class="f"><input id="jn" maxlength="30" autocomplete="off" placeholder="Caixinha, CDB, Tesouro"></div></div>
+  <div class="two"><div><label class="t" for="jp">Tipo</label><div class="f"><select id="jp" class="w"><option value="c">CDB ou caixinha</option><option value="l">LCI ou LCA</option><option value="t">Tesouro Selic</option><option value="p">Poupança</option><option value="j">Outro</option></select></div></div>
+  <div><label class="t" for="jn">Nome (opcional)</label><div class="f"><input id="jn" maxlength="30" autocomplete="off" placeholder="Nome do banco"></div></div></div>
   <div class="two"><div><label class="t" for="jv">Valor depositado</label><div class="f"><span>R$</span><input id="jv" inputmode="decimal" autocomplete="off"></div></div>
   <div><label class="t" for="jd">Data do depósito</label><div class="f"><input type="date" id="jd"></div></div></div>
   <div><label class="t" for="jt">Taxa de juros</label><div class="f"><input id="jt" inputmode="decimal" autocomplete="off"><select id="jtu" aria-label="Unidade da taxa do depósito"><option value="a">% ao ano</option><option value="m">% ao mês</option><option value="c">% do CDI</option></select></div></div>
