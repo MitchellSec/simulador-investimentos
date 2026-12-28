@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.10.0
+- Botão de olho que esconde os valores pessoais na tela
+
 ## 1.9.1
 - Corrigido: sem login, "Registrar compra" volta a funcionar para fundos
 
