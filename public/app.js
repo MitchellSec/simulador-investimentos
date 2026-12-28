@@ -452,7 +452,7 @@ function poeOlho(){
     else{const w=document.createTreeWalker(e,4);while(w.nextNode()){const n=w.currentNode;if(ORIG.has(n)){n.data=ORIG.get(n);ORIG.delete(n)}}}});
 }
 $('olho').onclick=()=>{olho=!olho;try{localStorage.setItem('rendario-olho',olho?'1':'0')}catch{}poeOlho()}; poeOlho();
-$('hen').onclick=$('ien').onclick=()=>abre(true);$('phi').onclick=$('ppf').onclick=()=>abre(false);$('ppe').onclick=()=>abre(true);
+$('hen').onclick=$('ien').onclick=()=>abre(true);$('phi').onclick=$('ppf').onclick=()=>abre(false);$('ppe').onclick=()=>NAT?entraApp($('ppe'),$('ppr')):abre(true);
 addEventListener('hashchange',()=>{aba();scrollTo(0,0)});
 /* ---------- minha carteira ---------- */
 // Quatro listas privadas da pessoa. "base" é o formato antigo (um total por fundo) e entra como compra sem data.
@@ -656,7 +656,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.19.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.19.1'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
 const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let n=0; const fila=new Map();
@@ -710,12 +710,22 @@ let gPronto=false;
 function lerJwt(t){const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function gNonce(){const n=hex(crypto.getRandomValues(new Uint8Array(16)));return [n,hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))]}
+// Ícone oficial do Google, do FirebaseUI (Apache 2.0), sem alterações, como pede o guia de marca do login
+const G_ICONE='<svg viewBox="0 0 512 512" width="22" height="22" aria-hidden="true"><path fill="#4285f4" d="M482.6,261.4c0,-16.7 -1.5,-32.8 -4.3,-48.3H256v91.3h127c-5.5,29.5 -22.1,54.5 -47.1,71.2v59.2h76.3c44.6,-41.1 70.4,-101.6 70.4,-173.5z"/><path fill="#34a853" d="M256,492c63.7,0 117.1,-21.1 156.2,-57.2l-76.3,-59.2c-21.1,14.2 -48.2,22.5 -79.9,22.5 -61.5,0 -113.5,-41.5 -132.1,-97.3H45.1v61.2c38.8,77.1 118.6,130 210.9,130z"/><path fill="#fbbc05" d="M123.9,300.8c-4.7,-14.2 -7.4,-29.3 -7.4,-44.8s2.7,-30.7 7.4,-44.8V150H45.1C29.1,181.9 20,217.9 20,256c0,38.1 9.1,74.1 25.1,106l78.8,-61.2z"/><path fill="#ea4335" d="M256,113.9c34.7,0 65.8,11.9 90.2,35.3l67.7,-67.7C373,43.4 319.6,20 256,20c-92.3,0 -172.1,52.9 -210.9,130l78.8,61.2c18.6,-55.8 70.6,-97.3 132.1,-97.3z"/></svg>';
+const gCara=(b,t='Entrar com o Google')=>{b.innerHTML=G_ICONE+'<span>'+t+'</span>'};
+async function entraApp(b,er){
+  if(b.disabled) return; b.disabled=true; er.textContent=''; gCara(b,'Entrando…'); b.classList.add('indo');
+  try{const [n,h]=await gNonce(),r=await NAT('login',{nonce:h});
+    if(r.token)await gEntrou(r.token,n);
+    else if(r.erro!=null||!/cancel+ed by the user/i.test(r.cancelado||'')){er.textContent='O login não foi concluído. Confira a internet e tente de novo.';window.avisaErro?.('login app: '+(r.erro??r.cancelado))}
+  }finally{b.disabled=false;b.classList.remove('indo');gCara(b)}
+}
 async function gBotao(e,w){
   if(!NAT){await gInicia();e.textContent='';google.accounts.id.renderButton(e,gEstilo(w));return}
-  const b=document.createElement('button'), er=document.createElement('p'); b.type='button';b.className='go';b.textContent='Entrar com o Google';b.style.width='100%';b.style.justifyContent='center';er.className='err';er.setAttribute('role','alert');
-  b.onclick=async()=>{b.disabled=true;er.textContent='';const [n,h]=await gNonce(),r=await NAT('login',{nonce:h});if(r.token)await gEntrou(r.token,n);else if(r.erro!=null||!/cancel+ed by the user/i.test(r.cancelado||'')){er.textContent='O login não foi concluído. Confira a internet e tente de novo.';window.avisaErro?.('login app: '+(r.erro??r.cancelado))}b.disabled=false};
-  e.replaceChildren(b,er);
+  const b=document.createElement('button'), er=document.createElement('p'); b.type='button';b.className='gbt';gCara(b);er.className='err';er.setAttribute('role','alert');
+  b.onclick=()=>entraApp(b,er); e.replaceChildren(b,er);
 }
+gCara($('ppe'));
 async function gInicia(){
   await gScript();
   if(!gPronto){const [nonce,nHash]=NV?await gNonce():[];
@@ -729,7 +739,7 @@ async function gEntrou(credential,nonce){
       if($('pm').hidden&&!$('mper').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
       else if(!$('pm').hidden)$('pout').focus()}
 
-const gEstilo=w=>({type:'standard',theme:claro()?'outline':'filled_black',size:'large',text:'signin_with',shape:'rectangular',logo_alignment:'left',width:w,locale:'pt-BR'});
+const gEstilo=w=>({type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:w,locale:'pt-BR'});
 async function botaoGoogle(){
   if(!gTem()||perfil) return;
   try{await gBotao($('pin'),Math.min(282,$('pm').clientWidth-36))}catch(e){$('pe2').textContent=e.message}
