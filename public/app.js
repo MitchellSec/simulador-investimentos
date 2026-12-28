@@ -190,7 +190,7 @@ async function taxas(){
   if(gTem()) try{const r=await fetch('api/taxas');if(r.ok){const j=await r.json();if(j.cdi>0&&j.selic>0&&j.poupanca>0)TX={...j,cdiMes:{...TX?.cdiMes,...j.cdiMes}}}}catch{}
   taxasOk=true; if(!(TX?.cdi>0)){TX=null;$('txh').textContent='';return rendaFixa()}
   $('txh').textContent=`CDI ${taxaTxt(TX.cdi,2)} ao ano · Selic ${taxaTxt(TX.selic,2)} ao ano · Poupança ${taxaTxt(TX.poupanca,4)} ao mês. Fonte: ${TX.fonte}, ${dia(TX.consultado)}.`;
-  rendaFixa(); if(S.cen.some(c=>c.txu==='c')) render(); if(pronto) evolucao();
+  rendaFixa(); if(S.cen.some(c=>c.txu==='c')) render(); if(pronto){evolucao();objetivo()}
 }
 const taxaTxt=(v,c)=>v.toLocaleString('pt-BR',{maximumFractionDigits:c})+'%';
 // 110% do CDI: a porcentagem vale sobre a taxa de cada dia útil, depois acumula no ano (252 dias)
@@ -553,7 +553,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.6.0';
+const VERSAO='1.7.0';
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP) $('tdl').hidden=true;
@@ -687,7 +687,7 @@ let jed=null;
 function guardados(){
   const l=[...STO.guardado.values()].sort(datasDesc); if(!$('jd').value) $('jd').value=hoje(); $('js').disabled=!pronto;
   $('jfig').innerHTML=l.length?`<div><span>Tem hoje</span><b>${brl(TEM.jur)}</b></div><div><span>Depositou</span><b>${brl(TEM.dep)}</b></div>${TEM.resg?`<div><span>Resgatou</span><b>${brl(TEM.resg)}</b></div>`:''}<div><span>Já rendeu</span><b class="up">+ ${brl(TEM.jur+TEM.resg-TEM.dep)}</b></div>`:'';
-  $('jl').innerHTML=l.length?l.map(x=>{const h=valeHoje(x),i=esc(x.id);return `<div class="li"><b>${esc(x.n||nomeTp(x))}</b><b>${brl(h)}</b><span>${x.n?nomeTp(x)+' · ':''}${dia2(x.data)} · ${brl(x.v)} a ${pct(x.tx*100)} ao ano${x.rs.length?`<br>Resgatou ${brl(resgatado(x))}`:''}</span><span class="up" style="text-align:right">+ ${brl(h+resgatado(x)-x.v)}</span>${jrg===x.id?`<form class="rg" data-rg="${i}" novalidate><div class="two"><div><label class="t" for="rv">Valor resgatado</label><div class="f"><span>R$</span><input id="rv" inputmode="decimal" autocomplete="off"></div></div><div><label class="t" for="rd">Data do resgate</label><div class="f"><input type="date" id="rd" value="${hoje()}"></div></div></div><p class="err" id="re" role="alert"></p><div class="row"><button class="go">Salvar resgate</button><button type="button" class="lnk" data-rc="1">Cancelar</button></div></form>`:''}<div class="row" style="grid-column:1/-1">${h>=.005&&jrg!==x.id?`<button type="button" class="lnk" data-rj="${i}">Resgatar</button>`:''}<button type="button" class="lnk" data-ej="${i}">Editar</button><button type="button" class="lnk" data-dj="${i}">Apagar</button></div></div>`}).join(''):pronto?'<p class="vz">Registre quanto depositou, quando e a que taxa. O valor de hoje, já com os juros, aparece aqui.</p>':'';
+  $('jl').innerHTML=l.length?l.map(x=>{const h=valeHoje(x),i=esc(x.id);return `<div class="li"><b>${esc(x.n||nomeTp(x))}</b><b>${brl(h)}</b><span>${x.n?nomeTp(x)+' · ':''}${dia2(x.data)} · ${brl(x.v)} a ${pct(x.tx*100)} ao ano${x.rs.length?`<br>Resgatou ${brl(resgatado(x))}`:''}</span><span class="up" style="text-align:right">+ ${brl(h+resgatado(x)-x.v)}</span>${jrg===x.id?`<form class="rg" data-rg="${i}" novalidate><div class="two"><div><label class="t" for="rv">Valor resgatado</label><div class="f"><span>R$</span><input id="rv" inputmode="decimal" autocomplete="off"></div></div><div><label class="t" for="rd">Data do resgate</label><div class="f"><input type="date" id="rd" value="${hoje()}"></div></div></div><p class="err" id="re" role="alert"></p><div class="row"><button class="go">Salvar resgate</button><button type="button" class="lnk" data-rc="1">Cancelar</button></div></form>`:''}<div class="row" style="grid-column:1/-1">${h>=.005&&jrg!==x.id?`<button type="button" class="lnk" data-rj="${i}">Resgatar</button>`:''}<button type="button" class="lnk" data-pj="${i}">Repetir</button><button type="button" class="lnk" data-ej="${i}">Editar</button><button type="button" class="lnk" data-dj="${i}">Apagar</button></div></div>`}).join(''):pronto?'<p class="vz">Registre quanto depositou, quando e a que taxa. O valor de hoje, já com os juros, aparece aqui.</p>':'';
 }
 function modoJ(id){const o=STO.guardado.get(id); jed=o?id:null; $('jh').textContent=o?'Editar depósito':'Registrar depósito';$('jc').hidden=!o;$('je').textContent='';
   $('jv').value=o?num(o.v):'';$('jd').value=o?o.data:hoje(); if(o){$('jn').value=o.n;$('jp').value=o.tp;$('jt').value=String(+(o.tx*100).toFixed(4)).replace('.',',');$('jtu').value='a'}}
@@ -703,9 +703,36 @@ $('jl').addEventListener('submit',async e=>{e.preventDefault();const id=e.target
   if(!(v>0)) return E('Informe quanto resgatou, como 200,00.'); if(!dataOk(d)||d>hoje()||d<o.data) return E('Escolha uma data entre o depósito e hoje.');
   const {id:_,...novo}=o; novo.rs=[...o.rs,{v,data:d}].sort((a,b)=>a.data<b.data?-1:1); if(falta(novo)) return E(`O saldo nessa data era de ${brl(Math.max(0,saldoEm(o,d)))}, ou outro resgate depois dele ficaria sem saldo.`);
   jrg=null; try{await grava('guardado',id,novo);desfazer('jundo',`Resgate de ${brl(v)} salvo.`,()=>grava('guardado',id,o))}catch{jrg=id;$('jundo').textContent='Não consegui salvar o resgate. Tente de novo.'}});
-$('jl').onclick=async e=>{const {ej,dj,rj,rc}=e.target.dataset;if(rj||rc){jrg=rj||null;guardados();$('rv')?.focus();return}const o=STO.guardado.get(ej||dj);if(!o)return;
+$('jl').onclick=async e=>{const {ej,dj,rj,rc,pj}=e.target.dataset;if(pj){modoJ(pj);jed=null;$('jh').textContent='Repetir depósito';$('jd').value=hoje();$('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true});return}if(rj||rc){jrg=rj||null;guardados();$('rv')?.focus();return}const o=STO.guardado.get(ej||dj);if(!o)return;
   if(ej){modoJ(ej);$('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true});return}
   try{await apaga('guardado',dj);if(jed===dj)modoJ(null);desfazer('jundo','Depósito apagado.',()=>grava('guardado',dj,o))}catch{$('jundo').textContent='Não consegui apagar. Tente de novo.'}};
+/* objetivo: junta o que a pessoa já tem com o que ela guarda por mês */
+// Cada parte cresce à própria taxa; o dinheiro novo, à taxa média do que ela já tem (sem nada, 100% do CDI).
+function taxasMinhas(){
+  const P=[...STO.guardado.values()].map(x=>[valeHoje(x),x.tx]).concat(TEM.fii>0?[[TEM.fii,Math.pow(1+TEM.rf,12)-1]]:[]), t=soma(P,p=>p[0]), a=t>0?soma(P,p=>p[0]*p[1])/t:(TX?cdiAno(100)/100:.1);
+  return {i:Math.pow(1+a,1/12)-1, a, tem:m=>soma(P,([v,x])=>v*Math.pow(1+x,m/12)), fator:m=>{const i=Math.pow(1+a,1/12)-1;return i>0?(Math.pow(1+i,m)-1)/i:m}};
+}
+const mesAno=m=>{const d=new Date(hoje()+'T12:00');d.setDate(1);d.setMonth(d.getMonth()+m);return d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
+const mesesAte=f=>{const [a,b]=[hoje(),f].map(x=>x.split('-').map(Number));return (b[0]-a[0])*12+b[1]-a[1]-(b[2]<a[2]?1:0)};
+let oVi='0';
+function objetivo(){
+  const o=STO.config.get('objetivo'), v=+o?.v||0, ap=Math.max(0,+o?.ap||0); $('os').disabled=!pronto; $('ox').hidden=!v;
+  const k=JSON.stringify(o||0); if(k!==oVi){oVi=k;$('of').reset();if(v){$('on').value=String(o.n||'').slice(0,40);$('ov').value=num(v);$('oa').value=ap?num(ap):'';$('od').value=dataOk(o.ate)?o.ate:''}}
+  if(!v){$('or').innerHTML=pronto?'<p class="vz">Diga quanto quer juntar e quanto consegue guardar. Mostro quanto já andou e quando você chega lá, contando com o que já registrou.</p>':'';return}
+  const T=taxasMinhas(), tem=TEM.vale, p=Math.min(100,Math.floor(tem/v*1000)/10), nome=o.n?esc(String(o.n).slice(0,40)):'Seu objetivo', L=[];
+  let m=0; while(m<=MAX&&T.tem(m)+ap*T.fator(m)<v-.005) m++;
+  if(tem>=v-.005) L.push('<strong>Você chegou lá.</strong> O que você já tem cobre esse valor.');
+  else if(m>MAX) L.push(ap?'Com esse valor por mês, levaria mais de 60 anos. Tente guardar um pouco mais.':'Informe quanto guarda por mês para eu calcular quando você chega.');
+  else L.push(`${ap?`Guardando ${brl(ap)} por mês, você`:'Sem guardar mais nada, você'} chega em <strong>${prazo(m)}</strong>, por volta de ${mesAno(m)}.`);
+  if(tem<v-.005&&dataOk(o.ate)){const n=mesesAte(o.ate), q=n>0?Math.max(0,(v-T.tem(n))/T.fator(n)):0;
+    L.push(n<1?'A data que você escolheu já chegou. Escolha outra para eu refazer a conta.':q<.005?`Até ${dia(o.ate)}, o que você já tem chega lá sozinho.`:`Para chegar até ${dia(o.ate)}, guarde <strong>${brl(Math.ceil(q*100)/100)}</strong> por mês${ap&&q>ap?`, ${brl(Math.ceil(q*100)/100-ap)} a mais do que hoje`:ap?'. O que você guarda hoje já basta':''}.`)}
+  $('or').innerHTML=`<p style="margin:0">${nome}</p><p class="num big" style="margin:4px 0 12px">${p.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</p><div class="bar" role="progressbar" aria-label="Quanto já andou" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" style="height:14px"><i style="width:${p}%"></i></div><p style="margin:12px 0 0">Você tem ${brl(tem)} de ${brl(v)}.</p>${L.map(x=>`<p style="margin:12px 0 0;max-width:60ch">${x}</p>`).join('')}<p class="note">A conta usa ${T.a>0?`${pct(T.a*100)} ao ano, ${tem>0?'a média do que você já tem':TX?'100% do CDI de hoje':'uma taxa de exemplo'}`:'os valores sem rendimento'}. Não desconta imposto e não é promessa de rendimento.</p>`;
+}
+$('of').addEventListener('focusout',e=>{if(!['ov','oa'].includes(e.target.id))return;const v=ler(e.target.value);if(v>0)e.target.value=num(v)});
+$('of').addEventListener('submit',async e=>{e.preventDefault();if(!pronto)return;const v=ler($('ov').value),a=$('oa').value.trim()?ler($('oa').value):0,d=$('od').value,E=x=>$('oe').textContent=x;
+  if(!(v>0)||v>1e9) return E('Informe quanto quer juntar, como 10.000,00.'); if(a==null||isNaN(a)||a<0||a>1e8) return E('Confira quanto guarda por mês, como 300,00.'); if(d&&(!dataOk(d)||d<=hoje())) return E('Escolha uma data depois de hoje.');
+  E('');$('os').disabled=true; try{await grava('config','objetivo',{n:$('on').value.trim(),v,ap:a,ate:d});objetivo()}catch{E('Não consegui salvar. Tente de novo.')} $('os').disabled=false});
+$('ox').onclick=async()=>{try{await apaga('config','objetivo');objetivo()}catch{$('oe').textContent='Não consegui apagar. Tente de novo.'}};
 /* projeção do que a pessoa já tem, sem depósito novo */
 let hgeo=null;
 function projecao(){
@@ -810,7 +837,7 @@ addEventListener('appinstalled',()=>$('ins').hidden=true);
 if(gTem()&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* histórico */
 function historico(){
-  guardados(); projecao(); evolucao(); agenda(); foto();
+  guardados(); objetivo(); projecao(); evolucao(); agenda(); foto();
   rendeu();
   const f=['fundos','rend','juros'].includes(S.b.mf)?S.b.mf:'tudo', bt=(a,i,t)=>`<button type="button" class="lnk" data-${a}="${esc(i)}">${t}</button>`; document.querySelectorAll('[data-mf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mf===f));
   const l=[...(f==='tudo'||f==='fundos'?ops().map(o=>({data:o.data,t:`${o.tp==='V'?'Venda':'Compra'} · ${o.t}`,v:brl(o.q*o.v),d:`${cotas(o.q)} a ${brl(o.v)}`,b:bt('eh',o.id,'Editar')+bt('dh',o.id,'Apagar')})):[]),
