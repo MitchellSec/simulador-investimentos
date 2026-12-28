@@ -43,8 +43,7 @@ android {
         // Instala ao lado da versão oficial, para testar sem a chave
         debug {
             applicationIdSuffix '.teste'
-            versionNameSuffix '-teste'
-            manifestPlaceholders = [site: site, nome: 'Rendário teste']
+            manifestPlaceholders = [site: site, nome: 'Rendário']
         }
         release {
             minifyEnabled true
