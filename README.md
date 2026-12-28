@@ -1,4 +1,4 @@
-# Rendaí
+# Rendário
 
 Simulador de investimentos.
 

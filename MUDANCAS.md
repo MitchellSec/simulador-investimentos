@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.11.0
+- O app agora se chama Rendário
+- Endereço novo e aplicativo Android com o nome novo
+
 ## 1.10.0
 - Botão de olho que esconde os valores pessoais na tela
 
