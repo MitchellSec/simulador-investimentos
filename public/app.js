@@ -71,6 +71,9 @@ function controles(){
   $('cen').hidden=$('del').hidden=!dois;$('cmp').hidden=dois;
   if(dois)[0,1].forEach(k=>{$('c'+k).textContent=nomeDe(k);$('c'+k).setAttribute('aria-pressed',k===S.cur)});
 }
+/* faixa do rendimento: quanto do total a pessoa colocou e quanto rendeu */
+function tira(id,pos,rend){const e=$(id),t=pos+rend; e.hidden=!(pos>0&&t>0&&rend>=0); if(e.hidden) return; const f=rend/t*100;
+  e.firstChild.style.width=100-f+'%'; e.lastChild.style.width=f+'%'; e.setAttribute('aria-label',`${pct(Math.round(f*10)/10)} do total é rendimento`)}
 function results(){
   const f=R.L.at(-1), d=f.liq-R.flat, M=R.modo; let g='';
   if(M==='total'){
@@ -84,7 +87,7 @@ function results(){
     g=R.muda?`Começando com ${brl(R.ap)} por mês e aplicando os reajustes.`:`Investindo ${brl(R.ap)} por mês.`;
   }
   if(R.ja){const b=R.ja*Math.pow(1+R.i,R.meses), v=b-(R.ir?(b-R.ja)*aliquota(R.meses):0); g+=(g?' ':'')+`Os ${brl(R.ja)} que você já tem viram ${brl(v)} desse total.`}
-  $('gain').textContent=g;
+  $('gain').textContent=g; tira('tr1',M==='total'?f.investido:0,M==='total'?f.liq-f.investido:0);
   const q=[...(R.ja?[['Já tem guardado',brl(R.ja),'--ja'],['Dinheiro novo',brl(f.investido-R.ja),'--mint']]:[]),['Total investido',brl(f.investido),R.ja?'':'--mint'],['Juros ganhos',brl(f.ganho),'--lime']];
   if(R.ir) q.push([`Imposto (${pct(f.ganho>0?Math.round(f.imp/f.ganho*1e4)/100:0)} dos juros)`,'− '+brl(f.imp)]);
   if(M!=='total') q.push([R.ir?'Valor final líquido':'Valor final',brl(f.liq)]);
@@ -189,7 +192,7 @@ async function taxas(){
   try{TX=await (await fetch('taxas.json',{cache:'no-store'})).json()}catch{}
   if(gTem()) try{const r=await fetch('api/taxas');if(r.ok){const j=await r.json();if(j.cdi>0&&j.selic>0&&j.poupanca>0)TX={...j,cdiMes:{...TX?.cdiMes,...j.cdiMes}}}}catch{}
   taxasOk=true; if(!(TX?.cdi>0)){TX=null;$('txh').textContent='';return rendaFixa()}
-  $('txh').textContent=`CDI ${taxaTxt(TX.cdi,2)} ao ano · Selic ${taxaTxt(TX.selic,2)} ao ano · Poupança ${taxaTxt(TX.poupanca,4)} ao mês. Fonte: ${TX.fonte}, ${dia(TX.consultado)}.`;
+  $('txh').innerHTML=[['CDI',taxaTxt(TX.cdi,2),'ao ano'],['Selic',taxaTxt(TX.selic,2),'ao ano'],['Poupança',taxaTxt(TX.poupanca,4),'ao mês']].map(([n,v,p])=>`<span>${n}<b>${v}</b>${p}</span>`).join('')+`<small>${esc(TX.fonte)}, ${dia(TX.consultado)}</small>`;
   rendaFixa(); if(S.cen.some(c=>c.txu==='c')) render(); if(pronto){evolucao();objetivo()}
 }
 const taxaTxt=(v,c)=>v.toLocaleString('pt-BR',{maximumFractionDigits:c})+'%';
@@ -225,7 +228,7 @@ function rendaFixa(){
   const erro=!TX?'Não consegui buscar as taxas. Recarregue a página.':isNaN(ini)||isNaN(ap)||ini0>1e9||ap>1e8?'Confira os valores: use só números, como 1.500,00.':!(meses>=1&&meses<=720)?'Informe um prazo de até 60 anos.':pct&&ruim(e.t==='cdb'?a:b)?'Informe a porcentagem do CDI, como 100 ou 92,5.':'';
   $('rfe').textContent=TX||taxasOk?erro:''; $('rfr').hidden=$('rfc').hidden=$('rfq').hidden=!!erro; if(erro) return;
   const qa=ruim(a)?100:a, qb=ruim(b)?90:b, x=rfConta(e.t,e.t==='cdb'?qa:qb,ini,ap,meses);
-  $('rw').textContent=`Em ${prazo(meses)}, ${x.imp?'já sem o imposto':'sem imposto'}, você terá`; $('rt').textContent=brl(x.v);
+  $('rw').textContent=`Em ${prazo(meses)}, ${x.imp?'já sem o imposto':'sem imposto'}, você terá`; $('rt').textContent=brl(x.v); tira('tr2',x.inv,x.v-x.inv);
   $('rg').textContent=`Seu dinheiro rende ${brl(x.v-x.inv)} em ${RN[e.t]}${pct?` a ${taxaTxt(e.t==='cdb'?qa:qb,2)} do CDI`:''}.`;
   $('ob4').textContent=ja?brl(ja):'';
   $('rff2').innerHTML=[...(ja?[['Já tem guardado',brl(ja),'--ja'],['Dinheiro novo',brl(x.inv-ja),'--mint']]:[['Total investido',brl(x.inv),'--mint']]),['Juros ganhos',brl(x.juros),'--lime'],...(x.imp?[['Imposto','− '+brl(x.imp)]]:[]),...(x.cus>=.005?[['Custódia','− '+brl(x.cus)]]:[]),['Equivale a',taxaTxt((Math.pow(1+x.i,12)-1)*100,2)+' ao ano']].map(([l,v,c])=>`<div><span>${c?`<i style="background:var(${c})"></i>`:''}${l}</span><b>${v}</b></div>`).join('');
@@ -289,11 +292,24 @@ $('form').addEventListener('focusout',e=>{const t=e.target,a=t.dataset?.a;
   t.value=num(v); if(a) C.anos[a]=t.value; else C[t.id]=t.value; save()});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{C.modo=b.dataset.m;render();dizBase()});
 $('add').onclick=()=>{const a=livre(nAnos);if(!a)return;C.anos[a]='';render();$('y'+a).focus()};
-$('yrs').addEventListener('click',e=>{const x=e.target.dataset.x;if(x){delete C.anos[x];render();$('add').focus()}});
+$('yrs').addEventListener('click',e=>{const x=e.target.dataset.x;if(x){const v=guardaSim();delete C.anos[x];render();$('add').focus();avisa('Reajuste removido.',v)}});
 [0,1].forEach(k=>$('c'+k).onclick=()=>{S.cur=k;fill()});
-$('cmp').onclick=()=>{S.cen.push({...structuredClone(C),nome:'Cenário B'});S.cur=1;fill();$('nome').focus();$('nome').select()};
-$('del').onclick=()=>{S.cen.splice(S.cur,1);S.cur=0;fill();$('cmp').focus()};
-$('rst').onclick=()=>{S={...zero(),b:S.b};fill();baseia()};
+/* voltar: cada coisa aberta vira uma camada; o botão da tela e o voltar do Android fecham a de cima */
+const CAM=[]; let pulaPop=false, telaAtual=location.hash, telaAntes=null;
+function camada(id,fn){if(CAM.some(c=>c.id===id))return; CAM.push({id,fn,h:location.hash}); try{history.pushState({cam:id},'')}catch{}}
+function semCamada(id){const i=CAM.findIndex(c=>c.id===id); if(i<0)return; CAM.splice(i,1); if(history.state?.cam===id){pulaPop=true;history.back()}}
+addEventListener('popstate',()=>{if(pulaPop){pulaPop=false;return} const c=CAM.at(-1); if(location.hash!==telaAtual||history.state?.cam||!c||c.h!==location.hash)return; CAM.pop(); c.fn()});
+addEventListener('hashchange',()=>{telaAntes=telaAtual;telaAtual=location.hash});
+document.querySelectorAll('[data-pag]').forEach(b=>b.onclick=()=>{if(telaAntes!=null&&telaAntes!==location.hash&&!history.state?.cam)history.back();else location.hash=gTem()?'inicio':'juros-compostos'});
+/* aviso com desfazer, para toque sem querer */
+let avT; function avisa(txt,volta){const e=$('avz'),b=e.lastElementChild; clearTimeout(avT); e.firstElementChild.textContent=txt; e.hidden=false; const fim=()=>{e.hidden=true};
+  b.onclick=async()=>{clearTimeout(avT);b.disabled=true;try{await volta();fim()}catch{e.firstElementChild.textContent='Não consegui desfazer. Tente de novo.';avT=setTimeout(fim,8000)}b.disabled=false}; avT=setTimeout(fim,8000)}
+const guardaSim=()=>{const f=structuredClone({cen:S.cen,cur:S.cur,view:S.view});return()=>{S={...S,...structuredClone(f)};fill()}};
+const umSo=()=>{if(S.cen.length<2)return;const v=guardaSim();S.cen=[S.cen[0]];S.cur=0;fill();avisa('Comparação fechada.',v)};
+$('cenv').onclick=()=>{umSo();semCamada('cen');$('form').scrollIntoView({block:'start'})};
+$('cmp').onclick=()=>{camada('cen',umSo);S.cen.push({...structuredClone(C),nome:'Cenário B'});S.cur=1;fill();$('nome').focus();$('nome').select()};
+$('del').onclick=()=>{const v=guardaSim(),n=nomeDe(S.cur);S.cen.splice(S.cur,1);S.cur=0;fill();semCamada('cen');$('cmp').focus();avisa(`${n} removido.`,v)};
+$('rst').onclick=()=>{const v=guardaSim(),a=S.auto,t=S.antes;S={...zero(),b:S.b};fill();baseia();semCamada('cen');avisa('Voltou ao exemplo.',()=>{S.auto=a;if(t)S.antes=t;else delete S.antes;v()})};
 $('va').onclick=()=>{S.view='a';table();save()};
 $('vm').onclick=()=>{S.view='m';table();save()};
 $('cp').onclick=async()=>{const b=$('cp');try{await copiaTxt(T.map(r=>r.join('\t')).join('\n'));b.textContent='Copiada'}catch{b.textContent='Não foi possível copiar'}setTimeout(()=>b.textContent='Copiar tabela',2000)};
@@ -337,7 +353,7 @@ function bolsa(){
   $('bw').textContent=`Em ${prazo(an*12)}, ${a.t} pagaria por mês cerca de`; $('btot').textContent=brl(f.renda);
   $('bg').textContent=z.cotas?`Hoje, ${brl(ini)} compram ${nc(z.cotas)} ${uni(a,z.cotas)}, que renderiam cerca de ${brl(z.renda)} por mês.`:ini>0?`${brl(ini)} ainda não compram uma ${uni(a,1)}, que custa ${brl(p)}.`:`Cada ${uni(a,1)} custa ${brl(p)} e renderia cerca de ${brl(cu)} por mês.`;
   $('bfig').innerHTML=[['Preço de 1 cota',brl(p)],['1 cota rende por mês','≈ '+brl3(Math.round(cu*1e4)/1e4)],['Patrimônio no fim',brl(f.total)],['Você investiu',brl(f.investido)],[S.b.bre?'Recebido e reinvestido':'Recebido no período',brl(f.recebido)],[inteiro?'Ações no fim':'Cotas no fim',nc(f.cotas)]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
-  const dt=[['Rende ao ano (12 meses)',pct(Math.round(d/p*1e4)/100)]]; if(a.ult)dt.push(['Último pagamento',brl3(a.ult)]); if(a.com)dt.push(['Quem tinha até',a.com]); if(a.pag)dt.push(['Data do pagamento',a.pag]); if(a.pvp)dt.push(['P/VP (preço ÷ patrimônio)',(a.pvp*p/a.p).toLocaleString('pt-BR',{maximumFractionDigits:2})]); if(a.v12!=null)dt.push(['Preço em 12 meses',(a.v12>0?'+':'')+pct(a.v12)]); if(a.seg)dt.push([a.tipo==='Ação'?'Setor':'Tipo de fundo',a.seg]);
+  const dt=[['Rende ao ano (12 meses)',pct(Math.round(d/p*1e4)/100)]]; if(a.ult)dt.push(['Último pagamento',brl3(a.ult)]); if(a.com)dt.push(['Quem tinha até',a.com]); if(a.pag)dt.push(['Data do pagamento',a.pag]); if(a.pvp)dt.push(['Preço sobre patrimônio (P/VP)',(a.pvp*p/a.p).toLocaleString('pt-BR',{maximumFractionDigits:2})]); if(a.v12!=null)dt.push(['Preço em 12 meses',(a.v12>0?'+':'')+pct(a.v12)]); if(a.seg)dt.push([a.tipo==='Ação'?'Setor':'Tipo de fundo',a.seg]);
   $('bind').innerHTML=dt.map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}</b></div>`).join('');
   const Y=L.filter(x=>x.m&&x.m%12===0), mx=Math.max(...Y.map(y=>y.renda),.01), ev=Math.max(1,Math.ceil(Y.length/6)), mostra=k=>(Y.length-1-k)%ev===0;
   $('bbar').innerHTML=Y.map((y,k)=>`<div title="Ano ${k+1}: ${brl(y.renda)} por mês">${mostra(k)?`<span style="margin:${k===Y.length-1?'0 0 0 -60px;text-align:right':'0 -30px'}">${y.renda<100?num(y.renda):short(Math.round(y.renda))}</span>`:''}<i style="height:${y.renda/mx*85}%"></i></div>`).join('');
@@ -359,7 +375,7 @@ async function grafPreco(id,t){
   const a=achar(t), ult=H.at(-1), idade=d=>Math.round((new Date(ult[0])-new Date(d))/864e5), P=PER.filter(([,n],i)=>!i||idade(H[0][0])>PER[i-1][1]), per=P.some(x=>x[1]===perS)?perS:P.at(-1)[1];
   const D=H.filter(x=>idade(x[0])<=per), ini=D[0][1], W=Math.max(220,el.parentElement.clientWidth-(id==='gpb'||id==='gpc'?parseFloat(getComputedStyle(el.parentElement).paddingLeft)*2:0)), A=150, v=D.map(x=>x[1]), mn=Math.min(...v), mx=Math.max(...v), fx=mx-mn||mx*.01, X=i=>D.length<2?W/2:4+i*(W-8)/(D.length-1), Y=p=>10+(mx-p)/fx*(A-24);
   const linha=D.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[1]).toFixed(1)}`).join(''), sobe=ult[1]>=ini;
-  const txt=(p,d)=>{const dif=p-ini,pc=Math.round(dif/ini*1e4)/100;return `<b class="num">${brl(p)}</b><span class="${dif>=0?'up':'dn'}">${dif>=0?'▲':'▼'} ${brl(Math.abs(dif))} (${pct(Math.abs(pc))})</span><span>${d||`em ${PER.find(x=>x[1]===per)[0].replace('sem','semana')}`}</span>`};
+  const txt=(p,d)=>{const dif=p-ini,pc=Math.round(dif/ini*1e4)/100;return `<b class="num">${brl(p)}</b><span class="${dif>=0?'up':'dn'}"><svg class="seta" viewBox="0 0 10 8" width="10" height="8" aria-hidden="true"><path fill="currentColor" d="${dif>=0?'M5 0l5 8H0z':'M5 8L0 0h10z'}"/></svg> ${brl(Math.abs(dif))} (${pct(Math.abs(pc))})</span><span>${d||`em ${PER.find(x=>x[1]===per)[0].replace('sem','semana')}`}</span>`};
   const foco=el.contains(document.activeElement)&&document.activeElement.dataset.pe;
   el.hidden=false; el.classList.toggle('cai',!sobe);
   el.innerHTML=`<p class="gpn">${id==='gpb'?esc(a?.n||t):esc(t)+(a?.n?' · '+esc(a.n):'')}</p><p class="gpv">${txt(ult[1])}</p>
@@ -368,7 +384,7 @@ async function grafPreco(id,t){
 <div class="gpp" role="group" aria-label="Período do gráfico">${P.map(([n,q])=>`<button type="button" data-pe="${q}" aria-pressed="${q===per}">${n}</button>`).join('')}</div>
 ${a?.em?`<p class="atz">${atz(a.em)}</p>`:''}`;
   if(foco)el.querySelector(`[data-pe="${foco}"]`)?.focus();
-  const g=el.querySelector('svg'), c=g.querySelector('.cur'), pt=g.querySelector('.pt'), tx=el.querySelector('.gpv');
+  const g=el.querySelector('svg:not(.seta)'), c=g.querySelector('.cur'), pt=g.querySelector('.pt'), tx=el.querySelector('.gpv');
   const vai=e=>{const b=g.getBoundingClientRect(),i=Math.max(0,Math.min(D.length-1,Math.round(((e.clientX-b.left)/b.width*W-4)/(W-8)*(D.length-1)))),x=X(i);c.removeAttribute('hidden');c.setAttribute('x1',x);c.setAttribute('x2',x);pt.setAttribute('cx',x);pt.setAttribute('cy',Y(D[i][1]));tx.innerHTML=txt(D[i][1],dia(D[i][0]))};
   const sai=()=>{c.setAttribute('hidden','');pt.setAttribute('cx',X(D.length-1));pt.setAttribute('cy',Y(ult[1]));tx.innerHTML=txt(ult[1])};
   g.onpointermove=g.onpointerdown=vai; g.onpointerleave=g.onpointercancel=sai;
@@ -413,8 +429,8 @@ async function cotacoes(){ultima=Date.now();
 $('lista').onclick=e=>{const b=e.target.closest('[data-t]');if(b){escolher(b.dataset.t);if(innerWidth<900)$('bf').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}};
 $('bf').addEventListener('submit',e=>e.preventDefault());
 $('bf').addEventListener('input',e=>{const t=e.target;if(t.id==='bre')S.b.bre=t.checked;else if(t.id==='bp'||t.id==='bd')S.b.pr[sel().t]={...S.b.pr[sel().t],[t.id]:t.value,em:hoje()};else S.b[t.id]=t.value;bolsa();save()});
-$('nab').onclick=()=>{$('novo').hidden=false;$('nab').hidden=true;$('nt').focus()};
-const fecha=()=>{$('novo').reset();$('ne').textContent='';$('novo').hidden=true;$('nab').hidden=false};$('nc').onclick=fecha;
+$('nab').onclick=()=>{camada('novo',()=>fecha());$('novo').hidden=false;$('nab').hidden=true;$('nt').focus()};
+const fecha=()=>{$('novo').reset();$('ne').textContent='';$('novo').hidden=true;$('nab').hidden=false;semCamada('novo')};$('nc').onclick=fecha;
 $('novo').addEventListener('submit',e=>{e.preventDefault();const t=$('nt').value.trim().toUpperCase(),p=ler($('np').value),d=ler($('nd').value)??0;
   if(!/^[A-Z]{4}11$/.test(t)) return $('ne').textContent='Use o código do fundo, que tem 4 letras e termina em 11, como HGLG11.';
   if(ativos().some(a=>a.t===t)) return $('ne').textContent=t+' já está na lista.';
@@ -422,7 +438,7 @@ $('novo').addEventListener('submit',e=>{e.preventDefault();const t=$('nt').value
   S.b.meus.push({t,p,d12:d,tipo:'FII'});fecha();escolher(t)});
 $('bor').onclick=()=>{delete S.b.pr[sel().t];campos();bolsa();save();$('bp').focus()};
 $('bf').addEventListener('focusout',e=>{const t=e.target;if(!['bini','bapo','bq','bp','bd'].includes(t.id))return;const v=ler(t.value);if(v==null||isNaN(v))return;t.value=num(v);if(t.id==='bp'||t.id==='bd'){const o=S.b.pr[sel().t];if(o?.[t.id]!=null)o[t.id]=t.value}else S.b[t.id]=t.value;save()});
-$('bx').onclick=()=>{delete S.b.pr[S.b.sel];S.b.meus=S.b.meus.filter(m=>m.t!==S.b.sel);escolher(BD.ativos[0]?.t)};
+$('bx').onclick=()=>{const t=S.b.sel,m=[...S.b.meus],p=S.b.pr[t];avisa(`${t} removido da lista.`,()=>{S.b.meus=m;if(p)S.b.pr[t]=p;escolher(t)});delete S.b.pr[S.b.sel];S.b.meus=S.b.meus.filter(m=>m.t!==S.b.sel);escolher(BD.ativos[0]?.t)};
 // partes da carteira. "historico" é o endereço antigo
 const PARTES={carteira:'inv',historico:'inv',evolucao:'evo',extrato:'ext'}, ROTAS={inv:'carteira',evo:'evolucao',ext:'extrato'}; let parte='inv';
 function vaiPara(p,f){const h=ROTAS[p]||p; if(location.hash==='#'+h){f?.();return} location.hash=h; if(f)setTimeout(f,80)}
@@ -607,7 +623,7 @@ function dizBase(){
     if(p.dataset.h!==h){p.innerHTML=h;p.dataset.h=h}});
 }
 document.addEventListener('input',dizBase);
-document.addEventListener('click',e=>{const i=e.target.dataset?.usa,s=i&&salario();if(!s)return;$(i).value=num(s.g);$(i).dispatchEvent(new Event('input',{bubbles:true}));$(i).focus()});
+document.addEventListener('click',e=>{const i=e.target.dataset?.usa,s=i&&salario();if(!s)return;const antes=$(i).value,poe=v=>{$(i).value=v;$(i).dispatchEvent(new Event('input',{bubbles:true}))};poe(num(s.g));$(i).focus({preventScroll:true});avisa('Aporte trocado pelo do seu salário.',()=>poe(antes))});
 function lidoSal(){const v=ler($('sv').value),u=$('su').value,q=ler($('sq').value,u==='p');
   if(!(v>0)||v>1e8) return {e:'Informe seu salário, como 1.500,00.'}; if(!(q>0)) return {e:'Informe quanto quer guardar.'};
   if(u==='p'&&q>100) return {e:'A porcentagem vai até 100.'}; if(u==='r'&&q>v) return {e:'O valor para guardar é maior que o salário.'};
@@ -617,7 +633,7 @@ $('sib').onclick=()=>{$('su').value='p';poeIdeal();sqMeu=false;$('se').textConte
 $('slf').addEventListener('input',e=>{if(e.target.id==='sq')sqMeu=true;if(e.target.id==='sv'&&!sqMeu)poeIdeal();if(e.target.id==='su'){const v=ler($('sv').value),q=ler($('sq').value,$('su').value==='r');if(v>0&&q>0)$('sq').value=$('su').value==='r'?num(v*Math.min(q,100)/100):String(Math.min(100,Math.round(q/v*1000)/10)).replace('.',',')} $('se').textContent='';$('sok').hidden=true;contaSal()});
 $('slf').addEventListener('submit',async e=>{e.preventDefault();if(!pronto)return;const x=lidoSal();$('sok').hidden=true;$('se').textContent=x.e||'';if(x.e)return;
   try{await grava('config','salario',{v:x.v,q:x.q,u:x.u});baseia(true);$('sv').value=num(x.v);fechaForm('slf');contaSal();$('sok').textContent='Pronto. As calculadoras já usam esse valor.';$('sok').hidden=false}catch{$('se').textContent='Não consegui salvar. Tente de novo.'}});
-$('sx').onclick=async()=>{try{await apaga('config','salario');$('sv').value='';$('su').value='p';$('sq').value='';sqMeu=false;baseia();contaSal();$('sok').textContent='Salário apagado. As calculadoras voltaram ao padrão.';$('sok').hidden=false}catch{$('se').textContent='Não consegui apagar. Tente de novo.'}};
+$('sx').onclick=async()=>{const o=STO.config.get('salario');try{await apaga('config','salario');avisa('Salário apagado.',async()=>{await grava('config','salario',o);$('sv').value=num(o.v);$('su').value=o.u;$('sq').value=o.u==='p'?String(o.q).replace('.',','):num(o.q);$('sok').hidden=true;baseia(true);contaSal()});$('sv').value='';$('su').value='p';$('sq').value='';sqMeu=false;baseia();contaSal();$('sok').textContent='Salário apagado. As calculadoras voltaram ao padrão.';$('sok').hidden=false}catch{$('se').textContent='Não consegui apagar. Tente de novo.'}};
 /* meta */
 function meta(renda){
   const v=+STO.config.get('meta')?.v||0; $('gr').hidden=!v; if(!v) return;
@@ -652,11 +668,11 @@ const dia2=x=>x.split('-').reverse().join('/');
 $('lf').addEventListener('input',()=>{$('lag').href=linkAgenda(lido())});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();if(!pronto)return;const x=ler($('lval').value);if(x!=null&&(isNaN(x)||x>1e8)) return $('le').textContent='Confira o valor: use só números, como 300,00.'; $('le').textContent='';
   const a=STO.config.get('lembrete'); try{await grava('config','lembrete',{...lido(),desde:a&&+a.dia===lido().dia?a.desde:hoje(),feito:a?.feito||''})}catch{$('le').textContent='Não consegui salvar. Tente de novo.'}});
-$('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.get('lembrete'),feito:hoje().slice(0,7)})}catch{$('le').textContent='Não consegui salvar. Tente de novo.'}};
+$('lok').onclick=async()=>{const o=STO.config.get('lembrete');try{await grava('config','lembrete',{...o,feito:hoje().slice(0,7)});avisa('Depósito marcado como feito.',()=>grava('config','lembrete',o))}catch{$('le').textContent='Não consegui salvar. Tente de novo.'}};
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.19.1'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.20.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
 const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let n=0; const fila=new Map();
@@ -897,7 +913,7 @@ $('of').addEventListener('focusout',e=>{if(!['ov','oa'].includes(e.target.id))re
 $('of').addEventListener('submit',async e=>{e.preventDefault();if(!pronto)return;const v=ler($('ov').value),a=$('oa').value.trim()?ler($('oa').value):0,d=$('od').value,E=x=>$('oe').textContent=x;
   if(!(v>0)||v>1e9) return E('Informe quanto quer juntar, como 10.000,00.'); if(a==null||isNaN(a)||a<0||a>1e8) return E('Confira quanto guarda por mês, como 300,00.'); if(d&&(!dataOk(d)||d<=hoje())) return E('Escolha uma data depois de hoje.');
   E('');$('os').disabled=true; try{await grava('config','objetivo',{n:$('on').value.trim(),v,ap:a,ate:d});objetivo();fechaForm('of')}catch{E('Não consegui salvar. Tente de novo.')} $('os').disabled=false});
-$('ox').onclick=async()=>{try{await apaga('config','objetivo');objetivo()}catch{$('oe').textContent='Não consegui apagar. Tente de novo.'}};
+$('ox').onclick=async()=>{const o=STO.config.get('objetivo');try{await apaga('config','objetivo');objetivo();avisa('Meta apagada.',async()=>{await grava('config','objetivo',o);objetivo()})}catch{$('oe').textContent='Não consegui apagar. Tente de novo.'}};
 /* projeção do que a pessoa já tem, sem depósito novo */
 let hgeo=null;
 function projecao(){
@@ -905,7 +921,7 @@ function projecao(){
   document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===Z));
   const G=[...STO.guardado.values()].map(x=>[valeHoje(x),x.tx]), em=m=>{const f=TEM.fii*Math.pow(1+TEM.rf,m),j=m?soma(G,([v,t])=>v*Math.pow(1+t,m/12)):TEM.jur;return{m,f,j,t:f+j,r:Math.max(0,f+j-TEM.vale)}};
   const P=Array.from({length:Z===1?13:Z+1},(_,k)=>em(Z===1?k:k*12)), u=P.at(-1), nome=p=>!p.m?'Hoje':Z===1?`Mês ${p.m}`:`Ano ${p.m/12}`;
-  $('hw').textContent=`Em ${Z} ${Z>1?'anos':'ano'}, sem depositar mais nada, você teria`; $('ht').textContent=brl(u.t);
+  $('hw').textContent=`Em ${Z} ${Z>1?'anos':'ano'}, sem depositar mais nada, você teria`; $('ht').textContent=brl(u.t); tira('tr3',TEM.vale,u.r);
   $('hf').innerHTML=[['Você tem hoje',brl(TEM.vale),'--mint'],['Vai render',brl(u.r),'--lime'],['Rende no próximo mês',brl(em(1).r)]].map(([l,v,c])=>`<div><span>${c?`<i style="background:var(${c})"></i>`:''}${l}</span><b>${v}</b></div>`).join('');
   const two=TEM.jur&&TEM.fii;
   $('htb').innerHTML=`<thead><tr>${[Z===1?'Mês':'Ano',...(two?['Juros compostos','Fundos']:[]),'Rendimento','Total'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${P.map(p=>`<tr>${[nome(p),...(two?[brl(p.j),brl(p.f)]:[]),brl(p.r),brl(p.t)].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>`;
@@ -1004,7 +1020,9 @@ if(gTem()&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js
 const aberto=new Set();
 function dobra(){for(const [f,tem] of [['cf',ops().length],['pf',STO.proventos.size],['jf',[...STO.guardado.values()].some(g=>g.tp===tpA())],['of',+STO.config.get('objetivo')?.v>0],['slf',!!salario()]]){
   const a=aberto.has(f), b=document.querySelector(`[data-abre=${f}]`); $(f).classList.toggle('tem',!!tem); $(f).classList.toggle('ab',a); b.textContent=a?'Fechar':b.dataset.t; b.setAttribute('aria-expanded',a)} grafC()}
-const abreForm=f=>{aberto.add(f);dobra();return $(f)}, fechaForm=f=>{aberto.delete(f);dobra()};
+const abreForm=f=>{aberto.add(f);dobra();if($(f).classList.contains('tem')&&matchMedia('(max-width:899px)').matches)camada(f,()=>sai(f));return $(f)}, fechaForm=f=>{aberto.delete(f);dobra();semCamada(f)};
+function sai(f){if(f==='novo')return fecha();if(f==='cf')modo(null);if(f==='jf')modoJ(null);fechaForm(f);document.querySelector(`[data-abre=${f}]`)?.focus({preventScroll:true})}
+document.querySelectorAll('[data-vol]').forEach(b=>b.onclick=()=>sai(b.dataset.vol));
 document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>{const f=b.dataset.abre;if(aberto.has(f))fechaForm(f);else abreForm(f).scrollIntoView({block:'center'})});
 /* celular: enquanto o resultado está fora da tela, uma barra mostra o valor e leva até ele */
 const MINI={juros:['when','tot','err'],rf:['rw','rt','rfe'],bolsa:['bw','btot','be']}; let miniAlvo=null, miniT=0;
@@ -1028,14 +1046,15 @@ function inicio(){
   $('ist').hidden=pronto; const tem=TEM.vale>0, nome=String(perfil?.nome||'').trim().split(/\s+/)[0]; $('iola').textContent=nome?`Olá, ${nome}`:'Início';
   const M=pronto?movs('tudo',()=>''):[]; $('iva').hidden=!pronto||M.length>0; $('ich').hidden=!pronto||!M.length; if(!pronto){['ion','ilm','iul'].forEach(i=>$(i).hidden=true);return}
   const m=mesDe(hoje()), div=soma([...STO.proventos.values()].filter(x=>mesDe(x.data)===m),x=>x.v), mes=Math.max(0,jurosNoMes(m))+div;
-  $('itot').textContent=brl(TEM.vale); $('irn').textContent=mes>=.005?`Rendeu ${brl(mes)} neste mês.`:'Ainda não rendeu neste mês.';
+  $('itot').textContent=brl(TEM.vale); $('irn').innerHTML=mes>=.005?`Rendeu <strong class="up">${brl(mes)}</strong> neste mês`:'Ainda não rendeu neste mês';
+  {const pos=TEM.pago+TEM.dep-TEM.resg, g=TEM.vale-pos; tira('tr4',pos,g); $('trc').hidden=!(pos>0); $('trc').innerHTML=`<span><i></i>Você colocou <b>${brl(pos)}</b></span><span class="${g<-.004?'me':''}"><i></i>Diferença <b>${sinal(g)}</b></span>`}
   const P=Object.entries(TEM.por).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]); $('ion').hidden=!tem;
   $('iond').innerHTML=P.map(([k,v])=>`<div class="ond"><span>${k==='j'?'Outros':TIPOS[k]}</span><b>${brl(v)}</b><div class="bar"><i style="width:${v/TEM.vale*100}%"></i></div></div>`).join('');
   $('ilm').hidden=$('lr').hidden; $('ilp').textContent=$('lp').textContent; $('ilt').textContent=$('lt').textContent; $('ilo').hidden=$('lok').hidden;
   $('iul').hidden=!M.length; $('iuld').innerHTML=M.slice(0,4).map(x=>`<div class="li"><b>${esc(x.t)}</b><b class="${x.c||''}">${x.v}</b><span>${x.data?dia2(x.data):'Sem data'}</span></div>`).join('');
 }
 $('ilo').onclick=()=>$('lok').click();
-$('inicio').addEventListener('click',e=>{const f=e.target.dataset.ia;if(!f)return;if(f==='cf'||f==='pf')trocaTipo('f');if(f==='jf'&&tpA()==='f')trocaTipo('c');
+$('inicio').addEventListener('click',e=>{const f=e.target.closest('[data-ia]')?.dataset.ia;if(!f)return;if(f==='cf'||f==='pf')trocaTipo('f');if(f==='jf'&&tpA()==='f')trocaTipo('c');
   vaiPara(f==='of'?'perfil':'inv',()=>{if(f==='jf')modoJ(null);if(f==='cf')modo(null);aberto.add(f);if(f==='pf')$('prs').hidden=false;foca(f,{jf:'jv',cf:'cq',pf:'pva',of:'ov'}[f])})});
 const btn=(a,i,t)=>`<button type="button" class="lnk" data-${a}="${esc(i)}">${t}</button>`;
 const opc=(b,q)=>b?`<details class="op"><summary aria-label="Opções de ${q}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="row">${b}</div></details>`:'';
