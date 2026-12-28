@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.22.1
+- Rodapé (baixar o app, privacidade, termos e aviso) levado para "Sobre"
+
 ## 1.22.0
 - Perguntas frequentes em uma parte própria, "Sobre", abaixo de "Sair" no menu do perfil
 
