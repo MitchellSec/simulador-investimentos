@@ -46,15 +46,15 @@ jobs:
           set -eo pipefail
           V=$(sed -n 's/^appVersao=//p' android/gradle.properties)
           C=$(sed -n 's/^appCodigo=//p' android/gradle.properties)
-          cp android/build/outputs/apk/release/*-release.apk simulador.apk
+          cp android/build/outputs/apk/release/*-release.apk rendai.apk
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          CERT=$("$APKSIGNER" verify --print-certs simulador.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F | sed 's/../&:/g; s/:$//')
-          SHA=$(sha256sum simulador.apk | cut -d' ' -f1)
+          CERT=$("$APKSIGNER" verify --print-certs rendai.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F | sed 's/../&:/g; s/:$//')
+          SHA=$(sha256sum rendai.apk | cut -d' ' -f1)
           {
             echo "### APK $V (código $C)"
             echo "- Arquivo (SHA-256): \`$SHA\`"
-            echo "- Tamanho: $(du -h simulador.apk | cut -f1)"
+            echo "- Tamanho: $(du -h rendai.apk | cut -f1)"
             echo "- Certificado para o assetlinks.json: \`$CERT\`"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        with: { name: simulador-apk, path: simulador.apk, retention-days: 7 }
+        with: { name: rendai-apk, path: rendai.apk, retention-days: 7 }
