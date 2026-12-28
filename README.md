@@ -24,7 +24,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 |---|---|---|
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `public/calculo.js` | Funções puras, cobertas por testes |
-| Preços | `public/cotacoes.json` e `api/cotacoes.js` | Preços da última consulta. A função que busca na brapi.dev só funciona com um token configurado |
+| Preços | `public/cotacoes.json` e `api/cotacoes.js` | Preços da última consulta. A função busca na brapi.dev de hora em hora no pregão, com a variável `BRAPI_TOKEN` configurada |
 | Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |
 

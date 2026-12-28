@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.17.0
+- Corrigida a barra do resultado, que cobria os campos com o teclado aberto
+- Preços dos fundos preparados para atualizar de hora em hora no pregão, com a chave gratuita da brapi.dev
+- Faixa com o horário do preço e da próxima atualização
+- O último preço recebido fica guardado no aparelho se a busca falhar
+
 ## 1.16.0
 - Barra com o resultado nas calculadoras do celular
 - Fundos dividido em Simular e Comparar
