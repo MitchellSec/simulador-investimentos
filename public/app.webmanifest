@@ -3,7 +3,7 @@
   "short_name": "Rendaí",
   "description": "Juros compostos, fundos imobiliários e sua carteira.",
   "lang": "pt-BR",
-  "start_url": "./#carteira",
+  "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
