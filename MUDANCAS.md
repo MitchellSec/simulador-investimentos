@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.8.0
+- Tela Início com total, rendimento do mês, objetivo, lembrete e últimas movimentações
+- Botões rápidos para registrar depósito, compra e rendimento
+- No celular, os formulários ficam recolhidos para quem já tem registros
+- Carteira e Histórico ligados por abas no topo
+
 ## 1.7.0
 - "Meu objetivo" no histórico: progresso, previsão de chegada e quanto guardar para chegar até uma data
 - Botão para repetir um depósito

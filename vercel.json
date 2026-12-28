@@ -4,6 +4,10 @@
   ],
   "headers": [
     {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }]
+    },
+    {
       "source": "/(rendai|rendai-teste).apk",
       "headers": [
         { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
