@@ -553,7 +553,7 @@ $('lok').onclick=async()=>{try{await grava('config','lembrete',{...STO.config.ge
 function formularios(){const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.5.0';
+const VERSAO='1.6.0';
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP) $('tdl').hidden=true;
