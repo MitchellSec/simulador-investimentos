@@ -17,10 +17,16 @@ test('um fundo com erro não derruba os outros', async t => {
   t.mock.method(globalThis, 'fetch', async u => u.endsWith('MXRF11') ? { ok: false, status: 401 } : quote(u.split('/').pop()));
   const r = await handler({ method: 'GET' }, resposta());
   assert.equal(r.j.precos.MXRF11, undefined); assert.equal(Object.keys(r.j.precos).length, FUNDOS.length - 1);
-  assert.match(r.h['Cache-Control'], /s-maxage=1800/);
+  assert.match(r.h['Cache-Control'], /s-maxage=21600/);
 });
 test('só aceita GET', async () => { assert.equal((await handler({ method: 'POST' }, resposta())).s, 405); });
-test('cache curto no pregão e longo fora dele', () => {
-  assert.equal(segundosDeCache(new Date('2026-12-28T17:00:00Z'), true), 10800);
-  assert.equal(segundosDeCache(new Date('2026-12-27T17:00:00Z'), true), 43200);
+test('cache de 4 horas no pregão e, fora dele, até a bolsa abrir', () => {
+  assert.equal(segundosDeCache(new Date('2026-12-28T17:00:00Z'), true), 14400);       // segunda, 14h
+  assert.equal(segundosDeCache(new Date('2026-12-28T22:30:00Z'), true), 15 * 3600);   // segunda, 19h30 até terça, 10h30
+  assert.equal(segundosDeCache(new Date('2026-12-26T01:30:00Z'), true), 60 * 3600);   // sexta, 22h30 até segunda, 10h30
+});
+test('um mês inteiro cabe na cota gratuita', () => {
+  let t = new Date('2026-12-01T03:00:00Z').getTime(), n = 0; const fim = new Date('2027-01-01T03:00:00Z').getTime();
+  while (t < fim) { n += FUNDOS.length; t += segundosDeCache(new Date(t), true) * 1000; }
+  assert.ok(n <= 700, `${n} consultas`);
 });
