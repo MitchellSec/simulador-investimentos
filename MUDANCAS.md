@@ -1,6 +1,8 @@
 # Mudanças
 
 ## 1.18.0
+- Gráfico do preço de 1 semana a 1 ano no fundo escolhido e no registro de compra
+- "Atualizado às" nos preços
 - Preços dos fundos buscados pelo banco em 6 horários fixos por dia útil, dentro da cota gratuita da brapi.dev
 - O site lê os preços do banco: visitas não gastam a cota, e o último preço vale se a fonte falhar
 

@@ -11,6 +11,9 @@
     },
     "api/cotacoes.js": {
       "includeFiles": "public/config.js"
+    },
+    "api/historico.js": {
+      "includeFiles": "public/config.js"
     }
   },
   "rewrites": [
