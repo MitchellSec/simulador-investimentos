@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.26.0
+- Reajuste anual do aporte, em % ou com valor por ano, também em CDB, LCI/LCA, Tesouro, poupança e fundos imobiliários
+
 ## 1.25.1
 - CDB: comparação e porcentagens do CDI reunidas em "Porcentagens e comparações", abaixo de "Como calculamos"
 
