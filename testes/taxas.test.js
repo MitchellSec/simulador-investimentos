@@ -25,3 +25,11 @@ test('resposta vazia (304) tenta de novo e usa a data mais nova', async t => {
   const r = await handler({ method: 'GET' }, resposta());
   assert.equal(r.s, 200); assert.equal(r.j.poupanca, 0.6399);
 });
+
+test('salário mínimo por ano e INPC só de ano completo', async t => {
+  const meses = [...Array(12)].map((_, i) => ({ data: `01/${String(i + 1).padStart(2, '0')}/2026`, valor: '0.40' }));
+  t.mock.method(globalThis, 'fetch', async u => u.includes('sgs.1619') ? { ok: true, json: async () => [{ data: '01/12/2026', valor: '1621.00' }, { data: '01/01/2027', valor: '1743.00' }] }
+    : u.includes('sgs.188/') ? { ok: true, json: async () => [...meses, { data: '01/01/2027', valor: '0.30' }] } : falso()(u));
+  const r = await handler({ method: 'GET' }, resposta());
+  assert.deepEqual(r.j.minimo, { 2026: 1621, 2027: 1743 }); assert.deepEqual(r.j.inpcAno, { 2026: 4.91 });
+});

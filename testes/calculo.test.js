@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const c = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({simular, aportesPorAno, imposto, aliquota})');
+const c = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({simular, aportesPorAno, imposto, impostoLci, aliquota})');
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} deveria ser ${b}`);
 const mes = Math.pow(1.1, 1 / 12) - 1;
 
@@ -30,4 +30,11 @@ test('o imposto só incide sobre os juros', () => {
 test('CDB com aporte 10% maior a cada ano: investido segue os reajustes', () => {
   const l = c.simular({ inicial: 1000, aportes: c.aportesPorAno(300, {}, 0.1, 5), taxaMes: mes, meses: 60, inflacao: 0, ir: false });
   perto(l.at(-1).investido, 22978.36); perto(l[12].aporte, 330);
+});
+
+test('LCI: 5% só no que for aplicado de 2027 em diante', () => {
+  const A = [100, 100];
+  perto(c.impostoLci(1000, A, 0.01, 12, '2027-01-01'), 0.05 * (1000 * (1.01 ** 12 - 1) + 100 * ((1.01 ** 12 - 1) / 0.01 - 12)));
+  perto(c.impostoLci(1000, [0, 0], 0.01, 12, '2026-12-31'), 0);
+  perto(c.impostoLci(0, A, 0.01, 3, '2026-11-15'), 0.05 * 100 * 0.01); // aportes em 15/12 (isento), 15/01 e 15/02
 });
