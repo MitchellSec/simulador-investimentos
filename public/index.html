@@ -200,8 +200,8 @@
  <div id="ich" hidden><a class="bl" href="#evolucao"><h2>Total investido</h2><span class="num big" id="itot"></span></a><p class="gain" id="irn"></p></div>
  <div class="aco" role="group" aria-label="Registrar"><button type="button" class="acb" data-ia="jf"><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Depósito</button><button type="button" class="acb" data-ia="cf"><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6l8-3v18M12 9l8 3v9M2 21h20"/></svg></span>Compra</button><button type="button" class="acb" data-ia="pf"><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/></svg></span>Dividendo</button><button type="button" class="acb" data-ex><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span>Extrato</button></div>
  <div class="igr"><section id="ion" hidden><div id="iond"></div></section>
- <section id="ilm" hidden><h2>Lembrete de depósito</h2><p class="big2" id="ilp" style="margin:0"></p><p id="ilt" style="margin:6px 0 0"></p><button type="button" class="lnk" id="ilo" style="margin-top:12px">Já depositei</button></section>
- <section id="iul" hidden><h2><a href="#extrato">Últimos lançamentos</a></h2><div id="iuld"></div></section></div>
+ <section id="ilm" hidden><div class="bcab" style="margin:0"><h2>Lembrete de depósito</h2><details class="op"><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="ilx">Excluir</button></div></details></div><p class="big2" id="ilp" style="margin:0"></p><p id="ilt" style="margin:6px 0 0"></p><button type="button" class="lnk" id="ilo" style="margin-top:12px">Já depositei</button></section>
+ <section id="iul" hidden><h2><a href="#extrato">Últimos lançamentos</a></h2><p class="err" id="ile" role="alert"></p><div id="iuld"></div></section></div>
 </div></div></section></main>
 <main id="carteira" class="b" hidden>
 <section class="band"><div class="in">
@@ -283,7 +283,7 @@
   <div class="two"><div><label class="t" for="pda">Data</label><div class="f"><input type="date" id="pda"></div></div>
   <div><label class="t" for="pva">Valor</label><div class="f"><span>R$</span><input id="pva" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
   <p class="hint" id="pht"></p><p class="err" id="pe" role="alert"></p>
-  <div class="row"><button class="go" id="psv">Salvar dividendo</button></div>
+  <div class="row"><button class="go" id="psv">Salvar dividendo</button><button type="button" class="lnk" id="pc" hidden>Cancelar</button></div>
  </form>
  <button type="button" class="go abre" data-abre="pf" data-t="Registrar dividendo">Registrar dividendo</button>
  <div><div class="figs" id="pfig" style="margin-top:0;border:0;padding:0"></div>
@@ -329,7 +329,7 @@
 <div class="qm"><span class="av" id="pav" aria-hidden="true"></span><div><p id="pno"></p><p class="hint" id="pem"></p></div></div>
 <button type="button" class="gbt" id="ppe" style="margin-top:16px" hidden></button><p class="err" id="ppr" role="alert"></p>
 </div></section>
-<section class="band sec"><div class="in"><h2>Salário</h2>
+<section class="band sec"><div class="in"><div class="bcab" style="max-width:620px;margin-top:0"><h2>Salário</h2><details class="op" id="sop" hidden><summary aria-label="Opções de salário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="slf:sv">Editar</button><button type="button" class="exc" id="sx">Excluir</button></div></details></div>
 <form class="box" id="slf" novalidate style="max-width:620px;margin-top:0"><button type="button" class="vol" data-vol="slf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
  <div class="two"><div><label class="t" for="sv">Salário</label><div class="f"><span>R$</span><input id="sv" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
  <div><label class="t" for="sq">Guardar</label><div class="f"><input id="sq" inputmode="decimal" autocomplete="off" placeholder="10"><select id="su" aria-label="Como guardar"><option value="p">% do salário</option><option value="r">R$ por mês</option></select></div></div></div>
@@ -338,10 +338,10 @@
  <details class="mais" style="margin-top:0"><summary>Como estimamos o ideal</summary><ul class="fx"><li>Até 1 salário mínimo: <strong>10%</strong></li><li>De 1 a 2 salários mínimos: <strong>15%</strong></li><li>Acima de 2 salários mínimos: <strong>20%</strong></li></ul><p class="hint">As porcentagens vêm das regras 60-30-10, 50-35-15 e 50-30-20, comuns em sites de finanças. As faixas de salário são uma estimativa do Rendário. Se 10% pesar, comece com 5%. Se tiver dívida atrasada, pague antes.</p></details>
  <p class="hint">Use o valor que cai na sua conta. Juros, CDB, Fundos, sua meta e seu lembrete começam com esse valor. Dá para mudar em cada tela.</p>
  <p class="err" id="se" role="alert"></p><p class="ok" id="sok" role="status" hidden></p>
- <div class="row"><button class="go">Salvar salário</button><button type="button" class="lnk" id="sx" hidden>Apagar</button></div>
+ <div class="row"><button class="go">Salvar salário</button></div>
 </form><p id="srs" class="vl"></p><button type="button" class="lnk abre" data-abre="slf" data-t="Mudar salário">Mudar salário</button></div></section>
 <section class="band sec"><div class="in"><h2>Metas</h2>
-<div id="obj"><h3 class="h3p">Juntar um valor</h3><div class="cols">
+<div id="obj"><div class="bcab" style="max-width:620px;margin-top:0"><h3 class="h3p" style="margin:0">Juntar um valor</h3><details class="op" id="oop" hidden><summary aria-label="Opções de meta"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="of:ov">Editar</button><button type="button" class="exc" id="ox">Excluir</button></div></details></div><div class="cols">
  <form class="box" id="of" novalidate style="margin-top:0"><button type="button" class="vol" data-vol="of"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
   <div><label class="t" for="on">Nome (opcional)</label><div class="f"><input id="on" maxlength="40" autocomplete="off" placeholder="Moto, viagem, reserva"></div></div>
   <div class="two"><div><label class="t" for="ov">Valor</label><div class="f"><span>R$</span><input id="ov" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
@@ -355,13 +355,13 @@
    <p class="err" id="aje-o" role="alert"></p>
   </details>
   <p class="err" id="oe" role="alert"></p>
-  <div class="row"><button class="go" id="os">Salvar meta</button><button type="button" class="lnk" id="ox" hidden>Apagar</button></div>
+  <div class="row"><button class="go" id="os">Salvar meta</button></div>
  </form>
  <button type="button" class="lnk abre" data-abre="of" data-t="Mudar meta">Mudar meta</button>
  <div id="or" aria-live="polite"></div>
 </div></div>
 <div id="mrd" style="max-width:620px"> <form class="box" id="gf" novalidate>
-  <h3 class="h3p">Renda dos fundos</h3>
+  <div class="bcab" style="margin:0"><h3 class="h3p" style="margin:0">Renda dos fundos</h3><details class="op" id="gop" hidden><summary aria-label="Opções de meta de renda"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="gf:gv">Editar</button><button type="button" class="exc" id="gx">Excluir</button></div></details></div>
   <div><label class="t" for="gv">Por mês</label><div class="f"><span>R$</span><input id="gv" inputmode="decimal" autocomplete="off" placeholder="100,00"></div></div>
   <div id="gr" class="vl" hidden><p class="big2" id="gp"></p><div class="bar" style="margin:10px 0"><i id="gb"></i></div><p id="gt"></p></div>
   <p class="err" id="ge" role="alert"></p>
@@ -369,7 +369,7 @@
  </form></div>
 </div></section>
 <section class="band sec"><div class="in"><div style="max-width:620px"> <form class="box" id="lf" novalidate>
-  <h2>Lembrete de depósito</h2>
+  <div class="bcab" style="margin:0"><h2>Lembrete de depósito</h2><details class="op" id="lop" hidden><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="lx">Excluir</button></div></details></div>
   <div id="lr" class="vl" hidden><p class="big2" id="lp"></p><p id="lt" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button type="button" class="lnk" id="lok">Já depositei</button></div></div>
   <div class="two">
    <div><label class="t" for="ldia">Dia do mês</label><div class="f"><select id="ldia" class="w"></select></div></div>
