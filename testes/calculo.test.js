@@ -38,3 +38,22 @@ test('LCI: 5% só no que for aplicado de 2027 em diante', () => {
   perto(c.impostoLci(1000, [0, 0], 0.01, 12, '2026-12-31'), 0);
   perto(c.impostoLci(0, A, 0.01, 3, '2026-11-15'), 0.05 * 100 * 0.01); // aportes em 15/12 (isento), 15/01 e 15/02
 });
+
+const f = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({impostoFundos, saldoDe, estadoLimite})');
+test('imposto de fundos: 20% do lucro, prejuízo abate e menos de R$ 10 acumula', () => {
+  const r = f.impostoFundos([
+    { data: '2026-01-10', lucro: -100 }, { data: '2026-02-05', lucro: 150 }, { data: '2026-02-20', lucro: 50 },
+    { data: '2026-03-02', lucro: 30 }, { data: '2026-05-02', lucro: 40 }, { data: '2026-06-02', lucro: -5 }]);
+  assert.equal(JSON.stringify(r.map(x => [x.m, x.lucro, x.abate, x.imp, x.pagar, x.prej])), JSON.stringify([
+    ['2026-01', -100, 0, 0, 0, 100], ['2026-02', 200, 100, 20, 20, 0], ['2026-03', 30, 0, 6, 0, 0], ['2026-05', 40, 0, 8, 14, 0], ['2026-06', -5, 0, 0, 0, 5]]));
+});
+test('depósito para de render no vencimento, com ou sem resgate', () => {
+  const x = { v: 1000, data: '2026-01-01', tx: .1, rs: [] }, y = { ...x, ven: '2027-01-01' };
+  assert.equal(Math.round(f.saldoDe(x, '2027-01-01') * 100), 110000);
+  assert.equal(f.saldoDe(y, '2028-01-01'), f.saldoDe(x, '2027-01-01'));
+  assert.equal(f.saldoDe(y, '2026-07-01'), f.saldoDe(x, '2026-07-01'));
+  assert.equal(Math.round(f.saldoDe({ ...y, rs: [{ data: '2027-03-01', v: 1100 }] }, '2028-01-01') * 100), 0);
+});
+test('limite: aviso a partir de 80%', () => {
+  assert.equal([[79, 100], [80, 100], [100, 100], [100.01, 100]].map(([v, l]) => f.estadoLimite(v, l)).join(), 'ok,perto,perto,passou');
+});

@@ -1,6 +1,11 @@
 # Mudanças
 
 ## 1.27.0
+- Despesas: limite por mês em cada categoria, com aviso a partir de 80%
+- CDB, LCI/LCA e Tesouro: vencimento opcional; depois dele o valor para de render, e o Início avisa 30 dias antes
+- Fundos: imposto estimado na venda (20% do lucro), com prejuízo abatido, prazo do DARF e opção de marcar como pago
+- Aviso de visitante em uma linha
+- Cadastro com e-mail e senha ligado, com código enviado por e-mail
 - O site abre na tela de entrar: a pessoa entra na conta ou segue como visitante
 - Tema claro ou escuro conforme o aparelho; o botão de sol e lua continua valendo, e agora também aparece na tela de entrar
 - App 1.2: a janela do Android acompanha o tema do aparelho

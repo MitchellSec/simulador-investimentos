@@ -95,3 +95,26 @@ function despesaNoMes(d,m){
 const despesasDoMes=(l,m)=>l.map(d=>despesaNoMes(d,m)).filter(Boolean);
 // Soma por categoria, da maior para a menor
 function porCategoria(l){const o={};for(const d of l)o[d.c]=(o[d.c]||0)+d.v;return Object.entries(o).map(([c,v])=>({c,v:Math.round(v*100)/100})).sort((x,y)=>y.v-x.v)}
+// Limite de gasto de uma categoria: 'ok', 'perto' (80% ou mais) ou 'passou'
+const estadoLimite=(v,lim)=>v>lim+.004?'passou':v>=lim*.8?'perto':'ok';
+/* ---------- renda fixa com vencimento ----------
+   Depois do vencimento o dinheiro para de render: o banco devolve o valor. */
+const diasEntre=(a,b)=>Math.max(0,Math.round((dUTC(b)-dUTC(a))/DIA));
+function saldoDe(x,d){
+  const ate=q=>x.ven&&q>x.ven?x.ven:q, cresce=(s,a,b)=>s*Math.pow(1+x.tx,diasEntre(ate(a),ate(b))/365);
+  let s=x.v,de=x.data; for(const r of x.rs){if(r.data>d)break;s=cresce(s,de,r.data)-r.v;de=r.data} return cresce(s,de,d);
+}
+/* ---------- imposto na venda de fundos imobiliários ----------
+   20% sobre o lucro do mês, sem valor isento (Lei 8.668/1993, art. 18). Prejuízo abate os lucros dos meses seguintes.
+   DARF 6015, até o último dia útil do mês seguinte. Menos de R$ 10 não se paga sozinho: soma com o próximo (Lei 9.430/1996, art. 68). */
+const IR_FII=.2, DARF_MIN=10;
+function impostoFundos(vendas){
+  const M={}; for(const v of vendas){const m=v.data.slice(0,7);M[m]=(M[m]||0)+v.lucro}
+  let prej=0, resto=0;
+  return Object.keys(M).sort().map(m=>{
+    const lucro=cent(M[m]), abate=lucro>0?Math.min(prej,lucro):0; prej=cent(lucro>0?prej-abate:prej-lucro);
+    const imp=lucro>0?cent((lucro-abate)*IR_FII):0, antes=resto; resto=cent(resto+imp);
+    const pagar=imp&&resto>=DARF_MIN?resto:0; if(pagar) resto=0;
+    return {m,lucro,abate,imp,antes,pagar,prej};
+  });
+}
