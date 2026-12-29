@@ -1,0 +1,87 @@
+/* trilha do primeiro salário, planilha da B3 e avisos */
+.trl {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  max-width: 620px;
+  display: grid;
+  gap: 22px;
+}
+.trl li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.trl .nu {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--rule);
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 15px;
+}
+.trl .fe .nu {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--onact);
+}
+.trl .ag .nu {
+  border-color: var(--act);
+  color: var(--act);
+}
+.trl h2 {
+  font-size: 18px;
+  line-height: 32px;
+  margin: 0;
+}
+.trl .fe h2 {
+  font-weight: 500;
+  color: var(--mut);
+}
+.trl p {
+  margin: 4px 0 12px;
+}
+.so {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#itr {
+  margin-bottom: 18px;
+}
+#itr[hidden] {
+  display: none;
+}
+.b3p {
+  margin: 22px 0;
+}
+@media (min-width: 700px) {
+  .b3p {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cpl.b3p #b3a {
+  border-color: var(--rule);
+}
+#b3m[hidden] {
+  display: none;
+}
+#avf[hidden] {
+  display: none;
+}
+#avn a {
+  color: var(--act);
+}
+#al .exc {
+  color: var(--err);
+}
+@media (min-width: 900px) {
+  .tip6 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}

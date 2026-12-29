@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 process.env.TZ = 'America/Fortaleza';
-const { listaAvisos } = new Function(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';return {listaAvisos}')();
+const { listaAvisos } = new Function(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';return {listaAvisos}')();
 const agora = +new Date('2026-12-29T10:00:00-03:00'), ver = x => listaAvisos({ agora, ...x }).map(a => [new Date(a.q - 3 * 36e5).toISOString().slice(0, 16), a.t, a.x]);
 
 test('contas: um dia antes, juntas quando vencem no mesmo dia, sem as que já passaram', () => assert.deepEqual(ver({ contas: [{ n: 'Luz', quando: '2026-12-31' }, { n: 'Internet', quando: '2026-12-31' }, { n: 'Curso', quando: '2027-01-05' }, { n: 'Velha', quando: '2026-12-29' }] }),

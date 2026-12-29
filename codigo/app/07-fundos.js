@@ -1,0 +1,602 @@
+// Fundos imobiliários: lista, preços, gráfico e simulador
+
+/* ---------- bolsa de valores ---------- */
+let BD = { ativos: [] },
+  ov = {};
+const BID = ['bini', 'bapo', 'banos', 'bval', 'bq'],
+  ativos = () => [...BD.ativos, ...S.b.meus.filter(m => !BD.ativos.some(a => a.t === m.t))];
+const hoje = () => {
+    const d = new Date();
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+  },
+  dia = x => String(x).split('-').reverse().join('/');
+const meuP = a => {
+    const v = ler(S.b.pr[a.t]?.bp);
+    return v > 0 ? v : null;
+  },
+  meuD = a => {
+    const v = ler(S.b.pr[a.t]?.bd);
+    return v != null && !isNaN(v) ? v : null;
+  };
+const sel = () => ativos().find(a => a.t === S.b.sel) || ativos()[0];
+function simularBolsa({ preco, d12, inicial, aportes, meses, valorizacao, reinvestir }) {
+  const dy = d12 / preco / 12,
+    g = Math.pow(1 + valorizacao, 1 / 12);
+  let p = preco,
+    cotas = Math.floor(inicial / p + 1e-9),
+    caixa = inicial - cotas * p,
+    recebido = 0,
+    investido = inicial;
+  const linhas = [{ m: 0, p, cotas, caixa, recebido, investido, renda: cotas * p * dy, total: inicial }];
+  for (let m = 1; m <= meses; m++) {
+    p *= g;
+    const r = cotas * p * dy;
+    recebido += r;
+    if (reinvestir) caixa += r;
+    const aporte = aportes[Math.floor((m - 1) / 12)];
+    caixa += aporte;
+    investido += aporte;
+    const c = Math.floor(caixa / p + 1e-9);
+    cotas += c;
+    caixa -= c * p;
+    linhas.push({ m, p, cotas, caixa, recebido, investido, renda: cotas * p * dy, total: cotas * p + caixa });
+  }
+  return linhas;
+}
+const nc = v => v.toLocaleString('pt-BR'),
+  uni = (a, n) => (a.tipo === 'Ação' ? (n === 1 ? 'ação' : 'ações') : n === 1 ? 'cota' : 'cotas');
+function lista() {
+  $('lista').innerHTML = ativos()
+    .map(a => {
+      const p = meuP(a) ?? a.p,
+        d = meuD(a) ?? a.d12;
+      return `<button type="button" class="at" data-t="${esc(a.t)}" aria-pressed="${a.t === sel().t}"><span><b style="color:var(--ink)">${esc(a.t)}</b><span>${esc(a.n || 'Adicionado por você')}</span></span><span><b style="color:var(--ink)">${brl(p)}</b><span>${meuP(a) != null ? '<span class="meu">seu preço</span>, ' : ''}${a.dv && meuD(a) == null ? '≈ ' : ''}${((d / p) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ao ano</span></span></button>`;
+    })
+    .join('');
+}
+function bolsa() {
+  compara();
+  const a = sel();
+  if (!a) return;
+  ov = S.b.pr[a.t] || {};
+  lista();
+  const base = BD.ativos.some(x => x.t === a.t);
+  $('bem').textContent = ov.em
+    ? `Você atualizou em ${dia(ov.em)}. O valor original era ${brl(a.p)}.`
+    : (base ? `Preço de ${a.em ? quando(a.em) : dia(BD.consultado)}. ` : 'Preço que você cadastrou. ') +
+      'Se estiver desatualizado, digite o valor de hoje.';
+  $('bor').hidden = !ov.em;
+  grafB();
+  $('bt').textContent = 'Simular ' + a.t;
+  $('bx').hidden = !S.b.meus.some(m => m.t === a.t) || BD.ativos.some(x => x.t === a.t);
+  {
+    const md = a.d12 / 12,
+      baixo = a.ult > 0 && a.ult < md * 0.9 && ov.bd == null;
+    $('bdv').hidden = !baixo;
+    if (baixo)
+      $('bdv').textContent =
+        `O último pagamento (${brl3(a.ult)}) foi menor que a média de 12 meses (${brl3(md)}). A renda pode ficar abaixo da simulação: no ritmo atual, seriam ${brl(a.ult * 12)} por ano. Você pode usar esse valor em "Pagou em 12 meses".`;
+  }
+  const inteiro = a.tipo === 'Ação';
+  document.querySelector('label[for=bp]').textContent = inteiro ? 'Preço da ação' : 'Preço da cota';
+  const bad = {},
+    n = (id, max, obr, taxa, src = S.b) => {
+      const v = ler(src[id], taxa);
+      if (v == null) {
+        if (obr) bad[id] = 1;
+        return 0;
+      }
+      if (isNaN(v) || v > max) {
+        bad[id] = 1;
+        return 0;
+      }
+      return v;
+    };
+  const val = String(S.b.bval || '').trim(),
+    neg = /^[-−]/.test(val),
+    ini = n('bini', 1e9),
+    ap = n('bapo', 1e8),
+    an = Math.round(n('banos', 40, 1, 1)),
+    vz = n('bval', neg ? 90 : 100, 0, 1, { bval: val.replace(/^[-−]/, '') }) * (neg ? -1 : 1);
+  const p = ov.bp != null ? n('bp', 1e6, 1, 0, ov) : a.p,
+    d = ov.bd != null ? n('bd', 1e6, 0, 0, ov) : a.d12;
+  if (!(p > 0)) bad.bp = 1;
+  if (an < 1) bad.banos = 1;
+  const q = n('bq', 1e8);
+  for (const i of [...BID, 'bp', 'bd']) {
+    $(i).closest('.f').classList.toggle('bad', !!bad[i]);
+    $(i).setAttribute('aria-invalid', !!bad[i]);
+  }
+  const J = ajuste('b', ap, an >= 1 && an <= 40 && !bad.banos ? an : 0);
+  $('be').textContent = bad.banos
+    ? 'Informe um prazo de 1 a 40 anos.'
+    : Object.keys(bad).length
+      ? 'Confira o campo marcado: use só números, como 1.500,00.'
+      : '';
+  if (Object.keys(bad).length || J.erro) return;
+  const L = simularBolsa({
+      preco: p,
+      d12: d,
+      inicial: ini,
+      aportes: J.A,
+      meses: an * 12,
+      valorizacao: vz / 100,
+      reinvestir: S.b.bre,
+    }),
+    f = L.at(-1),
+    z = L[0],
+    cu = d / 12;
+  if (q && cu > 0) {
+    const c = Math.ceil(q / cu - 1e-9);
+    $('bqr').textContent =
+      `Para receber ${brl(q)} por mês hoje, você precisaria de ${nc(c)} ${uni(a, c)}: ${brl(c * p)}.`;
+  } else
+    $('bqr').textContent =
+      cu > 0 ? 'Informe um valor para ver quantas cotas precisa ter.' : 'Este fundo não pagou nada em 12 meses.';
+  $('bw').textContent = `Renda mensal em ${prazo(an * 12)}`;
+  $('btot').textContent = brl(f.renda);
+  $('bg').textContent = z.cotas
+    ? `Hoje, ${brl(ini)} compram ${nc(z.cotas)} ${uni(a, z.cotas)}, que renderiam cerca de ${brl(z.renda)} por mês.`
+    : ini > 0
+      ? `${brl(ini)} ainda não compram uma ${uni(a, 1)}, que custa ${brl(p)}.`
+      : `Cada ${uni(a, 1)} custa ${brl(p)} e renderia cerca de ${brl(cu)} por mês.`;
+  $('bfig').innerHTML = [
+    ['Preço de 1 cota', brl(p)],
+    ['1 cota rende por mês', '≈ ' + brl3(Math.round(cu * 1e4) / 1e4)],
+    ['Patrimônio no fim', brl(f.total)],
+    ['Você investiu', brl(f.investido)],
+    [S.b.bre ? 'Recebido e reinvestido' : 'Recebido no período', brl(f.recebido)],
+    [inteiro ? 'Ações no fim' : 'Cotas no fim', nc(f.cotas)],
+  ]
+    .map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`)
+    .join('');
+  const dt = [['Rende ao ano (12 meses)', pct(Math.round((d / p) * 1e4) / 100)]];
+  if (a.ult) dt.push(['Último pagamento', brl3(a.ult)]);
+  if (a.com) dt.push(['Quem tinha até', a.com]);
+  if (a.pag) dt.push(['Data do pagamento', a.pag]);
+  if (a.vp)
+    dt.push(['Preço sobre patrimônio (P/VP)', (p / a.vp).toLocaleString('pt-BR', { maximumFractionDigits: 2 })]);
+  if (a.v12 != null) dt.push(['Preço em 12 meses', (a.v12 > 0 ? '+' : '') + pct(a.v12)]);
+  if (a.seg) dt.push([a.tipo === 'Ação' ? 'Setor' : 'Tipo de fundo', a.seg]);
+  $('bind').innerHTML = dt.map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+  const mes = S.b.bv === 'm',
+    Y = L.filter(x => x.m && (mes || x.m % 12 === 0)),
+    un = mes ? 'Mês' : 'Ano',
+    num1 = y => (mes ? y.m : y.m / 12);
+  document.querySelectorAll('[data-bv]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.bv === 'm') === mes));
+  // no gráfico cabem até 120 barras: prazos longos mostram um mês a cada 2, 3 ou 4
+  const salto = Math.ceil(Y.length / 120),
+    G = Y.filter((_, i) => (Y.length - 1 - i) % salto === 0),
+    mx = Math.max(...G.map(y => y.renda), 0.01),
+    ev =
+      mes && Y.length >= 24
+        ? Math.max(1, Math.round((Math.ceil(Y.length / 72) * 12) / salto))
+        : Math.max(1, Math.ceil(G.length / 6)),
+    mostra = i => (G.length - 1 - i) % ev === 0 && (!mes || i >= ev / 2 || i === G.length - 1);
+  const fino = G.length > 14,
+    fim = '0 0 0 -60px;text-align:right';
+  $('bbar').classList.toggle('fino', G.length > 40);
+  $('bax').classList.toggle('fino', G.length > 40);
+  $('bbar').innerHTML = G.map(
+    (y, i) =>
+      `<div title="${un} ${num1(y)}: ${brl(y.renda)} por mês">${mostra(i) ? `<span style="margin:${fino || i === G.length - 1 ? fim : '0 -30px'}">${y.renda < 100 ? num(y.renda) : short(Math.round(y.renda))}</span>` : ''}<i style="height:${(y.renda / mx) * 85}%"></i></div>`,
+  ).join('');
+  $('bax').innerHTML = G.map(
+    (y, i) =>
+      `<span>${mostra(i) ? `<b style="margin:${i < G.length - 1 ? '0 -30px' : fino ? fim : '0'}">${num1(y)}</b>` : ''}</span>`,
+  ).join('');
+  $('btb').innerHTML =
+    `<thead><tr>${[un, inteiro ? 'Ações' : 'Cotas', 'Renda por mês', 'Total investido', 'Total recebido', 'Patrimônio'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${Y.map(y => `<tr><td>${num1(y)}</td><td>${nc(y.cotas)}</td><td>${brl(y.renda)}</td><td>${brl(y.investido)}</td><td>${brl(y.recebido)}</td><td>${brl(y.total)}</td></tr>`).join('')}</tbody>`;
+}
+const brl3 = v =>
+  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
+function campos() {
+  const a = sel();
+  if (!a) return;
+  BID.forEach(i => ($(i).value = S.b[i] || ''));
+  $('bre').checked = S.b.bre;
+  const o = S.b.pr[a.t] || {};
+  $('bp').value = o.bp ?? num(a.p);
+  $('bd').value = o.bd ?? num(a.d12);
+}
+function escolher(t) {
+  S.b.sel = t;
+  campos();
+  bolsa();
+  save();
+}
+/* gráfico do preço, na tela do fundo e no registro de compra */
+const HIST = new Map(),
+  PER = [
+    ['1 sem', 7],
+    ['1 mês', 31],
+    ['3 meses', 93],
+    ['1 ano', 366],
+  ];
+let perS = 93;
+async function histDe(t) {
+  if (!gTem() || !BD.ativos.some(a => a.t === t)) return [];
+  let h = HIST.get(t);
+  if (!h || Date.now() - h.em > 18e5) {
+    h = {
+      em: Date.now(),
+      d: pega('api/historico?t=' + t)
+        .then(j => (j.dias || []).filter(x => /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[1] > 0))
+        .catch(() => {
+          HIST.delete(t);
+          return [];
+        }),
+    };
+    HIST.set(t, h);
+  }
+  return h.d;
+}
+async function grafPreco(id, t) {
+  const el = $(id);
+  if (el.dataset.t !== t) {
+    el.hidden = true;
+    el.dataset.t = t;
+  }
+  const H = await histDe(t);
+  if (el.dataset.t !== t) return;
+  if (H.length < 2) {
+    el.hidden = true;
+    return;
+  }
+  const a = achar(t),
+    ult = H.at(-1),
+    idade = d => Math.round((new Date(ult[0]) - new Date(d)) / 864e5),
+    P = PER.filter(([, n], i) => !i || idade(H[0][0]) > PER[i - 1][1]),
+    per = P.some(x => x[1] === perS) ? perS : P.at(-1)[1];
+  const D = H.filter(x => idade(x[0]) <= per),
+    ini = D[0][1],
+    W = Math.max(
+      220,
+      el.parentElement.clientWidth -
+        (id === 'gpb' || id === 'gpc' ? parseFloat(getComputedStyle(el.parentElement).paddingLeft) * 2 : 0),
+    ),
+    A = 150,
+    v = D.map(x => x[1]),
+    mn = Math.min(...v),
+    mx = Math.max(...v),
+    fx = mx - mn || mx * 0.01,
+    X = i => (D.length < 2 ? W / 2 : 4 + (i * (W - 8)) / (D.length - 1)),
+    Y = p => 10 + ((mx - p) / fx) * (A - 24);
+  const linha = D.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x[1]).toFixed(1)}`).join(''),
+    sobe = ult[1] >= ini;
+  const txt = (p, d) => {
+    const dif = p - ini,
+      pc = Math.round((dif / ini) * 1e4) / 100;
+    return `<b class="num">${brl(p)}</b><span class="${dif >= 0 ? 'up' : 'dn'}"><svg class="seta" viewBox="0 0 10 8" width="10" height="8" aria-hidden="true"><path fill="currentColor" d="${dif >= 0 ? 'M5 0l5 8H0z' : 'M5 8L0 0h10z'}"/></svg> ${brl(Math.abs(dif))} (${pct(Math.abs(pc))})</span><span>${d || `em ${PER.find(x => x[1] === per)[0].replace('sem', 'semana')}`}</span>`;
+  };
+  const foco = el.contains(document.activeElement) && document.activeElement.dataset.pe;
+  el.hidden = false;
+  el.classList.toggle('cai', !sobe);
+  el.innerHTML = `<p class="gpn">${id === 'gpb' ? esc(a?.n || t) : esc(t) + (a?.n ? ', ' + esc(a.n) : '')}</p><p class="gpv">${txt(ult[1])}</p>
+<svg width="${W}" height="${A}" viewBox="0 0 ${W} ${A}" role="img" aria-label="Preço de ${esc(t)}: ${brl(ini)} em ${dia(D[0][0])}, ${brl(ult[1])} em ${dia(ult[0])}. Mínimo de ${brl(mn)} e máximo de ${brl(mx)}."><path class="ar" d="${linha}L${X(D.length - 1).toFixed(1)} ${A}L${X(0).toFixed(1)} ${A}Z"/><path class="li2" d="${linha}"/><line class="cur" y1="0" y2="${A}" hidden/><circle class="pt" r="5" cx="${X(D.length - 1)}" cy="${Y(ult[1])}"/></svg>
+<div class="gpd"><span>${dia(D[0][0])}</span><span>${dia(ult[0])}</span></div>
+<div class="gpp" role="group" aria-label="Período do gráfico">${P.map(([n, q]) => `<button type="button" data-pe="${q}" aria-pressed="${q === per}">${n}</button>`).join('')}</div>
+${a?.em ? `<p class="atz">${atz(a.em)}</p>` : ''}`;
+  if (foco) el.querySelector(`[data-pe="${foco}"]`)?.focus();
+  const g = el.querySelector('svg:not(.seta)'),
+    c = g.querySelector('.cur'),
+    pt = g.querySelector('.pt'),
+    tx = el.querySelector('.gpv');
+  const vai = e => {
+    const b = g.getBoundingClientRect(),
+      i = Math.max(
+        0,
+        Math.min(D.length - 1, Math.round(((((e.clientX - b.left) / b.width) * W - 4) / (W - 8)) * (D.length - 1))),
+      ),
+      x = X(i);
+    c.removeAttribute('hidden');
+    c.setAttribute('x1', x);
+    c.setAttribute('x2', x);
+    pt.setAttribute('cx', x);
+    pt.setAttribute('cy', Y(D[i][1]));
+    tx.innerHTML = txt(D[i][1], dia(D[i][0]));
+  };
+  const sai = () => {
+    c.setAttribute('hidden', '');
+    pt.setAttribute('cx', X(D.length - 1));
+    pt.setAttribute('cy', Y(ult[1]));
+    tx.innerHTML = txt(ult[1]);
+  };
+  g.onpointermove = g.onpointerdown = vai;
+  g.onpointerleave = g.onpointercancel = sai;
+}
+const grafC = () => {
+    if (!$('carteira').hidden && $('cf').offsetParent) grafPreco('gpc', $('csel').value);
+  },
+  grafB = () => {
+    if (!$('bolsa').hidden) grafPreco('gpb', sel()?.t);
+  };
+document.addEventListener('click', e => {
+  const p = e.target.dataset?.pe;
+  if (p) {
+    perS = +p;
+    grafC();
+    grafB();
+  }
+});
+{
+  let w = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth !== w) {
+      w = innerWidth;
+      grafC();
+      grafB();
+    }
+  });
+}
+const limpo = j => {
+  const l = (j?.ativos || [])
+    .map(a => ({
+      ...a,
+      t: String(a.t),
+      p: +a.p,
+      d12: +a.d12 || 0,
+      ult: +a.ult || 0,
+      pvp: +a.pvp || 0,
+      v12: a.v12 == null ? null : +a.v12,
+      vp: a.pvp > 0 ? a.p / a.pvp : 0,
+    }))
+    .filter(a => a.p > 0);
+  if (!l.length) throw 0;
+  // patrimônio e variação do preço vêm do arquivo: depois de 90 dias somem, para não mostrar número velho
+  if (dias(j.consultado, hoje()) > 90)
+    l.forEach(a => {
+      a.vp = 0;
+      a.v12 = null;
+    });
+  return l;
+};
+async function pega(u) {
+  const r = await fetch(u, { cache: 'no-store' });
+  if (!r.ok) throw 0;
+  return r.json();
+}
+// Só no site: /api/cotacoes busca o preço no servidor. Se falhar, fica o preço com data do arquivo.
+let auto = 0;
+async function aoVivo() {
+  if (!gTem()) return;
+  const K = 'rendario-precos';
+  let g = {},
+    j = null;
+  prox = null;
+  try {
+    g = JSON.parse(localStorage.getItem(K)) || {};
+  } catch {}
+  try {
+    j = await pega('api/cotacoes');
+    const d = new Date(j.proxima);
+    if (!isNaN(d) && Object.keys(j.precos || {}).length) prox = d;
+  } catch {}
+  // se a busca falhar, vale o último preço recebido neste aparelho, desde que seja mais novo que o da lista
+  let n = 0;
+  BD.ativos.forEach(a => {
+    for (const x of [j?.precos?.[a.t], g[a.t]]) {
+      const t = new Date(x?.em);
+      if (x?.p > 0 && x.p < 1e5 && !isNaN(t) && iso(t) >= BD.consultado) {
+        a.p = x.p;
+        a.em = t;
+        g[a.t] = { p: x.p, em: x.em };
+        n++;
+        break;
+      }
+    }
+  });
+  auto = n;
+  if (n)
+    try {
+      localStorage.setItem(K, JSON.stringify(g));
+    } catch {}
+}
+// Só no site: rendimentos dos fundos pela B3 (api/dividendos). Se falhar, vale a última resposta deste aparelho e depois o arquivo.
+let divEm = '';
+async function dividendos() {
+  if (!gTem()) return;
+  const K = 'rendario-dividendos';
+  let g = {};
+  try {
+    g = JSON.parse(localStorage.getItem(K)) || {};
+  } catch {}
+  const usa = j => {
+      for (const t in j?.fundos || {}) {
+        const f = j.fundos[t];
+        if (f?.d12 > 0 && f.ult > 0) g[t] = { ...f, em: j.consultado };
+      }
+    },
+    fora = S.b.meus.filter(m => !BD.ativos.some(a => a.t === m.t)).slice(0, 10);
+  await Promise.all(
+    ['api/dividendos', ...fora.map(m => 'api/dividendos?t=' + m.t)].map(u => pega(u).then(usa, () => {})),
+  );
+  try {
+    localStorage.setItem(K, JSON.stringify(g));
+  } catch {}
+  const br = d => (d ? d.split('-').reverse().join('/') : '');
+  divEm = '';
+  for (const a of [...BD.ativos, ...fora]) {
+    const f = g[a.t],
+      lista = !fora.includes(a);
+    if (!f || !(f.em >= BD.consultado) || f.d12 > a.p) continue;
+    if (!lista || f.meses >= 11) a.d12 = f.d12;
+    a.ult = f.ult;
+    a.com = br(f.com);
+    a.pag = br(f.pag);
+    if (lista && (!divEm || f.em < divEm)) divEm = f.em;
+  }
+}
+const hm = d => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+  diaDe = d => {
+    const n = Math.round((new Date(iso(d) + 'T12:00') - new Date(hoje() + 'T12:00')) / 864e5);
+    return n === 0
+      ? 'hoje'
+      : n === 1
+        ? 'amanhã'
+        : n === -1
+          ? 'ontem'
+          : n > 1 && n < 7
+            ? d.toLocaleDateString('pt-BR', { weekday: 'long' })
+            : dia(iso(d));
+  };
+const atz = d => {
+  const x = diaDe(d);
+  return x === 'hoje'
+    ? `Atualizado às ${hm(d)}`
+    : x === 'ontem'
+      ? `Atualizado ontem às ${hm(d)}`
+      : `Atualizado em ${dia(iso(d))} às ${hm(d)}`;
+};
+let prox = null,
+  proxT = 0;
+function faixa() {
+  const e = BD.ativos.filter(a => a.em).map(a => a.em),
+    b = $('bst');
+  clearTimeout(proxT);
+  $('cat').textContent = e.length ? atz(new Date(Math.max(...e))) : '';
+  if (!BD.ativos.length)
+    return (b.textContent = 'Não foi possível carregar os preços. Adicione um fundo com o preço de hoje.');
+  if (!e.length) return (b.textContent = `Preços de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.`);
+  const u = new Date(Math.max(...e)),
+    falta = BD.ativos.length - e.length;
+  b.textContent =
+    atz(u) +
+    (prox && prox > new Date() ? `, próxima ${diaDe(prox) === 'hoje' ? 'às' : diaDe(prox) + ' às'} ${hm(prox)}` : '') +
+    (falta ? `. ${falta} ${falta > 1 ? 'fundos ainda têm' : 'fundo ainda tem'} o preço de ${dia(BD.consultado)}` : '');
+  // com a tela aberta, busca de novo um minuto depois da hora marcada
+  if (prox)
+    proxT = setTimeout(
+      () => {
+        if (!document.hidden) cotacoes();
+      },
+      Math.min(Math.max(prox - Date.now(), 0) + 6e4, 2e9),
+    );
+}
+const quando = t =>
+  t.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+addEventListener('visibilitychange', () => {
+  if (
+    !document.hidden &&
+    auto &&
+    (Date.now() - ultima > 36e5 || (prox && Date.now() > +prox + 6e4 && Date.now() - ultima > 3e5))
+  )
+    cotacoes();
+});
+let ultima = 0;
+async function cotacoes() {
+  ultima = Date.now();
+  try {
+    const j = await pega('cotacoes.json');
+    BD = { ...j, ativos: limpo(j) };
+  } catch {}
+  await Promise.all([aoVivo(), dividendos()]);
+  // preço digitado antes de uma consulta mais nova deixa de valer
+  BD.ativos.forEach(a => {
+    const o = S.b.pr[a.t];
+    if (o && o.em < (a.em ? iso(a.em) : BD.consultado)) delete S.b.pr[a.t];
+  });
+  faixa();
+  $('bfo').textContent = BD.ativos.length
+    ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços do ${BD.fonte}, de ${dia(BD.consultado)}`}; dividendos ${divEm ? `da B3, de ${dia(divEm)}` : `do ${BD.fonte}, de ${dia(BD.consultado)}`}.`
+    : '';
+  campos();
+  bolsa();
+  carteira();
+}
+$('lista').onclick = e => {
+  const b = e.target.closest('[data-t]');
+  if (b) {
+    escolher(b.dataset.t);
+    desliza('bf');
+  }
+};
+function desliza(id) {
+  $(id).scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  });
+}
+$('btr').onclick = () => {
+  $('bflt').focus({ preventScroll: true });
+  desliza('bfl');
+};
+$('bf').addEventListener('submit', e => e.preventDefault());
+$('bf').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'bre') S.b.bre = t.checked;
+  else if (t.id === 'bp' || t.id === 'bd') S.b.pr[sel().t] = { ...S.b.pr[sel().t], [t.id]: t.value, em: hoje() };
+  else S.b[t.id] = t.value;
+  bolsa();
+  save();
+});
+$('nab').onclick = () => {
+  camada('novo', () => fecha());
+  $('novo').hidden = false;
+  $('nab').hidden = true;
+  $('nt').focus();
+};
+const fecha = () => {
+  $('novo').reset();
+  $('ne').textContent = '';
+  $('novo').hidden = true;
+  $('nab').hidden = false;
+  semCamada('novo');
+};
+$('nc').onclick = fecha;
+// fundo novo: preenche o que ele pagou em 12 meses, se a pessoa ainda não digitou
+$('nt').addEventListener('change', async () => {
+  const t = $('nt').value.trim().toUpperCase();
+  if (!gTem() || !/^[A-Z]{4}11$/.test(t) || $('nd').value) return;
+  try {
+    const f = (await pega('api/dividendos?t=' + t)).fundos[t];
+    if (f?.d12 > 0 && !$('nd').value && $('nt').value.trim().toUpperCase() === t) $('nd').value = num(f.d12);
+  } catch {}
+});
+$('novo').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('nt').value.trim().toUpperCase(),
+    p = ler($('np').value),
+    d = ler($('nd').value) ?? 0;
+  if (!/^[A-Z]{4}11$/.test(t))
+    return ($('ne').textContent = 'Use o código do fundo, que tem 4 letras e termina em 11, como HGLG11.');
+  if (ativos().some(a => a.t === t)) return ($('ne').textContent = t + ' já está na lista.');
+  if (!(p > 0) || isNaN(d))
+    return ($('ne').textContent = 'Informe o preço e quanto pagou em 12 meses, só com números.');
+  S.b.meus.push({ t, p, d12: d, tipo: 'FII' });
+  fecha();
+  escolher(t);
+  setTimeout(() => desliza('bf'), 150);
+});
+$('bor').onclick = () => {
+  delete S.b.pr[sel().t];
+  campos();
+  bolsa();
+  save();
+  $('bp').focus();
+};
+$('bf').addEventListener('focusout', e => {
+  const t = e.target;
+  if (!['bini', 'bapo', 'bq', 'bp', 'bd'].includes(t.id)) return;
+  const v = ler(t.value);
+  if (v == null || isNaN(v)) return;
+  t.value = num(v);
+  if (t.id === 'bp' || t.id === 'bd') {
+    const o = S.b.pr[sel().t];
+    if (o?.[t.id] != null) o[t.id] = t.value;
+  } else S.b[t.id] = t.value;
+  save();
+});
+$('bx').onclick = () => {
+  const t = S.b.sel,
+    m = [...S.b.meus],
+    p = S.b.pr[t];
+  avisa(`${t} removido da lista.`, () => {
+    S.b.meus = m;
+    if (p) S.b.pr[t] = p;
+    escolher(t);
+  });
+  delete S.b.pr[S.b.sel];
+  S.b.meus = S.b.meus.filter(m => m.t !== S.b.sel);
+  escolher(BD.ativos[0]?.t);
+};

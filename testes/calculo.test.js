@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const c = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({simular, aportesPorAno, imposto, impostoLci, aliquota})');
+const c = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({simular, aportesPorAno, imposto, impostoLci, aliquota})');
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} deveria ser ${b}`);
 const mes = Math.pow(1.1, 1 / 12) - 1;
 
@@ -39,7 +39,7 @@ test('LCI: 5% só no que for aplicado de 2027 em diante', () => {
   perto(c.impostoLci(0, A, 0.01, 3, '2026-11-15'), 0.05 * 100 * 0.01); // aportes em 15/12 (isento), 15/01 e 15/02
 });
 
-const f = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({impostoFundos, saldoDe, estadoLimite})');
+const f = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({impostoFundos, saldoDe, estadoLimite})');
 test('imposto de fundos: 20% do lucro, prejuízo abate e menos de R$ 10 acumula', () => {
   const r = f.impostoFundos([
     { data: '2026-01-10', lucro: -100 }, { data: '2026-02-05', lucro: 150 }, { data: '2026-02-20', lucro: 50 },

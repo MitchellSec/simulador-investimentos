@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const c = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({inssDe, irDe, decimo, ferias, rescisao, fgtsAte, pjConta, mesesNoAno, mesesFerias, dUTC, poeAnos, usaAno, minimoDe})');
+const c = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({inssDe, irDe, decimo, ferias, rescisao, fgtsAte, pjConta, mesesNoAno, mesesFerias, dUTC, poeAnos, usaAno, minimoDe})');
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.011, `${a} deveria ser ${b}`);
 const d = c.dUTC;
 

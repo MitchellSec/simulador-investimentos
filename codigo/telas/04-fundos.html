@@ -1,0 +1,63 @@
+<main id="bolsa" class="b" hidden>
+<section class="band"><div class="in">
+<h1>Fundos imobiliários</h1>
+<div class="sub s2" id="bsub"><a href="#fundos">Simular</a><a href="#comparar-fundos">Comparar</a></div>
+<div data-f="sim">
+<p id="bst" class="atz" role="status">Carregando cotações…</p>
+<div class="cols">
+ <div>
+  <form class="box" id="bf" novalidate>
+   <div class="bcab"><h2 id="bt"></h2><button type="button" class="lnk" id="btr">Trocar fundo</button></div>
+   <div class="gpr" id="gpb" hidden></div>
+   <div class="pz"><div class="two">
+    <div><label class="t" for="bp">Preço da cota</label><div class="f"><span>R$</span><input id="bp" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="bd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="bd" inputmode="decimal" autocomplete="off"></div></div>
+   </div><p class="hint" id="bem"></p><button type="button" class="lnk" id="bor" hidden>Voltar ao preço original</button></div>
+   <div class="two">
+    <div><label class="t" for="bini">Valor inicial</label><div class="f"><span>R$</span><input id="bini" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="bapo">Aporte mensal</label><div class="f"><span>R$</span><input id="bapo" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="banos">Prazo</label><div class="f"><input id="banos" inputmode="numeric" autocomplete="off"><span>anos</span></div></div>
+    <div><label class="t" for="bval">Valorização</label><div class="f"><input id="bval" inputmode="text" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
+   </div>
+   <p class="hint bs" data-bs="bapo"></p>
+   <details class="mais aj" id="aj-b"><summary>Reajuste anual<i id="ajo-b"></i></summary>
+   <div><label class="t" for="ajp-b">Aumentar todo ano</label><div class="f"><input id="ajp-b" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-b"></div>
+   <button type="button" class="lnk add" id="add-b">Adicionar reajuste</button>
+   <p class="err" id="aje-b" role="alert"></p>
+  </details>
+   <label class="ck"><input type="checkbox" id="bre"> Reinvestir dividendos</label>
+   <p class="err" id="be" role="alert"></p>
+   <div><label class="t" for="bq">Renda mensal desejada</label><div class="f"><span>R$</span><input id="bq" inputmode="decimal" autocomplete="off"></div></div>
+   <p class="hint" id="bqr"></p>
+   <button type="button" class="lnk" id="bx" hidden>Remover este fundo</button>
+  </form>
+ </div>
+ <div class="res">
+  <p id="bw"></p><p class="num big" id="btot"></p><p class="gain" id="bg" aria-live="polite"></p>
+  <div class="figs" id="bfig"></div>
+  <h3>Renda mensal</h3>
+  <div class="seg" id="bvs" role="group" aria-label="Mostrar a renda"><button type="button" data-bv="a">Ano a ano</button><button type="button" data-bv="m">Mês a mês</button></div>
+  <div id="bbar" role="img" aria-label="Renda mensal estimada ao longo do prazo. Os números estão na tabela abaixo."></div><div id="bax" aria-hidden="true"></div>
+  <h3>Sobre o fundo</h3><div class="figs" id="bind" style="margin-top:10px"></div>
+  <p class="warn" id="bdv" style="margin-top:16px" hidden></p>
+ </div>
+ <div id="bfl"><h2 tabindex="-1" id="bflt">Escolher fundo</h2>
+  <div id="lista"></div>
+  <button type="button" class="lnk add" id="nab" style="margin-top:14px">Adicionar fundo</button>
+  <form id="novo" hidden novalidate><button type="button" class="vol" data-vol="novo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+   <div><label class="t" for="nt">Código</label><div class="f"><input id="nt" maxlength="8" autocomplete="off" placeholder="HGLG11"></div></div>
+   <div class="two"><div><label class="t" for="np">Preço da cota</label><div class="f"><span>R$</span><input id="np" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+   <div><label class="t" for="nd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="nd" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
+   <p class="err" id="ne" role="alert"></p>
+   <div class="row"><button type="submit" class="lnk">Salvar fundo</button><button type="button" class="lnk" id="nc">Cancelar</button></div>
+  </form>
+ </div>
+</div>
+<details class="mais tab" style="margin-top:28px"><summary>Ver os números em tabela</summary><div class="row" style="margin:6px 0 14px"><div class="seg" role="group" aria-label="Linhas da tabela"><button type="button" data-bv="a">Ano a ano</button><button type="button" data-bv="m">Mês a mês</button></div><button type="button" class="lnk" data-cp="btb">Copiar tabela</button></div><div class="scroll" tabindex="0" aria-label="Tabela da renda do fundo"><table id="btb"></table></div></details>
+<details class="mais nt"><summary>Como calculamos</summary><p class="note" id="bfo"></p><p class="note" style="margin-top:12px">A simulação supõe que o fundo continue pagando a mesma porcentagem do preço que pagou nos últimos 12 meses, dividida em partes iguais por mês. Na prática, o preço e os pagamentos sobem e descem. Compras são só de cotas inteiras; o troco fica para o mês seguinte. Impostos e corretagem não entram: os rendimentos em geral são isentos para pessoa física, mas a venda da cota com lucro paga 20%. A partir de 2027, o fundo paga 5% sobre o que ganha com LCI, LCA, CRI e CRA novos, e isso pode diminuir um pouco os pagamentos, principalmente nos fundos de papel. A lista serve de exemplo e não é recomendação de compra.</p></details></div>
+<div data-f="cmp" hidden>
+<div class="k3"><div><label class="t" for="k1">Fundo 1</label><div class="f"><select id="k1" class="w"></select></div></div><div><label class="t" for="k2">Fundo 2</label><div class="f"><select id="k2" class="w"></select></div></div><div><label class="t" for="k3">Fundo 3</label><div class="f"><select id="k3" class="w"></select></div></div></div>
+<table id="kt"></table><details class="mais nt"><summary>Como calculamos</summary><p class="note">P/VP abaixo de 1 quer dizer que a cota custa menos que o patrimônio do fundo. Pode ser desconto ou sinal de problema, então veja também o preço em 12 meses.</p></details></div></div></section>
+</main>

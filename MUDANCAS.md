@@ -8,6 +8,7 @@
 - Ações e ETFs na carteira, com o preço informado pela pessoa
 - Trilha Primeiro salário, com seis passos que se marcam sozinhos
 - Downloads: como colocar o Rendário na tela do iPhone
+- Código separado por assunto em `codigo/`; o site recebe a versão enxuta, montada por `npm run juntar`
 - Conta do mês que aparece no extrato é marcada como paga; tudo pode ser desfeito de uma vez
 
 ## 1.27.0

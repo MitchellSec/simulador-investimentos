@@ -65,16 +65,17 @@ flowchart TB
 
 | Caminho | O que faz |
 |---|---|
-| `public/index.html` | Todas as telas, em uma página só |
-| `public/estilo.css` | Aparência, temas e tamanhos de tela |
-| `public/app.js` | Liga as telas aos dados: login, registros, gráficos, despesas e avisos |
-| `public/calculo.js` | Só as contas, sem nada de tela |
-| `public/comprovante.js` | Transforma o texto do comprovante em valor, data e recebedor |
-| `public/extrato.js` | Lê extrato em OFX e CSV e separa o que é gasto |
-| `public/b3.js` | Abre o Excel da B3 e separa compras, vendas e dividendos |
+| `codigo/app/` | O app em 32 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
+| `codigo/telas/` | As telas, uma por arquivo |
+| `codigo/estilo/` | Aparência, temas e tamanhos de tela |
+| `codigo/nucleo/calculo.js` | Só as contas, sem nada de tela |
+| `codigo/nucleo/comprovante.js` | Transforma o texto do comprovante em valor, data e recebedor |
+| `codigo/nucleo/extrato.js` | Lê extrato em OFX e CSV e separa o que é gasto |
+| `codigo/nucleo/b3.js` | Abre o Excel da B3 e separa compras, vendas e dividendos |
+| `codigo/nucleo/tema.js` e `erros.js` | Tema antes de a página aparecer e aviso de defeito sem dados pessoais |
+| `codigo/juntar.mjs` | Monta `public/` a partir das pastas acima |
+| `public/` | O que o site entrega. `app.js`, `estilo.css`, `index.html` e os arquivos do núcleo são gerados: não edite |
 | `public/config.js` | Endereços públicos dos serviços e opções ligadas |
-| `public/tema.js` | Aplica o tema antes de a página aparecer |
-| `public/erros.js` | Avisa quando algo quebra, sem dados pessoais |
 | `public/sw.js` | Abre sem internet e recebe arquivos compartilhados |
 | `public/versao.json` | Versão, novidades e dados do APK |
 | `api/taxas.js` | Taxas do Banco Central |
@@ -89,11 +90,21 @@ flowchart TB
 | `.github/workflows/` | Testes a cada mudança e geração do APK |
 | `vercel.json` | Cabeçalhos de segurança, cache e tarefa diária |
 
+## Como mudar o código
+
+1. Mude o arquivo em `codigo/`.
+2. Rode `npm run juntar`. Ele monta `public/` sem comentários e sem espaços.
+3. Rode `npm test`. Um dos testes falha se o passo 2 foi esquecido.
+
+As partes de `codigo/app/` dividem o mesmo espaço de nomes: uma função criada em uma parte pode ser usada em outra.
+
+**O que roda no navegador pode ser lido por qualquer pessoa.** Encurtar o código deixa o site mais leve, mas não esconde nada. Por isso, chave secreta, regra de acesso e busca de preços ficam no servidor e no banco. As contas ficam no aparelho de propósito: assim, comprovante, extrato e simulações não precisam ser enviados a ninguém.
+
 ## O código, parte por parte
 
 ### 1. Telas sem framework
 
-Cada tela é um bloco de `index.html`. O endereço diz qual mostrar: `#fundos`, `#despesas`, `#perfil`. A função `aba()`, em `app.js`, lê esse endereço, esconde as outras telas e muda o título. O botão Voltar do celular funciona porque cada tela tem o próprio endereço.
+Cada tela é um bloco de `index.html`. O endereço diz qual mostrar: `#fundos`, `#despesas`, `#perfil`. A função `aba()`, em `codigo/app/08-navegacao.js`, lê esse endereço, esconde as outras telas e muda o título. O botão Voltar do celular funciona porque cada tela tem o próprio endereço.
 
 ### 2. Onde os registros ficam
 
@@ -228,7 +239,7 @@ São 59 testes, sem instalar nada além do Node. Eles cobrem juros, impostos, co
 ## Como publicar
 
 1. Junte as mudanças no ramo `lancamento`, que a Vercel ignora.
-2. Atualize a versão em `app.js`, `versao.json` e `package.json`, e anote em `MUDANCAS.md`.
+2. Atualize a versão em `codigo/app/11-aplicativo.js`, `versao.json` e `package.json`, e anote em `MUDANCAS.md`.
 3. Com os testes verdes, abra um pull request para `main`. A Vercel publica sozinha.
 4. Se o aplicativo mudou, rode **Actions > APK > Run workflow** com o tipo `final`.
 

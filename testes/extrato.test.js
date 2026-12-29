@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ler = vm.runInNewContext(readFileSync(new URL('../public/extrato.js', import.meta.url), 'utf8') + ';lerExtrato');
+const ler = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/extrato.js', import.meta.url), 'utf8') + ';lerExtrato');
 const resumo = (t, dono) => JSON.stringify(ler(t, dono).itens.map(i => [i.data, i.v, i.n, i.fora]));
 
 // Arquivos inventados, no formato que cada tipo de extrato costuma ter

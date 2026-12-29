@@ -1,0 +1,62 @@
+<main id="juros">
+<section class="band top"><div class="in">
+<h1>Juros compostos</h1>
+<div class="cols">
+<form id="form" novalidate>
+  <div id="cen" hidden>
+    <button type="button" class="vol" id="cenv" aria-label="Voltar para um cenário só"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+    <span class="t">Cenário</span>
+    <div class="seg full"><button type="button" id="c0"></button><button type="button" id="c1"></button></div>
+    <div class="ln"><label class="t" for="nome">Nome</label><div class="f"><input id="nome" maxlength="24" autocomplete="off"></div></div>
+  </div>
+  <div><span class="t so" id="ml">O que você quer descobrir?</span>
+    <div class="seg full" role="group" aria-labelledby="ml"><button type="button" data-m="total">Valor final</button><button type="button" data-m="aporte">Aporte</button><button type="button" data-m="prazo">Prazo</button></div></div>
+  <div id="bmeta"><label class="t" for="meta">Meta</label><div class="f"><span>R$</span><input id="meta" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+  <div class="two">
+    <div><label class="t" for="ini">Valor inicial</label><div class="f"><span>R$</span><input id="ini" inputmode="decimal" autocomplete="off"></div></div>
+    <div id="bap"><label class="t" for="ap">Aporte mensal</label><div class="f"><span>R$</span><input id="ap" inputmode="decimal" autocomplete="off"></div></div>
+    <div><label class="t" for="tx">Taxa</label><div class="f"><input id="tx" inputmode="decimal" autocomplete="off"><select id="txu" aria-label="Unidade da taxa"><option value="a">% ao ano</option><option value="m">% ao mês</option><option value="c">% do CDI</option></select></div></div>
+    <div id="bpz"><label class="t" for="pz">Prazo</label><div class="f"><input id="pz" inputmode="numeric" autocomplete="off"><select id="pzu" aria-label="Unidade do prazo"><option value="a">anos</option><option value="m">meses</option></select></div></div>
+  </div>
+  <p class="hint bs" data-bs="ap"></p>
+  <div><label class="t" for="ir">Imposto de renda</label><div class="f"><select id="ir" class="w"><option value="0">Sem desconto</option><option value="1">Com desconto</option></select></div></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="ops"><span class="t so" id="opl">Mais opções</span>
+  <details class="mais" id="op1"><summary>Somar o que já tenho<i id="ob1"></i></summary><div class="jt"><div id="jtb"></div></div></details>
+  <details class="mais" id="op2"><summary>Reajuste anual<i id="ob2"></i></summary>
+    <p class="hint" id="yh">Vai investir mais depois de um tempo? Adicione o ano e o novo valor por mês.</p>
+    <div class="yrs" id="yrs"></div>
+    <button type="button" class="lnk add" id="add">Adicionar reajuste</button>
+  </details>
+  <details class="mais" id="op3"><summary>Inflação e reajuste<i id="ob3"></i></summary>
+    <div class="two">
+      <div><label class="t" for="rj">Reajuste</label><div class="f"><input id="rj" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
+      <div><label class="t" for="inf">Inflação</label><div class="f"><input id="inf" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
+    </div>
+    <p class="hint">O reajuste em % vale para os anos sem um valor definido em Reajuste anual. A inflação mostra quanto o total valeria em dinheiro de hoje.</p>
+  </details></div>
+  <div class="row"><button type="button" class="lnk add" id="cmp">Comparar com outro cenário</button><button type="button" class="lnk" id="del">Remover este cenário</button><button type="button" class="lnk" id="rst">Voltar ao exemplo</button></div>
+</form>
+<div class="res">
+  <div id="imp"></div>
+  <p id="when"></p>
+  <p class="num big" id="tot"></p>
+  <p class="gain" id="gain" aria-live="polite"></p>
+  <div class="figs" id="figs"></div>
+  <div class="ch"><svg id="svg" role="img" aria-label="Patrimônio ao fim de cada ano, dividido em valor investido e juros. Os mesmos números estão na tabela abaixo."></svg><div id="tip" hidden></div></div>
+</div>
+</div></div></section>
+
+<section class="band cmpb" id="comp" hidden><div class="in">
+  <h2>Comparação</h2><p id="cw"></p>
+  <div id="bars"></div><table id="ct"></table>
+</div></section>
+<section class="band evo"><div class="in"><h2>Ano a ano</h2>
+  <div class="row" style="margin:16px 0"><button type="button" class="lnk" id="shr" hidden>Compartilhar</button><button type="button" class="lnk" id="pdf" hidden>Salvar em PDF</button></div>
+  <details class="mais tab"><summary>Ver os números em tabela</summary>
+  <div class="row" style="margin:6px 0 14px"><div class="seg"><button type="button" id="va" aria-pressed="true">Ano a ano</button><button type="button" id="vm" aria-pressed="false">Mês a mês</button></div>
+    <button type="button" class="lnk" id="cp">Copiar tabela</button></div>
+  <div class="scroll" tabindex="0" aria-label="Tabela de evolução"><table id="tb"></table></div></details>
+  <details class="mais nt"><summary>Como calculamos</summary><p class="note">Cada aporte entra no fim do mês e a taxa fica igual durante todo o prazo. O imposto segue a tabela regressiva da renda fixa: de 22,5% a 15% sobre os juros, contando o prazo de cada aporte separadamente até o resgate. Taxas de corretagem e custódia não entram. É uma simulação, não uma promessa de rendimento.</p></details>
+</div></section>
+</main>

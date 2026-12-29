@@ -1,0 +1,97 @@
+/* cabeçalho no navegador: guarda lugar para os botões da direita e aperta o menu em telas médias */
+@media (min-width: 601px) and (max-width: 1470px) {
+  .tabs,
+  .tabs:has(#olho[hidden]) {
+    padding-right: calc(max(12px, env(safe-area-inset-right, 0px)) + 152px);
+  }
+  .tabs:has(#olho[hidden]) {
+    padding-right: calc(max(12px, env(safe-area-inset-right, 0px)) + 100px);
+  }
+}
+@media (min-width: 601px) and (max-width: 860px) {
+  .tabs {
+    padding-left: 16px;
+  }
+  .tabs > div:first-child {
+    gap: 0;
+  }
+  .tabs > div:first-child a {
+    padding-inline: 8px;
+  }
+  .tabs a.mrc {
+    padding-right: 8px;
+  }
+}
+@media (min-width: 601px) and (max-width: 720px) {
+  .tabs > div:first-child a:not(.mrc) {
+    flex: none;
+    font-size: 15px;
+    padding-inline: 7px;
+  }
+  .tabs a.mrc.mrc {
+    width: 28px;
+    overflow: hidden;
+    padding-right: 0;
+    margin-right: 6px;
+    gap: 12px;
+  }
+  .mrc svg {
+    flex: none;
+  }
+}
+/* Fundos: simulador primeiro, ao lado do resultado; a lista de fundos vem depois */
+.bcab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+.bcab h2 {
+  margin: 0 !important;
+}
+.bcab .lnk {
+  flex: none;
+  margin: 0;
+}
+#bfl {
+  scroll-margin-top: 12px;
+}
+#bfl h2 {
+  margin: 0 0 4px;
+}
+#bolsa #bf {
+  margin-top: 0 !important;
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+#bolsa #bf::before {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  #bolsa .cols {
+    grid-template-rows: auto 1fr;
+  }
+  #bolsa .cols > .res {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  #bfl {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 899px) {
+  #bfl::before {
+    content: "";
+    display: block;
+    height: 10px;
+    background: var(--faixa);
+    margin: 0 -20px 24px;
+  }
+}
+@media (min-width: 601px) and (max-width: 899px) {
+  #bfl::before {
+    margin-inline: calc(-1 * max(4vw, 16px));
+  }
+}

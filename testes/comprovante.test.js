@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ler = vm.runInNewContext(readFileSync(new URL('../public/comprovante.js', import.meta.url), 'utf8') + ';lerComprovante');
+const ler = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/comprovante.js', import.meta.url), 'utf8') + ';lerComprovante');
 const H = '2026-12-29', confere = (t, e) => { const r = ler(t, H); for (const k in e) assert.equal(r[k], e[k], `${k}: ${JSON.stringify(r)}`); };
 
 // Textos inventados, na ordem em que cada tipo de comprovante costuma mostrar os dados

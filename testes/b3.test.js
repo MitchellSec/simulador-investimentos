@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 
-const { lerXlsx, lerB3 } = new Function(readFileSync(new URL('../public/b3.js', import.meta.url), 'utf8') + ';return {lerXlsx, lerB3}')();
+const { lerXlsx, lerB3 } = new Function(readFileSync(new URL('../codigo/nucleo/b3.js', import.meta.url), 'utf8') + ';return {lerXlsx, lerB3}')();
 
 // Monta um .xlsx pequeno, com dados inventados
 export function xlsx(linhas) {

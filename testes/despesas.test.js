@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const c = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({despesaNoMes, despesasDoMes, porCategoria, mesMais})');
+const c = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({despesaNoMes, despesasDoMes, porCategoria, mesMais})');
 const d = (x) => ({ id: 'a', n: 'x', v: 10, c: 'out', rep: 'n', pg: [], ...x });
 
 test('despesa avulsa cai só no próprio mês', () => {

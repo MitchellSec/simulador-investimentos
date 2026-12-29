@@ -17,7 +17,7 @@ Dá para fazer pelo celular: abra o arquivo no GitHub, toque no lápis, mude o n
 
 ### Tabela do imposto de renda
 
-Arquivo `public/calculo.js`, linha que começa com `let TRAB=`.
+Arquivo `codigo/nucleo/calculo.js`, linha que começa com `let TRAB=`.
 
 - `ir`: cada item é `[até quanto, alíquota, parcela a deduzir]`. Exemplo: `[2826.65,.075,182.16]` é até R$ 2.826,65, 7,5%, deduz R$ 182,16.
 - `dep`: desconto por dependente.
