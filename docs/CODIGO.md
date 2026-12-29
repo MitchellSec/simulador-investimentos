@@ -1,0 +1,218 @@
+# Como o código funciona
+
+O Rendário é um site em JavaScript puro, com app Android, banco PostgreSQL e funções no servidor. As contas são feitas no aparelho da pessoa. O servidor só entrega páginas, taxas, preços e os registros de cada conta.
+
+- [O que foi usado](#o-que-foi-usado)
+- [Mapa das partes](#mapa-das-partes)
+- [Pastas e arquivos](#pastas-e-arquivos)
+- [O código, parte por parte](#o-código-parte-por-parte)
+- [Segurança](#segurança)
+- [Testes](#testes)
+- [Como publicar](#como-publicar)
+
+## O que foi usado
+
+### Linguagens e bibliotecas
+
+| Tecnologia | Onde | Por que |
+|---|---|---|
+| HTML e CSS | `public/` | Telas, temas claro e escuro e layout do celular |
+| JavaScript, sem framework | `public/` | Página leve e sem etapa de build |
+| Node.js | `api/` e `testes/` | Funções do servidor e testes, sem dependências instaladas |
+| SQL (PostgreSQL) | `supabase/` | Banco, regras de acesso e tarefas agendadas |
+| Java 17 | `android/` | Aplicativo Android |
+| [pdf.js](https://github.com/mozilla/pdf.js) 6.5 | `public/ler/v1/` | Lê o texto de comprovantes em PDF |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0 | `public/ler/v1/` | Lê o texto de fotos e prints |
+| [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | `public/fontes/` | Letra do site, hospedada junto |
+
+### Serviços
+
+| Serviço | Papel |
+|---|---|
+| GitHub e GitHub Actions | Guarda o código, roda os testes, compila e assina o APK |
+| Vercel | Publica o site e roda as funções de `api/` |
+| Supabase | PostgreSQL, login e cofre de segredos |
+| Google Cloud | Login com Google e permissão da Agenda |
+| Gmail (SMTP) | Envia os códigos de cadastro e de senha nova |
+| brapi.dev | Preço dos fundos imobiliários |
+| B3 | Dividendos dos fundos |
+| Banco Central (SGS) | CDI, Selic, poupança, salário mínimo e INPC |
+
+### Ferramentas de desenvolvimento
+
+| Ferramenta | Para que foi usada |
+|---|---|
+| Claude | Escrever e revisar o código, com as decisões de produto tomadas por uma pessoa |
+| Playwright e Chrome | Abrir as telas e testar cada fluxo no tamanho de celular e computador |
+| axe-core | Procurar falhas de acessibilidade |
+| Gradle 8.11 | Compilar o aplicativo Android |
+
+## Mapa das partes
+
+```mermaid
+flowchart TB
+  G[GitHub<br/>código e APK] -->|publica| V[Vercel<br/>páginas e funções]
+  A[Site e app Android<br/>telas, contas e comprovante] -->|abre as telas| V
+  A -->|entra e salva| S[Supabase<br/>contas, registros e preços]
+  A --> O[Google<br/>login e Agenda]
+  BC[Banco Central] -->|taxas| V
+  B3[B3] -->|dividendos| V
+  BR[brapi.dev] -->|preços| S
+  S -->|códigos| M[Gmail]
+```
+
+## Pastas e arquivos
+
+| Caminho | O que faz |
+|---|---|
+| `public/index.html` | Todas as telas, em uma página só |
+| `public/estilo.css` | Aparência, temas e tamanhos de tela |
+| `public/app.js` | Liga as telas aos dados: login, registros, gráficos, despesas e avisos |
+| `public/calculo.js` | Só as contas, sem nada de tela |
+| `public/comprovante.js` | Transforma o texto do comprovante em valor, data e recebedor |
+| `public/config.js` | Endereços públicos dos serviços e opções ligadas |
+| `public/tema.js` | Aplica o tema antes de a página aparecer |
+| `public/erros.js` | Avisa quando algo quebra, sem dados pessoais |
+| `public/sw.js` | Abre sem internet e recebe arquivos compartilhados |
+| `public/versao.json` | Versão, novidades e dados do APK |
+| `api/taxas.js` | Taxas do Banco Central |
+| `api/dividendos.js` | Rendimentos publicados pela B3 |
+| `api/cotacoes.js` e `api/historico.js` | Último preço e preço por dia, lidos do banco |
+| `api/vivo.js` | Visita diária que mantém o banco ativo e confere a cópia de segurança |
+| `supabase/migrations/` | Mudanças do banco, em ordem |
+| `supabase/emails/` | Textos dos e-mails com código |
+| `android/java/Abertura.java` | Janela do aplicativo e ponte com o Android |
+| `testes/` | Testes automáticos |
+| `.github/workflows/` | Testes a cada mudança e geração do APK |
+| `vercel.json` | Cabeçalhos de segurança, cache e tarefa diária |
+
+## O código, parte por parte
+
+### 1. Telas sem framework
+
+Cada tela é um bloco de `index.html`. O endereço diz qual mostrar: `#fundos`, `#despesas`, `#perfil`. A função `aba()`, em `app.js`, lê esse endereço, esconde as outras telas e muda o título. O botão Voltar do celular funciona porque cada tela tem o próprio endereço.
+
+### 2. Onde os registros ficam
+
+O app trabalha com listas: `compras`, `proventos`, `guardado`, `despesas` e `config`. Duas funções cuidam de todas:
+
+```js
+grava('despesas', id, { n: 'Mercado', v: 50, data: '2026-12-29', c: 'mer', rep: 'n' })
+apaga('despesas', id)
+```
+
+O destino muda conforme a pessoa, e o resto do código não precisa saber:
+
+| Quem usa | Destino |
+|---|---|
+| Entrou na conta | Tabela `registros`, no Supabase |
+| Visitante | `sessionStorage`, que some ao fechar a aba |
+
+Tudo que é lido passa antes pelos validadores de `ler1`. Um registro com data ou valor inválido é ignorado, em vez de quebrar a tela.
+
+### 3. As contas
+
+`calculo.js` tem só funções puras: recebem números e devolvem números. Por isso dá para testar sem abrir o site. Exemplo, com os juros de cada mês:
+
+```js
+const juros = saldo * taxaMes;
+saldo += juros + aporte;
+```
+
+| Função | O que calcula |
+|---|---|
+| `simular` | Evolução mês a mês, com aporte, imposto e inflação |
+| `imposto` | Tabela regressiva, com o prazo de cada depósito |
+| `impostoLci` | 5% sobre LCI e LCA aplicadas de 2027 em diante |
+| `saldoDe` | Valor de um depósito em uma data, com resgates e vencimento |
+| `impostoFundos` | 20% do lucro nas vendas, com prejuízo abatido |
+| `despesasDoMes` | Gastos avulsos, contas do mês e parcelas |
+| `decimo`, `ferias`, `rescisao` | Contas trabalhistas |
+
+### 4. Comprovante que vira despesa
+
+O arquivo não sai do aparelho.
+
+```mermaid
+flowchart LR
+  A[PDF, foto ou print] --> B{Tem texto?}
+  B -->|sim| C[pdf.js]
+  B -->|não| D[Tesseract]
+  C --> E[comprovante.js<br/>valor, data, recebedor]
+  D --> E
+  E --> F{Dados claros?}
+  F -->|sim| G[Salva a despesa]
+  F -->|não| H[Abre o formulário<br/>para conferir]
+```
+
+- Fotos passam para tons de cinza. Prints em tema escuro são invertidos antes da leitura.
+- O valor preferido é o "valor pago". Saldo, tarifa, juros e desconto são ignorados.
+- O código da transação evita registrar o mesmo comprovante duas vezes.
+- Dinheiro recebido e pagamento recusado não viram despesa.
+- Os leitores somam cerca de 7 MB e só são baixados no primeiro uso.
+
+### 5. Login
+
+O login conversa direto com o Supabase, sem biblioteca.
+
+- **Google:** o app gera um número aleatório (`nonce`), e o Supabase confere a assinatura do Google e esse número.
+- **E-mail e senha:** cadastro e senha nova usam um código de 8 dígitos, digitado na própria tela. Assim não há chave de acesso em links.
+- **Sessão:** a chave curta é renovada sozinha. Sair encerra a sessão no servidor.
+
+### 6. Funções do servidor
+
+As funções de `api/` só aceitam `GET`, conferem o que recebem e guardam a resposta em cache. Quando uma fonte falha, o site usa o último valor conhecido e mostra a data dele.
+
+Os preços são buscados pelo próprio banco, com `pg_cron`, em seis horários por dia útil. Assim, o número de visitas não aumenta o gasto com a fonte de preços.
+
+### 7. Aplicativo Android
+
+O app é uma `WebView` com o endereço do site. A página pede ações ao Android por uma ponte de mensagens:
+
+```js
+await NAT('compartilhar', { texto: 'Minha simulação' })
+```
+
+O lado Java atende uma lista fixa de pedidos: login, agenda, salvar, imprimir, copiar, compartilhar, tema e comprovante recebido. Só o endereço do site consegue usar a ponte.
+
+## Segurança
+
+| Risco | Proteção |
+|---|---|
+| Ver dados de outra pessoa | Row Level Security: o banco só devolve linhas de quem entrou |
+| Código estranho na página | Content Security Policy, e textos digitados são tratados antes de aparecer |
+| Senha vazada | O Supabase guarda só o resumo (hash) da senha |
+| Chave no repositório | Segredos ficam no Vault, no Supabase e no GitHub Secrets. O `.gitignore` bloqueia arquivos de chave |
+| APK falso | Todo APK é assinado, e o site mostra o SHA-256 |
+| Banco lotado por uma pessoa | Até 5.000 registros por conta e tamanho máximo por registro |
+| Perda de dados | Cópia diária, guardada por 14 dias |
+| Arquivo malicioso no Compartilhar | Até 15 MB, só de outros apps, lido na memória e sem guardar |
+
+A regra que separa as contas é do banco:
+
+```sql
+create policy "le os proprios" on public.registros
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+```
+
+Há regras iguais para criar, alterar e apagar. Mesmo que alguém mude o código do site no próprio navegador, o banco recusa.
+
+Os valores de `public/config.js` são públicos por natureza. Eles identificam o projeto e não dão acesso aos registros.
+
+## Testes
+
+```bash
+npm test
+```
+
+São 50 testes, sem instalar nada além do Node. Eles cobrem juros, impostos, contas trabalhistas, despesas, taxas, preços, dividendos e comprovantes. O GitHub roda todos a cada mudança. Os exemplos usam nomes e valores inventados.
+
+## Como publicar
+
+1. Junte as mudanças no ramo `lancamento`, que a Vercel ignora.
+2. Atualize a versão em `app.js`, `versao.json` e `package.json`, e anote em `MUDANCAS.md`.
+3. Com os testes verdes, abra um pull request para `main`. A Vercel publica sozinha.
+4. Se o aplicativo mudou, rode **Actions > APK > Run workflow** com o tipo `final`.
+
+O que se atualiza sozinho e o que depende de lei está em [ATUALIZAR.md](ATUALIZAR.md). A configuração do login por e-mail está em [LOGIN.md](LOGIN.md).

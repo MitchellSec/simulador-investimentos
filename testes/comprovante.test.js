@@ -18,7 +18,7 @@ Instituição BANCO EXEMPLO S.A.
 Agência 0001
 Conta 12345-6
 Origem
-Nome Mayck Teste da Silva
+Nome Carlos Teste da Silva
 Instituição NU PAGAMENTOS
 CPF •••.123.456-••
 ID da transação: E18236120202612281333s0a1b2c3d4e`, { v: 45.9, data: '2026-12-28', n: 'Padaria Pao Quente LTDA', certo: true, id: 'E18236120202612281333s0a1b2c3d4e', recebido: false }));
@@ -36,12 +36,12 @@ CPF/CNPJ
 ***.123.456-**
 Quem pagou
 Nome
-Mayck Teste`, { v: 1250, data: '2026-12-28', n: 'João Souza', de: 'Mayck Teste', certo: true }));
+Carlos Teste`, { v: 1250, data: '2026-12-28', n: 'João Souza', de: 'Carlos Teste', certo: true }));
 test('data por extenso, de e para', () => confere(`Comprovante de transferência
 Segunda-feira, 28 de dezembro de 2026, às 10:33:01
 R$ 20
 De
-Mayck Teste
+Carlos Teste
 CPF: ***.123.456-**
 Para
 Mercado Bom Preço
@@ -68,11 +68,11 @@ Valor R$ 80,00
 Origem
 Nome Ana Lima
 Destino
-Nome Mayck Teste`, { recebido: true, certo: false }));
+Nome Carlos Teste`, { recebido: true, certo: false }));
 test('agendado, recusado e entre contas próprias pedem conferência', () => {
   confere('Pix agendado\nValor R$ 10,00\n28/12/2026\nPara\nAna Lima', { agendado: true, certo: false });
   confere('Pagamento não realizado\nValor R$ 10,00\n28/12/2026\nPara\nAna Lima', { falhou: true, certo: false });
-  confere('Valor R$ 10,00\n28/12/2026\nDestino\nNome Mayck Teste\nOrigem\nNome MAYCK TESTE', { proprio: true, certo: false });
+  confere('Valor R$ 10,00\n28/12/2026\nDestino\nNome Carlos Teste\nOrigem\nNome CARLOS TESTE', { proprio: true, certo: false });
 });
 test('na dúvida, não salva sozinho', () => {
   confere('R$ 10,00\nR$ 25,00\n28/12/2026\nPara\nAna Lima', { certo: false, v: 10 });

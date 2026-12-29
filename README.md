@@ -21,15 +21,21 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **Projeção e evolução:** quanto a carteira pode render em até 20 anos, como ela cresceu mês a mês e a comparação com o CDI.
 - **Rendimentos:** previsão dos próximos pagamentos dos fundos.
 - **PDF e link:** salva ou compartilha a simulação.
-- **Login opcional com Google:** salva a carteira na conta e envia um lembrete mensal para a Google Agenda.
+- **Despesas:** gastos, contas do mês e parcelas, com limite por categoria e quanto sobra do salário.
+- **Comprovante vira despesa:** lê PDF, foto ou print no próprio aparelho, sem enviar o arquivo. No Android, funciona pelo Compartilhar do banco.
+- **Imposto e vencimentos:** estima o imposto na venda de fundos e avisa quando um CDB, LCI ou Tesouro vai vencer.
+- **Contas:** login com Google ou com e-mail e senha. O modo visitante testa tudo sem salvar.
 - Tema claro e escuro, com layout para celular e instalação como app.
 
 ## Como funciona
+
+O código, as tecnologias e as decisões estão explicados em [docs/CODIGO.md](docs/CODIGO.md).
 
 | Parte | Onde | Papel |
 |---|---|---|
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `public/calculo.js` | Funções puras, cobertas por testes |
+| Comprovantes | `public/comprovante.js` e `public/ler/` | Leitura no aparelho, com pdf.js e Tesseract, e regras testadas para achar valor, data e recebedor |
 | Preços | `public/cotacoes.json` e `api/cotacoes.js` | O banco busca na brapi.dev em 6 horários fixos por dia útil (`pg_cron`) e guarda o último preço. O site só lê |
 | Dividendos | `api/dividendos.js` | Função que lê os rendimentos publicados pela B3 |
 | Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central: CDI, Selic, poupança, salário mínimo e INPC |
@@ -69,11 +75,13 @@ A pasta `android/` tem um aplicativo em Java com janela própria (WebView). O co
 
 ## Créditos
 
-Ideia, decisões de produto e testes de uso de Mayck Mitchell. O código foi escrito com ajuda de IA (Claude).
+Ideia, decisões de produto e testes de uso de [MitchellSec](https://github.com/MitchellSec). O código foi escrito com ajuda de IA (Claude).
 
 Preços: brapi.dev. Dividendos: B3. Taxas: Banco Central. Os valores iniciais dos fundos foram consultados no Investidor10. O projeto não tem ligação com essas instituições. É uma simulação para estudo, não uma recomendação de investimento.
 
 O ícone do Google no botão de login vem do [FirebaseUI](https://github.com/firebase/FirebaseUI-Android) (Apache 2.0).
+
+A leitura de comprovantes usa [pdf.js](https://github.com/mozilla/pdf.js) e [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0).
 
 A letra é a Hanken Grotesk (SIL Open Font License), com a licença em `public/fontes/`.
 
