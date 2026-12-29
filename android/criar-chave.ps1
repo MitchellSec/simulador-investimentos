@@ -7,8 +7,9 @@ $arquivo = Join-Path $pasta 'rendario.jks'
 function CopiarChave {
   [Convert]::ToBase64String([IO.File]::ReadAllBytes($arquivo)) | Set-Clipboard
   Write-Host ''
-  Start-Process 'https://github.com/MitchellSec/simulador-investimentos/settings/secrets/actions/new'
-  Write-Host 'A chave foi copiada e o GitHub abriu no navegador. Se nao abriu: Settings, Secrets and variables, Actions, New repository secret.'
+  Start-Process 'https://github.com/MitchellSec/simulador-investimentos/settings/secrets/actions'
+  Write-Host 'A chave foi copiada e o GitHub abriu no navegador. Se nao abriu: Settings, Secrets and variables, Actions.'
+  Write-Host 'Se o nome ja estiver na lista, clique no lapis ao lado dele. Se nao estiver, use New repository secret.'
   Write-Host '  1. Nome ANDROID_CHAVE. No campo Secret, cole com Ctrl+V.'
   Write-Host '  2. Nome ANDROID_SENHA. No campo Secret, digite a senha que voce criou.'
   Read-Host 'Depois de salvar o ANDROID_CHAVE, aperte Enter para limpar a area de transferencia' | Out-Null
