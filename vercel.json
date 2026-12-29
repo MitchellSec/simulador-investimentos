@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "lancamento": false
+    }
+  },
   "crons": [
     {
       "path": "/api/vivo",

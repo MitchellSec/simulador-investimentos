@@ -31,7 +31,8 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `public/calculo.js` | Funções puras, cobertas por testes |
 | Preços | `public/cotacoes.json` e `api/cotacoes.js` | O banco busca na brapi.dev em 6 horários fixos por dia útil (`pg_cron`) e guarda o último preço. O site só lê |
-| Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central |
+| Dividendos | `api/dividendos.js` | Função que lê os rendimentos publicados pela B3 |
+| Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central: CDI, Selic, poupança, salário mínimo e INPC |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |
 
 ## Segurança
@@ -42,6 +43,10 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **Chaves:** a chave da brapi fica no Vault do Supabase. Os valores de `public/config.js` são públicos por natureza.
 - **Content Security Policy** sem scripts embutidos na página.
 - A pessoa pode baixar os próprios dados e apagar a conta.
+
+## O que se atualiza sozinho
+
+Tudo, menos o que só muda por lei. Veja [docs/ATUALIZAR.md](docs/ATUALIZAR.md).
 
 ## Rodar no seu computador
 
@@ -66,7 +71,7 @@ A pasta `android/` tem um aplicativo em Java com janela própria (WebView). O co
 
 Ideia, decisões de produto e testes de uso de Mayck Mitchell. O código foi escrito com ajuda de IA (Claude).
 
-Os preços e rendimentos dos fundos foram consultados no Investidor10. É uma simulação para estudo, não uma recomendação de investimento.
+Preços: brapi.dev. Dividendos: B3. Taxas: Banco Central. Os valores iniciais dos fundos foram consultados no Investidor10. O projeto não tem ligação com essas instituições. É uma simulação para estudo, não uma recomendação de investimento.
 
 O ícone do Google no botão de login vem do [FirebaseUI](https://github.com/firebase/FirebaseUI-Android) (Apache 2.0).
 

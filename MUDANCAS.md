@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.26.1
+- App Android: a lista dos campos de escolha, que abria transparente, agora tem fundo sólido
+- Navegador: em telas médias, o botão de tema não fica mais em cima de "Baixar"
+- Fundos: o simulador fica no topo, ao lado do resultado; a lista de fundos vem depois, com o atalho "Trocar fundo"
+- Metas: reajuste anual do valor guardado por mês
+- Carteira: a projeção aceita depósito por mês, com reajuste anual
+- LCI e LCA: 5% de imposto no que for aplicado de 2027 em diante (Lei 15.588/2026)
+- Salário mínimo e faixas do INSS vêm do Banco Central e mudam sozinhos todo ano
+- Total da carteira igual em todas as telas (diferença de 1 centavo)
+- Dividendos dos fundos vêm da B3 todo dia, sem custo; fundo novo já vem com o que pagou em 12 meses
+- P/VP acompanha o preço do dia
+- Privacidade e termos revisados: motivo de cada uso dos dados, empresas de fora do Brasil, menores de idade e fontes
+- Removido o APK de teste com o nome antigo
+
 ## 1.26.0
 - Reajuste anual do aporte, em % ou com valor por ano, também em CDB, LCI/LCA, Tesouro, poupança e fundos imobiliários
 
