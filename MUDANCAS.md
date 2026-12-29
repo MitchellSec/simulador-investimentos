@@ -1,11 +1,11 @@
 # Mudanças
 
 ## 1.27.0
-- Aba Despesas: gastos avulsos, contas de todo mês e compras parceladas, com 12 categorias
+- Minha carteira: nova parte Despesas, ao lado de Investimentos, com gastos avulsos, contas de todo mês e compras parceladas, com 12 categorias
 - Quanto sobra do salário, quanto falta pagar e quanto fica livre depois de guardar
 - Para onde vai o dinheiro, por categoria, maiores gastos e comparação mês a mês
 - Resumo das despesas no Início
-- Menu do perfil: Perfil, Despesas, Trabalhista, Downloads e Sobre
+- "Baixar o app" saiu do topo e virou Downloads, no menu do perfil
 - Banco: a lista "despesas" entra na tabela de registros, com as mesmas regras de acesso
 
 ## 1.26.1
