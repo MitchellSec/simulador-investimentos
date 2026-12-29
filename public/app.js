@@ -790,7 +790,7 @@ function modoLg(m,foco=true){
 async function abreEnt(m='entrar',msg=''){
   const ja=!$('ent').hidden; $('ent').hidden=false; $('entm').textContent=msg; document.documentElement.style.overflow='hidden'; document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=true); $('pm').hidden=true; $('per').setAttribute('aria-expanded',false);
   if(!ja){lgTemp=null;$('lgs').value='';mostraSenha(false);porta=!perfil&&!semLogin;$('lgx').hidden=porta;if(!porta)camada('ent',fechaEnt)} modoLg(m);
-  if(!gTem()){$('entb').textContent='';return} if(entCor&&$('entb').firstChild) return; entCor=true;
+  if(!gTem()){const b=document.createElement('button');b.type='button';b.className='gbt';gCara(b);b.onclick=()=>{$('ente').textContent='Esta é a cópia de teste. O login funciona no site.'};$('entb').replaceChildren(b);return} if(entCor&&$('entb').firstChild) return; entCor=true;
   try{await gBotao($('entb'),Math.min(364,$('entb').clientWidth||320))}catch(e){entCor=null;$('ente').textContent=e.message}
 }
 function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;if(porta&&!location.hash)location.hash='inicio';porta=false;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('[inert]').forEach(e=>e.inert=false)}
@@ -929,7 +929,7 @@ async function gEntrou(credential,nonce){
       if($('pm').hidden&&!$('mper').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
       else if(!$('pm').hidden)$('pout').focus()}
 
-const gEstilo=w=>({type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:w,locale:'pt-BR'});
+const gEstilo=w=>({type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'rectangular',logo_alignment:'center',width:w,locale:'pt-BR'});
 const semVisita=()=>{semLogin=false;try{sessionStorage.removeItem('sem-login')}catch{}};
 function sair(msg){
   semVisita();
