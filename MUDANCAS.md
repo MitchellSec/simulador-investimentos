@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.27.0
+- Aba Despesas: gastos avulsos, contas de todo mês e compras parceladas, com 12 categorias
+- Quanto sobra do salário, quanto falta pagar e quanto fica livre depois de guardar
+- Para onde vai o dinheiro, por categoria, maiores gastos e comparação mês a mês
+- Resumo das despesas no Início
+- Menu do perfil: Perfil, Despesas, Trabalhista, Downloads e Sobre
+- Banco: a lista "despesas" entra na tabela de registros, com as mesmas regras de acesso
+
 ## 1.26.1
 - Menu de três pontos com Editar e Excluir em lançamentos, dividendos, resgates, metas, salário e lembrete
 - Lembrete de depósito: agora dá para excluir, no Perfil e no Início; sai também da Google Agenda
