@@ -1,6 +1,7 @@
 # Mudanças
 
 ## 1.27.0
+- O site abre na tela de entrar: a pessoa entra na conta ou segue como visitante
 - Tema claro ou escuro conforme o aparelho; o botão de sol e lua continua valendo, e agora também aparece na tela de entrar
 - App 1.2: a janela do Android acompanha o tema do aparelho
 - Tela de entrar nova: caixa fosca sobre gráficos desfocados, com Google, e-mail e senha, cadastro e "Esqueci a senha" por código

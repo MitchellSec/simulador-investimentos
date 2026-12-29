@@ -777,28 +777,28 @@ const LG={ // título, texto, botão, pergunta de baixo, ação de baixo, para o
   codigo:['Confirme seu e-mail','','Confirmar','E-mail errado?','Voltar','criar'],
   esqueci:['Esqueci a senha','Informe seu e-mail. Enviamos um código para você criar uma senha nova.','Enviar código','Lembrou?','Entrar','entrar'],
   nova:['Criar senha nova','','Salvar e entrar','','Voltar','esqueci']};
-let lgM='entrar', lgE='', lgTemp=null, lgT=0;
+let porta=false, lgM='entrar', lgE='', lgTemp=null, lgT=0;
 function modoLg(m,foco=true){
   lgM=m; const [t,p,b,q,l]=LG[m]; $('lgt').textContent=t; $('lgp').textContent=m==='codigo'||m==='nova'?`Se tudo estiver certo com ${lgE}, o código chega em instantes. Olhe também o spam.`:p;
   $('lga').textContent=b; $('lgut').textContent=q; $('lgub').textContent=l; $('ente').textContent=''; const mail=comEmail();
   document.querySelectorAll('#lgf [data-lg]').forEach(e=>e.hidden=!e.dataset.lg.split(' ').includes(m)); if(lgTemp)$('lgk').parentElement.hidden=true;
   $('lgg').hidden=!['entrar','criar'].includes(m); $('lgo').hidden=$('lgf').hidden=$('lgu').hidden=!mail; $('lgq').hidden=m!=='entrar'; $('lgsl').textContent=m==='nova'?'Senha nova':'Senha';
-  $('lgs').autocomplete=m==='entrar'?'current-password':'new-password'; $('lgd').textContent=m==='criar'||m==='nova'?'Use 8 ou mais caracteres, com letra e número.':''; $('lgr').hidden=!['codigo','nova'].includes(m)||!!lgTemp; $('entx').hidden=!!perfil||['codigo','nova'].includes(m);
+  $('lgs').autocomplete=m==='entrar'?'current-password':'new-password'; $('lgd').textContent=m==='criar'||m==='nova'?'Use 8 ou mais caracteres, com letra e número.':''; $('lgr').hidden=!['codigo','nova'].includes(m)||!!lgTemp; $('entx').hidden=$('entv').hidden=!!perfil||['codigo','nova'].includes(m);
   if(!mail&&m==='entrar')$('lgp').textContent='Entre com sua conta do Google para salvar seus dados e abrir em qualquer aparelho.';
   if(m!=='nova'&&m!=='codigo')$('lgk').value=''; if(foco)(mail&&matchMedia('(hover:hover)').matches?[...$('lgf').querySelectorAll('input')].find(e=>e.offsetParent&&!e.value)||$('lgt'):$('lgt')).focus({preventScroll:true});
 }
 async function abreEnt(m='entrar',msg=''){
-  const ja=!$('ent').hidden; $('ent').hidden=false; $('entm').textContent=msg; document.documentElement.style.overflow='hidden'; document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=true); $('entx').textContent='Testar sem login'; $('pm').hidden=true; $('per').setAttribute('aria-expanded',false);
-  if(!ja){lgTemp=null;$('lgs').value='';mostraSenha(false);if(!APP||semLogin||perfil)camada('ent',fechaEnt)} modoLg(m);
+  const ja=!$('ent').hidden; $('ent').hidden=false; $('entm').textContent=msg; document.documentElement.style.overflow='hidden'; document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=true); $('pm').hidden=true; $('per').setAttribute('aria-expanded',false);
+  if(!ja){lgTemp=null;$('lgs').value='';mostraSenha(false);porta=!perfil&&!semLogin;$('lgx').hidden=porta;if(!porta)camada('ent',fechaEnt)} modoLg(m);
   if(!gTem()){$('entb').textContent='';return} if(entCor&&$('entb').firstChild) return; entCor=true;
   try{await gBotao($('entb'),Math.min(364,$('entb').clientWidth||320))}catch(e){entCor=null;$('ente').textContent=e.message}
 }
-function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=false)}
+function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;if(porta&&!location.hash)location.hash='inicio';porta=false;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('[inert]').forEach(e=>e.inert=false)}
 const saiEnt=()=>{if(!perfil){semLogin=true;try{sessionStorage.setItem('sem-login','1')}catch{}} fechaEnt();semCamada('ent')};
-$('entx').onclick=$('lgx').onclick=saiEnt; $('ent').onkeydown=e=>{if(e.key==='Escape')saiEnt()};
+$('entx').onclick=$('lgx').onclick=saiEnt; $('ent').onkeydown=e=>{if(e.key==='Escape'&&!porta)saiEnt()};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-ent]'))abreEnt()});
-// no app, a tela aparece ao abrir; no site, só quando a pessoa pede
-function telaApp(){if(APP&&gTem()&&!perfil&&!semLogin){if($('ent').hidden)abreEnt()}}
+// Porta de entrada, no site e no app: quem não tem sessão entra na conta ou segue como visitante. A escolha vale até fechar.
+function telaApp(){if(gTem()&&!perfil&&!semLogin&&$('ent').hidden)abreEnt()}
 const mostraSenha=v=>{$('lgs').type=v?'text':'password';$('lgh').setAttribute('aria-pressed',v);$('lgh').setAttribute('aria-label',v?'Esconder senha':'Mostrar senha')};
 $('lgh').onclick=()=>mostraSenha($('lgs').type==='password'); $('lgq').onclick=()=>modoLg('esqueci'); $('lgub').onclick=()=>{lgTemp=null;modoLg(LG[lgM][5])};
 $('lgk').oninput=()=>{const e=$('lgk'),v=e.value.replace(/\D/g,'');if(v!==e.value)e.value=v};
@@ -930,7 +930,9 @@ async function gEntrou(credential,nonce){
       else if(!$('pm').hidden)$('pout').focus()}
 
 const gEstilo=w=>({type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:w,locale:'pt-BR'});
+const semVisita=()=>{semLogin=false;try{sessionStorage.removeItem('sem-login')}catch{}};
 function sair(msg){
+  semVisita();
   const x=ses; perfil=null; gPronto=false; entCor=null; window.google?.accounts?.id?.disableAutoSelect(); if(NAT)NAT('sair'); for(const k in gTok)delete gTok[k]; try{localStorage.removeItem('juros-perfil')}catch{}
   if(x){if(x.ate>Date.now())fetch(NV.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:NV.chave,Authorization:'Bearer '+x.a}}).catch(()=>{});guardaSes(null);COLS=null;pronto=true;['gv','lval','sv','sq'].forEach(i=>$(i).value='');delete S.b.tr;ANT=structuredClone({loc:S.b.loc,cart:S.b.cart});save();doLocal();$('cst').textContent='';formularios();carteira()}
   $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg)abreEnt('entrar',msg)
@@ -947,7 +949,7 @@ function guiaMostra(){
   $('gav').textContent=fim?'Registrar o primeiro':'Continuar'; $('gpu').textContent=fim?'Só olhar por enquanto':'Pular'; $('gut').focus();
 }
 function guiaAbre(){gVolta=document.activeElement;gPasso=0;$('guia').hidden=false;document.querySelectorAll('body>*:not(#guia):not(script)').forEach(e=>e.inert=true);document.documentElement.style.overflow='hidden';guiaMostra()}
-function guiaFecha(){$('guia').hidden=true;document.querySelectorAll('body>*:not(#guia):not(script)').forEach(e=>e.inert=false);document.documentElement.style.overflow='';try{localStorage.setItem('rendario-guia','1')}catch{} if(gVolta?.isConnected)gVolta.focus({preventScroll:true})}
+function guiaFecha(){$('guia').hidden=true;document.querySelectorAll('[inert]').forEach(e=>e.inert=false);document.documentElement.style.overflow='';try{localStorage.setItem('rendario-guia','1')}catch{} if(gVolta?.isConnected)gVolta.focus({preventScroll:true})}
 function guiaTalvez(){let v=1;try{v=localStorage.getItem('rendario-guia')}catch{} if(!v&&ses&&!ops().length&&!STO.guardado.size&&!STO.proventos.size&&$('jb').hidden)guiaAbre()}
 $('gav').onclick=()=>{if(gPasso<GUIA.length-1){gPasso++;guiaMostra();return} guiaFecha(); trocaTipo('c'); vaiPara('inv',()=>{modoJ(null);abreForm('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true})})};
 $('gpu').onclick=guiaFecha; $('guia').onkeydown=e=>{if(e.key==='Escape')guiaFecha()}; $('pgu').onclick=()=>{abre(false);guiaAbre()};
