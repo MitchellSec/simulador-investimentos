@@ -28,6 +28,9 @@ async function busca(t, hoje) {
   return [t, f];
 }
 
+// Só o tipo da falha, sem detalhe interno: código da B3, demora, conexão ou resposta sem dados
+const motivo = e => e.message.match(/: (\d{3})$/)?.[1] || (/Timeout/.test(e.name) ? 'demora' : /sem rendimentos/.test(e.message) ? 'sem dados' : 'conexão');
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).setHeader('Allow', 'GET').json({ erro: 'Use GET' });
   const t = req.query?.t;
@@ -38,6 +41,6 @@ export default async function handler(req, res) {
   const ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
   // Se a B3 falhar, a Vercel continua entregando a última resposta boa por até 30 dias
   res.setHeader('Cache-Control', ok.length === r.length ? 'public, max-age=0, s-maxage=43200, stale-while-revalidate=604800, stale-if-error=2592000' : 'public, max-age=0, s-maxage=900');
-  if (!ok.length) return res.status(503).json({ erro: 'Rendimentos indisponíveis agora' });
+  if (!ok.length) return res.status(503).json({ erro: 'Rendimentos indisponíveis agora', motivo: motivo(r[0].reason) });
   return res.status(200).json({ fonte: 'B3', consultado: hoje, fundos: Object.fromEntries(ok) });
 }

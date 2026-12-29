@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.28.1
+- No app e no iPhone instalado, puxar a tela para baixo atualiza os dados sem apagar o que está sendo digitado
+- Servidor em São Paulo, para a busca de dividendos na B3, com o motivo quando ela falha
+
 ## 1.28.0
 - Importar extrato: lê OFX e CSV da conta ou da fatura no próprio aparelho, sugere a categoria e mostra tudo antes de salvar
 - O que já foi registrado, dinheiro guardado, estorno, pagamento de fatura e transferência para a própria pessoa ficam de fora, com o motivo
