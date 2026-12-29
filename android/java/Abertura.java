@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.IntentSender;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -56,6 +57,7 @@ import com.google.android.gms.common.api.Scope;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -80,7 +82,9 @@ public class Abertura extends Activity {
     private CredentialManager contas;
     private ValueCallback<Uri[]> escolha;
     private String textoSalvar;
-    private Pedido salvando, agenda;
+    private Pedido salvando, agenda, avisos;
+    private JSONArray avisosNovos;
+    private static final int PERMISSAO_AVISOS = 4;
     /** Comprovante que chegou pelo Compartilhar, até a página pedir. */
     private Intent comprovante;
     private static final int MAIOR_ARQUIVO = 15 * 1024 * 1024;
@@ -122,12 +126,15 @@ public class Abertura extends Activity {
         raiz.addView(capa);
         // Ao girar a tela ou voltar pela lista de recentes, o mesmo envio não entra de novo
         if (estado == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) guarda(getIntent());
-        web.loadUrl(getString(R.string.endereco));
+        String tela = estado == null ? getIntent().getStringExtra("tela") : null, inicio = getString(R.string.endereco);
+        web.loadUrl(tela == null ? inicio : inicio.substring(0, inicio.indexOf('#') + 1) + Avisos.tela(tela));
     }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        // Toque em um aviso: abre a tela dele. O nome é conferido, então não dá para mandar código por aqui
+        if (i.hasExtra("tela")) web.evaluateJavascript("location.hash='" + Avisos.tela(i.getStringExtra("tela")) + "'", null);
         if (guarda(i)) web.evaluateJavascript("window.chegouArquivo&&chegouArquivo()", null);
     }
 
@@ -361,11 +368,45 @@ public class Abertura extends Activity {
                     p.responde("ok", "1");
                     break;
                 case "recebido": entrega(p); break;
+                case "avisar": avisar(o.getJSONArray("itens"), o.optBoolean("pedir"), p); break;
+                case "testar":
+                    Avisos.mostra(this, "Avisos ligados", "É assim que o Rendário vai avisar você.", "perfil");
+                    p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
+                    break;
                 case "cor": cor(o.optBoolean("claro")); p.responde("ok", "1"); break;
                 default: p.responde("erro", "pedido desconhecido");
             }
         } catch (JSONException invalido) {
             // mensagem fora do formato: ignora
+        }
+    }
+
+    /** Guarda os avisos neste aparelho. A permissão só é pedida quando a pessoa acabou de ligar os avisos. */
+    private void avisar(JSONArray itens, boolean pedir, Pedido p) throws JSONException {
+        if (pedir && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            if (avisos != null) avisos.responde("negado", "1");
+            avisos = p;
+            avisosNovos = itens;
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, PERMISSAO_AVISOS);
+            return;
+        }
+        Avisos.troca(this, itens);
+        p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int pedido, String[] quais, int[] respostas) {
+        super.onRequestPermissionsResult(pedido, quais, respostas);
+        if (pedido != PERMISSAO_AVISOS || avisos == null) return;
+        Pedido p = avisos;
+        JSONArray itens = avisosNovos;
+        avisos = null;
+        avisosNovos = null;
+        try {
+            Avisos.troca(this, itens);
+            p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
+        } catch (JSONException invalido) {
+            p.responde("erro", "lista inválida");
         }
     }
 

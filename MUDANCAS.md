@@ -3,6 +3,11 @@
 ## 1.28.0
 - Importar extrato: lê OFX e CSV da conta ou da fatura no próprio aparelho, sugere a categoria e mostra tudo antes de salvar
 - O que já foi registrado, dinheiro guardado, estorno, pagamento de fatura e transferência para a própria pessoa ficam de fora, com o motivo
+- Avisos no celular (app Android 1.4): contas, vencimentos, imposto, depósito e lembrete semanal, cada um com sua chave; começam desligados, ficam no aparelho e não mostram valores
+- Importar planilha da B3: compras, vendas e dividendos dos fundos, com conferência, sem repetir e com desfazer
+- Ações e ETFs na carteira, com o preço informado pela pessoa
+- Trilha Primeiro salário, com seis passos que se marcam sozinhos
+- Downloads: como colocar o Rendário na tela do iPhone
 - Conta do mês que aparece no extrato é marcada como paga; tudo pode ser desfeito de uma vez
 
 ## 1.27.0

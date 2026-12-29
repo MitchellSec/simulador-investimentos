@@ -118,3 +118,16 @@ function impostoFundos(vendas){
     return {m,lucro,abate,imp,antes,pagar,prej};
   });
 }
+/* ---------- avisos no celular ----------
+   Lista do que avisar daqui para a frente. O aplicativo Android agenda no próprio aparelho.
+   Sem valores em reais no texto, porque ele aparece com a tela bloqueada. Horário no fuso do aparelho. */
+function listaAvisos({agora,hora='09:00',contas=[],venc=[],ir=[],deposito=null,semana=null}){
+  const H=/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)?hora:'09:00', em=(d,h=H)=>+new Date(`${d}T${h}:00`), dia=(d,n)=>dTxt(dUTC(d)+n*DIA), L=[], p=(q,t,x,h)=>{if(q>agora)L.push({q,t,x,h})};
+  const nomes=l=>l.length<4?l.join(', '):`${l.slice(0,2).join(', ')} e mais ${l.length-2}`, por={}; for(const c of contas)(por[c.quando]??=[]).push(c.n);
+  for(const d in por) p(em(dia(d,-1)),por[d].length>1?`${por[d].length} contas vencem amanhã`:'Conta vence amanhã',nomes(por[d]),'despesas');
+  for(const v of venc){p(em(dia(v.ven,-7)),'Vencimento em 7 dias',v.n,'carteira');p(em(v.ven),'Vence hoje',`${v.n}. Registre o resgate no Rendário.`,'carteira')}
+  for(const m of ir) p(em(mesMais(m,1)+'-20'),'Imposto da venda de fundos','O DARF vence no último dia útil deste mês.','extrato');
+  for(const d of deposito?.dias||[]) p(em(d,deposito.hora),'Dia de depositar','Guarde o valor deste mês e registre no Rendário.','perfil');
+  if(semana!=null){const h=new Date(agora);for(let i=0;i<49;i++){const x=new Date(h.getFullYear(),h.getMonth(),h.getDate()+i);if(x.getDay()===semana)p(em([x.getFullYear(),x.getMonth()+1,x.getDate()].map(n=>String(n).padStart(2,'0')).join('-'),'19:00'),'Como foi a semana?','Anote os gastos que faltam. Leva um minuto.','despesas')}}
+  return L.sort((a,b)=>a.q-b.q).slice(0,60);
+}

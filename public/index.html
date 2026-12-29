@@ -210,6 +210,7 @@
  <div id="ich" hidden><a class="bl" href="#evolucao"><h2>Total investido</h2><span class="num big" id="itot"></span></a><p class="gain" id="irn"></p></div>
  <div class="aco" role="group" aria-label="Registrar"><button type="button" class="acb" data-ia="jf"><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Depósito</button><button type="button" class="acb" data-ia="cf"><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6l8-3v18M12 9l8 3v9M2 21h20"/></svg></span>Compra</button><button type="button" class="acb" data-ia="pf"><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/></svg></span>Dividendo</button><button type="button" class="acb" data-ex><span class="ici"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span>Extrato</button></div>
  <div id="iav" hidden></div>
+ <div id="itr" hidden><a class="bl" href="#primeiro-salario"><h2>Primeiro salário</h2><span id="itt"></span></a><button type="button" class="ap" id="itx">Esconder</button></div>
  <div class="igr"><section id="ion" hidden><div id="iond"></div></section>
  <section id="ilm" hidden><div class="bcab" style="margin:0"><h2>Lembrete de depósito</h2><details class="op"><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="ilx">Excluir</button></div></details></div><p class="big2" id="ilp" style="margin:0"></p><p id="ilt" style="margin:6px 0 0"></p><button type="button" class="lnk" id="ilo" style="margin-top:12px">Já depositei</button></section>
  <section id="idp" hidden><a class="bl" href="#despesas"><h2 id="idh">Despesas</h2><b id="idv"></b><span id="idt"></span><span id="idl" class="perto" hidden></span></a></section>
@@ -259,9 +260,31 @@
  <button type="button" class="go abre" data-abre="cf" data-t="Registrar compra ou venda">Registrar compra ou venda</button>
  <div><div id="cr" hidden><p id="cw2" style="margin:0">Renda mensal estimada</p><p class="num big" id="ctot"></p><p class="gain" id="cg"></p><p class="atz" id="cat"></p><div class="figs" id="cfig"></div></div>
   <div id="cl"></div>
+ <div class="cpl b3p"><button type="button" id="b3a"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"/></svg><span><b>Importar planilha da B3</b><small>Compras, vendas e dividendos de uma vez, sem digitar.</small></span></button><input type="file" id="b3f" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden aria-label="Planilha da B3 em Excel">
+ <details class="mais"><summary>Onde baixar a planilha</summary><ol class="pss"><li>Entre na Área do Investidor, no site da B3, com o seu CPF e a sua senha de lá.</li><li>Abra Negociação, para as compras e vendas, ou Movimentação, para os dividendos.</li><li>Escolha o período e baixe em Excel.</li></ol><p class="hint">O arquivo é lido no seu aparelho e não é enviado. O Rendário nunca pede sua senha da B3.</p></details></div>
+ <p id="b3m" class="cpv" role="status" hidden></p>
+ <section id="b3v" class="exv" aria-labelledby="b3h" hidden><h2 id="b3h" tabindex="-1">Conferir planilha</h2><p id="b3r"></p><p class="hint" id="b3q" hidden>Esta planilha traz o dia da liquidação, que é depois do dia da compra. Para ter a data certa, importe Negociação.</p><div id="b3l"></div>
+ <details class="mais" id="b3o"><summary id="b3s"></summary><div id="b3n"></div></details>
+ <p class="err" id="b3e" role="alert"></p><div class="row"><button type="button" class="go" id="b3g"></button><button type="button" class="lnk" id="b3c">Cancelar</button></div></section>
  <div id="cundo" class="undo" role="status"></div><p class="err" id="fe" role="alert"></p><div id="fl" style="margin-top:12px"></div>
  <p id="fex" style="margin:18px 0 0" hidden><button type="button" class="lnk" id="fxb">Ver compras e vendas</button></p>
  <details class="mais" style="margin-top:18px" id="fnt"><summary>Como esses números são calculados</summary><p class="note">A renda mensal é uma média: soma o que cada fundo pagou nos últimos 12 meses e divide por 12. O resultado compara o preço de hoje com o preço médio que você pagou, sem impostos e corretagem. Vendas diminuem a quantidade e não mudam o preço médio.</p></details></div>
+</div></div>
+<div id="ta2" hidden><div class="cols">
+ <form class="box" id="af" style="margin-top:0" novalidate><button type="button" class="vol" data-vol="af"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+  <h2 id="ah">Registrar ação ou ETF</h2>
+  <div class="two"><div><label class="t" for="at">Código</label><div class="f"><input id="at" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PETR4"></div></div>
+  <div><label class="t" for="aq">Quantidade</label><div class="f"><input id="aq" inputmode="numeric" autocomplete="off" placeholder="10"></div></div></div>
+  <div class="two"><div><label class="t" for="apm">Preço médio pago</label><div class="f"><span>R$</span><input id="apm" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+  <div><label class="t" for="app">Preço de hoje</label><div class="f"><span>R$</span><input id="app" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
+  <div><label class="t" for="ad">Data da primeira compra</label><div class="f"><input type="date" id="ad"></div></div>
+  <p class="hint">Comprou mais ou vendeu uma parte? Edite a quantidade e o preço médio. A corretora mostra os dois.</p>
+  <p class="err" id="ae" role="alert"></p>
+  <div class="row"><button class="go" id="as">Salvar</button><button type="button" class="lnk" id="ac" hidden>Cancelar</button></div>
+ </form>
+ <button type="button" class="go abre" data-abre="af" data-t="Registrar ação ou ETF">Registrar ação ou ETF</button>
+ <div><div class="figs" id="afig" style="margin-top:0;border:0;padding:0"></div><div id="aundo" class="undo" role="status"></div><div id="al" style="margin-top:12px"></div>
+ <details class="mais" style="margin-top:18px"><summary>Por que o preço não se atualiza sozinho</summary><p class="note">As cotações são da B3, que só permite distribuir os preços com autorização. Por isso você digita o preço, que aparece com a data. O Rendário também não calcula o imposto da venda de ações, que tem regras diferentes das dos fundos.</p></details></div>
 </div></div>
 <div id="tj"><div class="cols">
  <form class="box" id="jf" novalidate><button type="button" class="vol" data-vol="jf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
@@ -372,6 +395,9 @@
 </div></section></div>
 </main>
 
+<main id="trilha" class="b" hidden><section class="band"><div class="in"><button type="button" class="vol" data-pag><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button><h1 id="trt">Primeiro salário</h1>
+<p id="trp" role="status" style="margin:0 0 8px"></p><div class="bar" style="max-width:620px;margin:0 0 26px"><i id="trb"></i></div><ol class="trl" id="trl"></ol>
+<p class="note">São ideias gerais para começar, não uma recomendação de investimento. Se tiver dívida atrasada, pague antes de investir.</p></div></section></main>
 <main id="mper" class="b" hidden>
 <section class="band"><div class="in"><button type="button" class="vol" data-pag><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button><h1>Meu perfil</h1>
 <div class="qm" id="qmp"><span class="av" id="pav" aria-hidden="true"></span><div><p id="pno"></p><p class="hint" id="pem"></p><button type="button" class="ap" id="paf" aria-expanded="false" aria-controls="fot">Editar foto</button></div></div>
@@ -432,12 +458,18 @@
   <div id="goo" hidden><p class="hint" id="gst" role="status"></p><button type="button" class="lnk" id="gout" style="margin-top:10px" hidden>Remover da Agenda</button></div>
   <p class="hint" id="lhi">A Agenda abre com o lembrete mensal preenchido: é só salvar. Para receber também no Gmail, troque "Notificação" por "E-mail" antes de salvar.</p>
  </form></div></div></section>
+<section class="band sec" id="avs"><div class="in"><h2>Avisos no celular</h2><p class="hint" id="avn" style="max-width:62ch"></p>
+ <form class="box" id="avf" novalidate style="max-width:620px;margin-top:0" hidden><p style="margin:0">Escolha o que quer receber. Os avisos não mostram valores.</p><div class="esc" id="av-l"></div>
+  <p class="hint" id="av-dl" hidden>Para este aviso, escolha o dia em Lembrete de depósito.</p>
+  <div class="two"><div><label class="t" for="av-h">Horário</label><div class="f"><input type="time" id="av-h"></div></div><div id="av-sw"><label class="t" for="av-sd">Dia da semana</label><div class="f"><select id="av-sd" class="w"></select></div></div></div>
+  <div class="row"><button class="go" id="av-b">Salvar avisos</button><button type="button" class="lnk" id="av-t" hidden>Ver um exemplo</button></div><p class="hint" id="av-m" role="status"></p>
+  <p class="hint">Valem para este aparelho e podem chegar alguns minutos depois do horário. Depósito usa o horário do lembrete, e o semanal chega às 19:00.</p></form></div></section>
 <section class="band sec" id="sd" hidden><div class="in"><h2>Seus dados</h2>
 <p class="hint" style="max-width:62ch;margin-bottom:14px">Baixe uma cópia de tudo que você registrou ou traga de volta uma cópia baixada antes.</p>
 <div class="row"><button type="button" class="lnk" id="dx">Baixar meus dados</button><button type="button" class="lnk" id="di">Trazer uma cópia</button></div><input type="file" id="df" accept="application/json,.json" hidden aria-label="Arquivo com a cópia dos dados">
 <p class="hint" id="dm" role="status" style="margin-top:10px"></p></div></section>
 <section class="band sec"><div class="in"><h2>Ajuda e conta</h2>
-<div class="row"><button type="button" class="lnk" id="pgu">Primeiros passos</button><a class="lnk la" href="mailto:mayckmitoficial@gmail.com">Falar por e-mail</a></div>
+<div class="row"><button type="button" class="lnk" id="pgu">Primeiros passos</button><button type="button" class="lnk" id="ptr">Primeiro salário</button><a class="lnk la" href="mailto:mayckmitoficial@gmail.com">Falar por e-mail</a></div>
 <div style="margin-top:18px;max-width:420px"><p style="margin:0 0 6px"><button type="button" class="ap" id="pse" hidden>Trocar ou criar senha</button></p><button type="button" class="ap" id="pdel" hidden>Apagar minha conta</button><div id="pdz" hidden><p>Isso apaga sua conta aqui e tudo que você registrou. Não dá para desfazer.</p><div class="row" style="margin-top:10px"><button type="button" class="lnk" id="pdn">Cancelar</button><button type="button" class="lnk" id="pds" style="color:var(--err);border-color:var(--err)">Apagar tudo</button></div></div><p class="err" id="pde" role="alert"></p></div></div></section>
 </main>
 <main id="trab" class="b" hidden><section class="band"><div class="in"><button type="button" class="vol" data-pag><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button><h1>Trabalhista</h1>
@@ -456,12 +488,15 @@
 <div id="dno"><p class="big2">Em preparação</p><p style="margin-top:6px">O APK ainda não foi lançado. Quando sair, o botão para baixar aparece aqui.</p></div></div>
 <div class="bx2"><div><h2 style="margin:34px 0 14px">Como instalar</h2><ol class="pss"><li>Toque em "Baixar APK" e espere o download terminar.</li><li>Abra o arquivo. Se o Android pedir, permita a instalação por este navegador.</li><li>Toque em "Instalar" e depois em "Abrir".</li><li>Entre com sua conta do Google.</li></ol>
 <p class="note">Baixe só por esta página. Funciona no Android 8 ou mais novo.</p></div>
-<div><h2 style="margin:34px 0 14px">Como ele se atualiza</h2><p style="max-width:70ch;margin:0">As novidades chegam sozinhas quando você abre o app com internet. Se ele estiver aberto, aparece o aviso "Atualização disponível". Em casos raros, quando o próprio aplicativo mudar, o aviso pede para baixar o APK novo.</p>
+<div><h2 style="margin:34px 0 14px">No iPhone</h2><ol class="pss"><li>Abra rendario.vercel.app no Safari.</li><li>Toque em Compartilhar, o quadrado com a seta para cima.</li><li>Role a lista e toque em "Adicionar à Tela de Início".</li><li>Toque em "Adicionar". O Rendário aparece junto dos seus apps.</li></ol>
+<p class="note">Funciona como o site, sem baixar nada. Os avisos no celular e o envio pelo Compartilhar são só do Android.</p>
+<h2 style="margin:34px 0 14px">Como ele se atualiza</h2><p style="max-width:70ch;margin:0">As novidades chegam sozinhas quando você abre o app com internet. Se ele estiver aberto, aparece o aviso "Atualização disponível". Em casos raros, quando o próprio aplicativo mudar, o aviso pede para baixar o APK novo.</p>
 <div id="dnv" hidden><h2 style="margin:34px 0 14px">Novidades da versão <span id="dnn"></span></h2><ul class="pss" id="dnl"></ul></div></div></div>
 </div></section></main>
 <script src="config.js"></script>
 <script src="comprovante.js"></script>
 <script src="extrato.js"></script>
+<script src="b3.js"></script>
 <script src="calculo.js"></script>
 <script src="app.js"></script>
 </body>

@@ -24,6 +24,10 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **Despesas:** gastos, contas do mês e parcelas, com limite por categoria e quanto sobra do salário.
 - **Comprovante vira despesa:** lê PDF, foto ou print no próprio aparelho, sem enviar o arquivo. No Android, funciona pelo Compartilhar do banco.
 - **Extrato do banco:** importa OFX e CSV, com conferência antes de salvar e sem repetir o que já existe.
+- **Planilha da B3:** importa compras, vendas e dividendos dos fundos a partir do Excel da Área do Investidor.
+- **Ações e ETFs:** posição e resultado com o preço que a pessoa informa.
+- **Primeiro salário:** seis passos, que se marcam sozinhos, para organizar o dinheiro desde o começo.
+- **Avisos no Android:** contas, vencimentos, imposto, depósito e lembrete semanal, agendados no próprio aparelho.
 - **Imposto e vencimentos:** estima o imposto na venda de fundos e avisa quando um CDB, LCI ou Tesouro vai vencer.
 - **Contas:** login com Google ou com e-mail e senha. O modo visitante testa tudo sem salvar.
 - Tema claro e escuro, com layout para celular e instalação como app.

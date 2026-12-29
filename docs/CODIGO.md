@@ -71,6 +71,7 @@ flowchart TB
 | `public/calculo.js` | Só as contas, sem nada de tela |
 | `public/comprovante.js` | Transforma o texto do comprovante em valor, data e recebedor |
 | `public/extrato.js` | Lê extrato em OFX e CSV e separa o que é gasto |
+| `public/b3.js` | Abre o Excel da B3 e separa compras, vendas e dividendos |
 | `public/config.js` | Endereços públicos dos serviços e opções ligadas |
 | `public/tema.js` | Aplica o tema antes de a página aparecer |
 | `public/erros.js` | Avisa quando algo quebra, sem dados pessoais |
@@ -83,6 +84,7 @@ flowchart TB
 | `supabase/migrations/` | Mudanças do banco, em ordem |
 | `supabase/emails/` | Textos dos e-mails com código |
 | `android/java/Abertura.java` | Janela do aplicativo e ponte com o Android |
+| `android/java/Avisos.java` | Guarda e mostra os avisos no celular |
 | `testes/` | Testes automáticos |
 | `.github/workflows/` | Testes a cada mudança e geração do APK |
 | `vercel.json` | Cabeçalhos de segurança, cache e tarefa diária |
@@ -160,6 +162,10 @@ Cada lançamento ganha um código calculado a partir da identificação, da data
 
 A pessoa confere a lista antes de salvar. Na conta, os itens vão em lotes de 200, e um erro no meio desfaz tudo.
 
+**Planilha da B3.** Um `.xlsx` é um zip com arquivos XML. `b3.js` abre só o necessário, com o `DecompressionStream` do próprio navegador e um limite de tamanho, sem biblioteca. As colunas são achadas pelo nome. Só fundos imobiliários entram; ações, ETFs e direitos aparecem com o motivo.
+
+**Ações.** O preço é digitado pela pessoa, porque a B3 só permite distribuir cotações com autorização. Elas ficam na lista `guardado`, com o tipo `a`, separadas dos fundos para não entrar no imposto deles.
+
 ### 6. Login
 
 O login conversa direto com o Supabase, sem biblioteca.
@@ -182,7 +188,9 @@ O app é uma `WebView` com o endereço do site. A página pede ações ao Androi
 await NAT('compartilhar', { texto: 'Minha simulação' })
 ```
 
-O lado Java atende uma lista fixa de pedidos: login, agenda, salvar, imprimir, copiar, compartilhar, tema e comprovante recebido. Só o endereço do site consegue usar a ponte.
+O lado Java atende uma lista fixa de pedidos: login, agenda, salvar, imprimir, copiar, compartilhar, tema, comprovante recebido e avisos. Só o endereço do site consegue usar a ponte.
+
+**Avisos.** `listaAvisos()`, em `calculo.js`, monta até 60 avisos a partir dos registros. O Android guarda a lista no aparelho e agenda um alarme por vez, o do próximo. O alarme é aproximado, para não pedir a permissão de alarme exato, e é refeito quando o celular liga. A lista não leva valores em reais e é apagada quando a pessoa sai da conta.
 
 ## Segurança
 
