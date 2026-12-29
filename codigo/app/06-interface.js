@@ -110,11 +110,17 @@ document.querySelectorAll('[data-pag]').forEach(
 );
 /* aviso com desfazer, para toque sem querer */
 let avT;
+// aviso simples, sem o botão Desfazer
+function avisaSo(txt) {
+  avisa(txt, () => {});
+  $('avz').lastElementChild.hidden = true;
+}
 function avisa(txt, volta) {
   const e = $('avz'),
     b = e.lastElementChild;
   clearTimeout(avT);
   b.textContent = 'Desfazer';
+  b.hidden = false;
   e.firstElementChild.textContent = txt;
   e.hidden = false;
   const fim = () => {
