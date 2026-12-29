@@ -757,7 +757,7 @@ $('lx').onclick=$('ilx').onclick=async()=>{const o=STO.config.get('lembrete');if
 function formularios(){const sl=salario();if(sl&&!$('sv').value){sqMeu=true;$('sv').value=num(sl.v);$('su').value=sl.u;$('sq').value=sl.u==='r'?num(sl.q):String(sl.q).replace('.',',')}contaSal();const m=STO.config.get('meta'),l=STO.config.get('lembrete');if(m&&!$('gv').value)$('gv').value=num(+m.v||0);
   $('ldia').value=l?.dia||'5';$('lhora').value=l?.hora||'09:00';if(l&&+l.valor>0&&!$('lval').value)$('lval').value=num(+l.valor); fundos('psel',true); sugere()}
 /* app Android e atualização */
-const VERSAO='1.27.0'; window.VERSAO_APP=VERSAO;
+const VERSAO='1.28.0'; window.VERSAO_APP=VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
 const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let n=0; const fila=new Map();
@@ -1362,7 +1362,7 @@ function modoD(id){const o=STO.despesas.get(id); cpId=''; ded=o?id:null; dcMeu=!
 /* ---------- comprovante: lê no próprio aparelho e vira despesa ----------
    PDF com texto usa o pdf.js; foto, print e PDF escaneado usam o Tesseract. Os dois só são baixados na primeira leitura. */
 const LERD='ler/v1/'; let cpId='', cpFila=null, cpLendo=false, cpOcr=null;
-const cpDiz=(t,b,f)=>{const e=$('cpv');e.hidden=!t;$('cpt').textContent=t||'';$('cpb').hidden=!b;$('cpb').textContent=b||'';$('cpb').onclick=f||null;e.classList.toggle('lendo',!!t&&cpLendo);$('cpa').disabled=cpLendo};
+const cpDiz=(t,b,f)=>{const e=$('cpv');e.hidden=!t;$('cpt').textContent=t||'';$('cpb').hidden=!b;$('cpb').textContent=b||'';$('cpb').onclick=f||null;e.classList.toggle('lendo',!!t&&cpLendo);$('cpa').disabled=$('exa').disabled=cpLendo};
 const carregaScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('rede'))};document.head.append(s)});
 async function lePdf(buf){
   const L=await import('./'+LERD+'pdf.min.mjs'); L.GlobalWorkerOptions.workerSrc=LERD+'pdf.worker.min.mjs'; const d=await L.getDocument({data:buf,isEvalSupported:false}).promise; let t='';
@@ -1384,7 +1384,52 @@ async function leArquivo(a){
   if(typeof a==='string') return a; const h=new Uint8Array(await a.slice(0,5).arrayBuffer()); if(String.fromCharCode(...h)==='%PDF-') return lePdf(await a.arrayBuffer()); if(/^text\//.test(a.type)) return a.text(); return leFoto(a);
 }
 const mesmo=(a,b)=>semAc(a||'').replace(/[^a-z0-9]/g,'')===semAc(b||'').replace(/[^a-z0-9]/g,'');
+/* ---------- extrato: confere e lança vários gastos de uma vez ---------- */
+let exI=[];
+const exTexto=async f=>{if(typeof f==='string')return f;const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}}; // muito banco ainda exporta no formato antigo
+const eExtrato=a=>typeof a!=='string'&&/\.(ofx|csv)$/i.test(a.name||'')||typeof a!=='string'&&/csv|ofx/i.test(a.type||'');
+const exFecha=()=>{exI=[];$('exv').hidden=true;$('exl').innerHTML=$('exn').innerHTML=''};
+async function extrato(f){
+  if(cpLendo||!f||!pronto) return; location.hash='despesas'; exFecha(); cpDiz(''); const D=t=>{cpDiz(t);$('cpv').scrollIntoView({block:'center'})};
+  if(f.size>5e6) return D('Esse arquivo passa de 5 MB. Exporte um período menor.'); let r=null; try{r=lerExtrato(await exTexto(f),perfil?.nome||'')}catch(e){console.warn(e)}
+  if(!r) return D('Não reconheci esse arquivo. No banco, exporte o extrato em OFX ou CSV. Para um comprovante só, use Ler comprovante.');
+  const lim=hoje(), T=[...STO.despesas.values()], usados=new Set(), cps=new Set(T.map(d=>d.cp).filter(Boolean)), nomes=new Map([...T].sort(datasDesc).reverse().filter(d=>d.n).map(d=>[semAc(d.n),d.c]));
+  exI=r.itens.filter(i=>i.data<=lim&&i.data.slice(0,7)>=dMin).slice(0,1500).map(i=>{const m=i.data.slice(0,7), c=nomes.get(semAc(i.n))||palpite(i.n+' '+i.desc); let fora=i.fora, paga='';
+    if(cps.has(i.id)) fora='Já importado'; else if(!fora){
+      const x=T.find(d=>!usados.has(d.id)&&d.rep==='n'&&d.data===i.data&&Math.abs(d.v-i.v)<.005); if(x){usados.add(x.id);fora=`Já registrado: ${nomeD(x)}`}
+      else{const y=T.map(d=>despesaNoMes(d,m)).find(d=>d&&d.rep!=='n'&&!usados.has(d.id+m)&&Math.abs(d.v-i.v)<.005&&(mesmo(d.n,i.n)||c!=='out'&&d.c===c)); if(y){usados.add(y.id+m);if(y.pg.includes(m))fora=`Conta já paga: ${nomeD(y)}`;else paga=y.id}}}
+    return {...i,c,fora,paga,ok:!fora}});
+  if(!exI.length) return D(r.entrou?'Esse extrato só tem dinheiro que entrou. Nada virou despesa.':'Não achei nenhum gasto nesse arquivo.');
+  exMostra(); $('exv').hidden=false; $('exo').open=!exI.some(i=>i.ok); $('exh').focus({preventScroll:true}); $('exv').scrollIntoView({block:'start'});
+}
+function exMostra(){
+  const O=Object.entries(CATS), li=(i,k)=>`<div class="exi${i.ok?'':' nao'}" data-k="${k}"><input type="checkbox" id="ex${k}"${i.ok?' checked':''}><label for="ex${k}"><b>${esc(i.n)}</b></label><b>${brl(i.v)}</b><small>${dia2(i.data)}${i.paga?', marca a conta do mês como paga':i.fora?', '+esc(i.fora):''}</small>${i.paga?'':`<select aria-label="Categoria de ${esc(i.n)}">${O.map(([c,n])=>`<option value="${c}"${c===i.c?' selected':''}>${n}</option>`).join('')}</select>`}</div>`;
+  $('exl').innerHTML=exI.map((i,k)=>i.fora?'':li(i,k)).join(''); const F=exI.filter(i=>i.fora); $('exn').innerHTML=exI.map((i,k)=>i.fora?li(i,k):'').join(''); $('exo').hidden=!F.length; $('exs').textContent=`Não entram: ${F.length}`; exSoma();
+}
+function exSoma(){const S=exI.filter(i=>i.ok), n=S.length, d=exI.map(i=>i.data).sort(); $('exr').innerHTML=`De ${dia2(d[0])} a ${dia2(d.at(-1))}. <strong>${n} ${n===1?'gasto':'gastos'}, ${brl(soma(S,i=>i.v))}</strong>.`; $('exg').textContent=n?`Adicionar ${n} ${n===1?'despesa':'despesas'}`:'Nada marcado'; $('exg').disabled=!n}
+$('exv').addEventListener('change',e=>{const k=e.target.closest('[data-k]')?.dataset.k,i=exI[k];if(!i)return;if(e.target.type==='checkbox'){i.ok=e.target.checked;e.target.closest('.exi').classList.toggle('nao',!i.ok);exSoma()}
+  else{const c=e.target.value;i.c=c;exI.forEach((x,j)=>{if(j!=k&&!x.mudou&&mesmo(x.n,i.n)){x.c=c;const s=document.querySelector(`.exi[data-k="${j}"] select`);if(s)s.value=c}});i.mudou=true}}); // mesma loja, mesma categoria
+$('exa').onclick=()=>$('exf').click(); $('exf').onchange=e=>{const f=e.target.files[0];e.target.value='';extrato(f)}; $('exc').onclick=()=>{exFecha();$('exa').focus()};
+// Grava ou apaga vários itens de uma vez. Na conta, em lotes, para não fazer um pedido por item.
+async function gravaVarios(k,L){
+  if(COLS&&ses){const dono=ses.id;for(let i=0;i<L.length;i+=200){const p=L.slice(i,i+200);await nv('POST','registros?on_conflict=user_id,lista,id',p.map(([id,d])=>({lista:k,id,dados:d,atualizado_em:new Date().toISOString()})),'resolution=merge-duplicates,return=minimal');if(ses?.id!==dono)throw Error('outra conta');p.forEach(([id,d])=>BRUTO[k].set(id,d))}enche(k,[...BRUTO[k]]);carteira();return}
+  if(COLS){for(const [id,d] of L)await COLS[k].doc(id).set(d);return} L.forEach(([id,d])=>loc(k)[id]=d);save();doLocal();carteira();
+}
+async function apagaVarios(k,I){
+  if(COLS&&ses){const dono=ses.id;for(let i=0;i<I.length;i+=100){const p=I.slice(i,i+100);await nv('DELETE',`registros?lista=eq.${k}&id=in.(${p.map(encodeURIComponent).join(',')})`);if(ses?.id!==dono)throw Error('outra conta');p.forEach(x=>BRUTO[k].delete(x))}enche(k,[...BRUTO[k]]);carteira();return}
+  if(COLS){for(const x of I)await COLS[k].doc(x).delete();return} I.forEach(x=>delete loc(k)[x]);save();doLocal();carteira();
+}
+$('exg').onclick=async()=>{
+  const S=exI.filter(i=>i.ok); if(!S.length||!pronto) return; const novas=S.filter(i=>!i.paga).map(i=>[novoId(),{n:i.n,v:i.v,data:i.data,c:i.c,rep:'n',cp:i.id,pg:[]}]), velhas=new Map(), pagas=new Map(); $('exe').textContent='';
+  for(const i of S.filter(i=>i.paga)){const {id:_,...o}=STO.despesas.get(i.paga)||{};if(!o.v)continue;if(!velhas.has(i.paga))velhas.set(i.paga,o);const a=pagas.get(i.paga)||o;pagas.set(i.paga,{...a,pg:[...a.pg,i.data.slice(0,7)].sort().slice(-300)})}
+  $('exg').disabled=true; $('exg').textContent='Salvando…'; const ids=novas.map(x=>x[0]), volta=async()=>{await apagaVarios('despesas',ids);if(velhas.size)await gravaVarios('despesas',[...velhas])};
+  try{
+    await gravaVarios('despesas',[...novas,...pagas]); const ms=S.map(i=>i.data.slice(0,7)), n=S.length; dM=ms.sort((a,b)=>ms.filter(x=>x===b).length-ms.filter(x=>x===a).length||(a<b?1:-1))[0]; dCat=''; exFecha(); despesas();
+    cpDiz(`${n} ${n===1?'gasto entrou':'gastos entraram'} nas suas despesas, ${brl(soma(S,i=>i.v))} no total.`); $('cpv').scrollIntoView({block:'center'}); avisa('Extrato importado.',async()=>{await volta();cpDiz('')});
+  }catch{try{await volta()}catch{} $('exe').textContent='Não consegui salvar tudo, então nada foi adicionado. Tente de novo.'; exSoma()}
+};
 async function comprovante(a){
+  if(eExtrato(a)||a&&/^\s*(OFXHEADER|<\?xml|<\?OFX|<OFX)/i.test(typeof a==='string'?a:await a.slice(0,60).text().catch(()=>''))) return extrato(a);
   if(cpLendo||!a) return; location.hash='despesas'; if(!NV) return cpDiz('Esta é a cópia de teste. A leitura de comprovante funciona no site e no app.');
   if(typeof a!=='string'&&a.size>15e6) return cpDiz('Esse arquivo passa de 15 MB. Envie um print do comprovante.');
   cpLendo=true; cpDiz('Lendo o comprovante… A primeira vez demora um pouco mais.'); setTimeout(()=>$('cpv').scrollIntoView({block:'center'}),80); let r;
@@ -1417,7 +1462,7 @@ $('cpa').onclick=()=>$('cpf').click(); $('cpf').onchange=e=>{const f=e.target.fi
 function cpVez(){if(!cpFila||!pronto||!$('ent').hidden||!$('guia').hidden)return;const a=cpFila;cpFila=null;setTimeout(()=>comprovante(a),0)}
 async function cpChegou(){
   if(NAT){const r=await NAT('recebido');if(r.dados)cpFila=new Blob([Uint8Array.from(atob(r.dados),x=>x.charCodeAt(0))],{type:r.mime||''});else if(r.texto)cpFila=r.texto;else if(r.grande)cpDiz('Esse arquivo passa de 15 MB. Envie um print do comprovante.')}
-  else if(/[?&]recebido=/.test(location.search)){history.replaceState(null,'',location.pathname+'#despesas');try{const c=await caches.open('recebido'),x=await c.match('recebido');await caches.delete('recebido');if(x){const b=await x.blob();cpFila=/^text\//.test(b.type)?await b.text():b}}catch{}}
+  else if(/[?&]recebido=/.test(location.search)){history.replaceState(null,'',location.pathname+'#despesas');try{const c=await caches.open('recebido'),x=await c.match('recebido');await caches.delete('recebido');if(x){const b=await x.blob();cpFila=/^text\/plain/.test(b.type)?await b.text():b}}catch{}}
   cpVez();
 }
 window.chegouArquivo=()=>{cpChegou()};

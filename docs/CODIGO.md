@@ -70,6 +70,7 @@ flowchart TB
 | `public/app.js` | Liga as telas aos dados: login, registros, gráficos, despesas e avisos |
 | `public/calculo.js` | Só as contas, sem nada de tela |
 | `public/comprovante.js` | Transforma o texto do comprovante em valor, data e recebedor |
+| `public/extrato.js` | Lê extrato em OFX e CSV e separa o que é gasto |
 | `public/config.js` | Endereços públicos dos serviços e opções ligadas |
 | `public/tema.js` | Aplica o tema antes de a página aparecer |
 | `public/erros.js` | Avisa quando algo quebra, sem dados pessoais |
@@ -151,7 +152,15 @@ flowchart LR
 - Dinheiro recebido e pagamento recusado não viram despesa.
 - Os leitores somam cerca de 7 MB e só são baixados no primeiro uso.
 
-### 5. Login
+### 5. Extrato do banco
+
+`extrato.js` recebe o texto do arquivo e devolve os gastos. Ele reconhece as colunas pelo nome, aceita valores como `1.234,56` e `1234.56` e lê arquivos antigos com acentos em `windows-1252`.
+
+Cada lançamento ganha um código calculado a partir da identificação, da data e do valor. É ele que impede a mesma linha de entrar duas vezes, mesmo se o arquivo for baixado de novo em outro formato.
+
+A pessoa confere a lista antes de salvar. Na conta, os itens vão em lotes de 200, e um erro no meio desfaz tudo.
+
+### 6. Login
 
 O login conversa direto com o Supabase, sem biblioteca.
 
@@ -159,13 +168,13 @@ O login conversa direto com o Supabase, sem biblioteca.
 - **E-mail e senha:** cadastro e senha nova usam um código de 8 dígitos, digitado na própria tela. Assim não há chave de acesso em links.
 - **Sessão:** a chave curta é renovada sozinha. Sair encerra a sessão no servidor.
 
-### 6. Funções do servidor
+### 7. Funções do servidor
 
 As funções de `api/` só aceitam `GET`, conferem o que recebem e guardam a resposta em cache. Quando uma fonte falha, o site usa o último valor conhecido e mostra a data dele.
 
 Os preços são buscados pelo próprio banco, com `pg_cron`, em seis horários por dia útil. Assim, o número de visitas não aumenta o gasto com a fonte de preços.
 
-### 7. Aplicativo Android
+### 8. Aplicativo Android
 
 O app é uma `WebView` com o endereço do site. A página pede ações ao Android por uma ponte de mensagens:
 
@@ -206,7 +215,7 @@ Os valores de `public/config.js` são públicos por natureza. Eles identificam o
 npm test
 ```
 
-São 50 testes, sem instalar nada além do Node. Eles cobrem juros, impostos, contas trabalhistas, despesas, taxas, preços, dividendos e comprovantes. O GitHub roda todos a cada mudança. Os exemplos usam nomes e valores inventados.
+São 59 testes, sem instalar nada além do Node. Eles cobrem juros, impostos, contas trabalhistas, despesas, taxas, preços, dividendos, comprovantes e extratos. O GitHub roda todos a cada mudança. Os exemplos usam nomes e valores inventados.
 
 ## Como publicar
 

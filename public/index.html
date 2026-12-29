@@ -220,7 +220,10 @@
 <h1>Minha carteira</h1>
 <div class="sub" id="sub"><a href="#carteira">Investimentos</a><a href="#despesas">Despesas</a><a href="#evolucao">Evolução</a><a href="#extrato">Extrato</a></div>
 <div data-g="desp" hidden><div class="mnav"><button type="button" id="dsp-a" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dsp-m" aria-live="polite"></h2><button type="button" id="dsp-d" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-<div class="cpl"><button type="button" id="cpa"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span><b>Ler comprovante</b><small>Envie o PDF, a foto ou o print. A despesa é criada para você.</small></span></button><input type="file" id="cpf" accept="application/pdf,image/*" hidden aria-label="Comprovante em PDF ou foto"></div>
+<div class="cpl"><button type="button" id="cpa"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span><b>Ler comprovante</b><small>Envie o PDF, a foto ou o print. A despesa é criada para você.</small></span></button><button type="button" id="exa"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"/></svg><span><b>Importar extrato</b><small>Lance o mês inteiro de uma vez, com o arquivo OFX ou CSV do banco.</small></span></button><input type="file" id="exf" accept=".ofx,.csv,text/csv,application/x-ofx,text/plain" hidden aria-label="Extrato em OFX ou CSV"><input type="file" id="cpf" accept="application/pdf,image/*" hidden aria-label="Comprovante em PDF ou foto"></div>
+<section id="exv" class="exv" aria-labelledby="exh" hidden><h2 id="exh" tabindex="-1">Conferir extrato</h2><p id="exr"></p><div id="exl"></div>
+<details class="mais" id="exo"><summary id="exs"></summary><p class="hint">Marque o que quiser incluir mesmo assim.</p><div id="exn"></div></details>
+<p class="err" id="exe" role="alert"></p><div class="row"><button type="button" class="go" id="exg"></button><button type="button" class="lnk" id="exc">Cancelar</button></div></section>
 <div id="cpv" class="cpv" role="status" hidden><p id="cpt"></p><button type="button" class="ap" id="cpb" hidden></button></div>
 <div class="cols"><form class="box" id="dspf" novalidate><button type="button" class="vol" data-vol="dspf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
  <h2 id="dsp-h">Registrar despesa</h2>
@@ -458,6 +461,7 @@
 </div></section></main>
 <script src="config.js"></script>
 <script src="comprovante.js"></script>
+<script src="extrato.js"></script>
 <script src="calculo.js"></script>
 <script src="app.js"></script>
 </body>

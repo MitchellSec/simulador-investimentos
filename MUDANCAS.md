@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.28.0
+- Importar extrato: lê OFX e CSV da conta ou da fatura no próprio aparelho, sugere a categoria e mostra tudo antes de salvar
+- O que já foi registrado, dinheiro guardado, estorno, pagamento de fatura e transferência para a própria pessoa ficam de fora, com o motivo
+- Conta do mês que aparece no extrato é marcada como paga; tudo pode ser desfeito de uma vez
+
 ## 1.27.0
 - Comprovante vira despesa: PDF, foto ou print, lido no próprio aparelho, sem enviar o arquivo a ninguém. Na dúvida, abre o formulário preenchido para conferir; repetido, recebido ou recusado não entra
 - App 1.3 e site instalado: o Rendário aparece no Compartilhar do Android

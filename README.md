@@ -23,6 +23,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **PDF e link:** salva ou compartilha a simulação.
 - **Despesas:** gastos, contas do mês e parcelas, com limite por categoria e quanto sobra do salário.
 - **Comprovante vira despesa:** lê PDF, foto ou print no próprio aparelho, sem enviar o arquivo. No Android, funciona pelo Compartilhar do banco.
+- **Extrato do banco:** importa OFX e CSV, com conferência antes de salvar e sem repetir o que já existe.
 - **Imposto e vencimentos:** estima o imposto na venda de fundos e avisa quando um CDB, LCI ou Tesouro vai vencer.
 - **Contas:** login com Google ou com e-mail e senha. O modo visitante testa tudo sem salvar.
 - Tema claro e escuro, com layout para celular e instalação como app.

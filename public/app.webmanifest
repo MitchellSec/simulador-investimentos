@@ -38,7 +38,11 @@
           "name": "arquivo",
           "accept": [
             "application/pdf",
-            "image/*"
+            "image/*",
+            "text/csv",
+            ".csv",
+            ".ofx",
+            "application/x-ofx"
           ]
         }
       ]
