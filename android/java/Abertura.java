@@ -11,11 +11,13 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
@@ -85,7 +87,7 @@ public class Abertura extends Activity {
     private Pedido salvando, agenda, avisos;
     private JSONArray avisosNovos;
     private static final int PERMISSAO_AVISOS = 4;
-    /** Comprovante que chegou pelo Compartilhar, até a página pedir. */
+    /** Arquivo que chegou pelo Compartilhar ou pelo Abrir com, até a página pedir. */
     private Intent comprovante;
     private static final int MAIOR_ARQUIVO = 15 * 1024 * 1024;
 
@@ -104,8 +106,16 @@ public class Abertura extends Activity {
         }
 
         void responde(String campo, String valor, String outro, String mais) {
+            manda(campo, valor, outro, mais, "");
+        }
+
+        void entrega(String campo, String valor, String mime, String nome) {
+            manda(campo, valor, "mime", mime, nome);
+        }
+
+        private void manda(String campo, String valor, String outro, String mais, String nome) {
             try {
-                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).put(outro, mais == null ? "" : mais).toString());
+                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).put(outro, mais == null ? "" : mais).put("nome", nome).toString());
             } catch (JSONException impossivel) {
                 throw new IllegalStateException(impossivel);
             }
@@ -139,7 +149,7 @@ public class Abertura extends Activity {
     }
 
     private boolean guarda(Intent i) {
-        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return false;
+        if (i == null || !(Intent.ACTION_SEND.equals(i.getAction()) || Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null)) return false;
         comprovante = i;
         return true;
     }
@@ -152,7 +162,7 @@ public class Abertura extends Activity {
             p.responde("nada", "1");
             return;
         }
-        Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        Uri u = Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : i.getParcelableExtra(Intent.EXTRA_STREAM);
         if (u == null) {
             String t = i.getStringExtra(Intent.EXTRA_TEXT);
             p.responde("texto", t == null ? "" : t.substring(0, Math.min(t.length(), 20000)));
@@ -164,7 +174,7 @@ public class Abertura extends Activity {
             return;
         }
         new Thread(() -> {
-            String campo = "erro", valor = "não abriu", tipo = "";
+            String campo = "erro", valor = "não abriu", tipo = "", nome = "";
             try (InputStream e = getContentResolver().openInputStream(u); ByteArrayOutputStream s = new ByteArrayOutputStream()) {
                 byte[] b = new byte[65536];
                 int n;
@@ -174,15 +184,25 @@ public class Abertura extends Activity {
                     valor = "1";
                 } else if (s.size() > 0) {
                     tipo = getContentResolver().getType(u);
+                    nome = nomeDe(u);
                     valor = Base64.encodeToString(s.toByteArray(), Base64.NO_WRAP);
                     campo = "dados";
                 }
             } catch (Exception | OutOfMemoryError falhou) {
                 // segue com o erro
             }
-            String c = campo, v = valor, t = tipo;
-            runOnUiThread(() -> p.responde(c, v, "mime", t));
+            String c = campo, v = valor, t = tipo, n = nome;
+            runOnUiThread(() -> p.entrega(c, v, t, n));
         }).start();
+    }
+
+    /** Nome do arquivo, para saber se é OFX ou CSV quando o outro app não informa o tipo. */
+    private String nomeDe(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            return c != null && c.moveToFirst() && c.getString(0) != null ? c.getString(0) : "";
+        } catch (RuntimeException semNome) {
+            return "";
+        }
     }
 
     /** Deixa a página entre a barra de status, a de navegação e o teclado. */

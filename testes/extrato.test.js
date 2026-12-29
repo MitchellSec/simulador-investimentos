@@ -48,3 +48,32 @@ test('duas compras iguais no mesmo dia não viram uma só', () => {
 });
 test('transferência para a própria pessoa fica de fora', () => assert.equal(ler('Data,Valor,Descrição\n05/12/2026,-10.00,Transferência enviada pelo Pix - ANA MARIA LIMA - Banco', 'Ana Lima').itens[0].fora, 'Transferência para você mesmo'));
 test('arquivo que não é extrato', () => { assert.equal(ler('um texto qualquer\ncom linhas'), null); assert.equal(ler(''), null); });
+
+// Extrato do Nubank em PDF, já como texto. Pessoas e valores inventados
+const NU = `Ana Lima CPF •••.111.222-•• Agência 0001 Conta 000000-0
+01 DE DEZEMBRO DE 2026 a 28 DE DEZEMBRO DE 2026 VALORES EM R$
+Saldo inicial 1,49
+Total de entradas +2.016,00
+Total de saídas -1.165,90
+Movimentações
+01 DEZ 2026 Total de entradas + 16,00
+Resgate RDB 16,00
+Total de saídas - 65,90
+Transferência enviada pelo Pix PADARIA PAO QUENTE LTDA - 12.345.678/0001-90 - BANCO X 45,90
+(0197) Agência: 1 Conta: 123-4
+Compra no débito MERCADO BOM 20,00
+Tem alguma dúvida? Mande uma mensagem para nosso time de atendimento
+Extrato gerado dia 28 de dezembro de 2026 às 10:00 1 de 2
+05 DEZ 2026 Total de entradas + 2.000,00
+Transferência recebida pelo Pix EMPRESA - 11.111.111/0001-11 2.000,00
+Total de saídas - 1.100,00
+Transferência enviada pelo Pix Ana Lima - •••.111.222-•• - BANCO Y
+Agência: 1 Conta: 9-9 100,00
+Pagamento de fatura 1.000,00
+Saldo do dia 851,59`;
+test('PDF do Nubank: separa os gastos, ignora entradas e confere com o total', () => {
+  const r = ler(NU, 'Ana Lima');
+  assert.equal(r.falta, 0); assert.equal(r.entrou, 2);
+  assert.equal(JSON.stringify(r.itens.map(i => [i.data, i.v, i.n, i.fora])), JSON.stringify([['2026-12-05', 100, 'Ana Lima', 'Transferência para você mesmo'], ['2026-12-05', 1000, 'Pagamento de fatura', 'Pagamento de fatura'], ['2026-12-01', 45.9, 'Padaria Pao Quente Ltda', ''], ['2026-12-01', 20, 'Mercado Bom', '']]));
+});
+test('PDF do Nubank: avisa quanto faltou se um valor não foi lido', () => assert.equal(ler(NU.replace('MERCADO BOM 20,00', 'MERCADO BOM')).falta, 20));

@@ -24,7 +24,12 @@ async function comprovante(a) {
   setTimeout(() => $('cpv').scrollIntoView({ block: 'center' }), 80);
   let r;
   try {
-    r = lerComprovante(await leArquivo(a), hoje());
+    const t = await leArquivo(a);
+    if (lerExtrato.ePdf(t)) {
+      cpLendo = false;
+      return extrato(t);
+    }
+    r = lerComprovante(t, hoje());
   } catch (e) {
     cpLendo = false;
     console.warn(e);
@@ -131,16 +136,23 @@ $('cpf').onchange = e => {
   comprovante(f);
 };
 // O que chegou pelo Compartilhar espera a pessoa entrar (ou seguir como visitante) e os registros carregarem
+// Arquivo que veio de outro app: planilha do Excel vai para a importação da B3; o resto, para as despesas
+async function abreArquivo(a) {
+  const h = typeof a === 'string' ? '' : await a.slice(0, 4).text().catch(() => '');
+  if (h !== 'PK\x03\x04') return comprovante(a);
+  trocaTipo('f');
+  vaiPara('inv', () => planilhaB3(a));
+}
 function cpVez() {
   if (!cpFila || !pronto || !$('ent').hidden || !$('guia').hidden) return;
   const a = cpFila;
   cpFila = null;
-  setTimeout(() => comprovante(a), 0);
+  setTimeout(() => abreArquivo(a), 0);
 }
 async function cpChegou() {
   if (NAT) {
     const r = await NAT('recebido');
-    if (r.dados) cpFila = new Blob([Uint8Array.from(atob(r.dados), x => x.charCodeAt(0))], { type: r.mime || '' });
+    if (r.dados) cpFila = new File([Uint8Array.from(atob(r.dados), x => x.charCodeAt(0))], String(r.nome || 'arquivo').slice(-80), { type: r.mime || '' });
     else if (r.texto) cpFila = r.texto;
     else if (r.grande) cpDiz('Esse arquivo passa de 15 MB. Envie um print do comprovante.');
   } else if (/[?&]recebido=/.test(location.search)) {
@@ -151,7 +163,8 @@ async function cpChegou() {
       await caches.delete('recebido');
       if (x) {
         const b = await x.blob();
-        cpFila = /^text\/plain/.test(b.type) ? await b.text() : b;
+        const nome = decodeURIComponent(x.headers.get('X-Nome') || '');
+        cpFila = nome ? new File([b], nome, { type: b.type }) : /^text\/plain/.test(b.type) ? await b.text() : b;
       }
     } catch {}
   }

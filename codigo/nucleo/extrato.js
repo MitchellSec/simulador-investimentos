@@ -159,6 +159,62 @@ const lerExtrato = (() => {
     }
     return { cartao: (h.includes('title') && h.includes('amount')) || /fatura/.test(sem(t.slice(0, 400))), l: r };
   }
+  /* Extrato da conta do Nubank em PDF, já como texto. Cada dia traz "Total de entradas" e "Total de saídas":
+     serve para saber o sinal dos valores e para conferir se nada ficou de fora. */
+  const MESES = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
+  const VALOR = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2})';
+  const RODAPE =
+    /^(tem alguma duvida|extrato gerado|metropolitanas|capitais e|ouvidoria|atendimento|caso a solucao|valores em r|saldo |rendimento liquido|movimentac|cpf\b|pagina|\d+ de \d+$|0800|4020|nubank\.com|o saldo liquido|nao nos responsab|asseguramos|nu financeira|nu pagamentos s|cnpj:|agencia \d+ conta \d)/;
+  const COMECO =
+    /^(transferencia|compra|pagamento|aplicacao|resgate|estorno|deposito|debito|credito|recarga|saque|pix|boleto|reembolso|tarifa|iof|rendimento|valor)\b/;
+  function pdf(t) {
+    const L = t.split('\n').map(x => x.replace(/\s+/g, ' ').trim());
+    const total = new RegExp(`^(?:(\\d{1,2}) ([a-z]{3})[a-z]*\\.? (\\d{4}) ?)?(?:total de (entradas|saidas) ?[+-]? ?${VALOR})?$`),
+      item = new RegExp(`^(.*?) ?[+-]? ?${VALOR}$`);
+    const l = [];
+    let dia = null,
+      sinal = 0,
+      atual = null,
+      esperado = 0,
+      lido = 0;
+    const poe = (desc, v) => {
+      atual = { data: dia, v: sinal * v, id: '', desc };
+      l.push(atual);
+      if (sinal < 0) lido += v;
+    };
+    let solta = ''; // descrição que começou em uma linha sem valor
+    for (const x of L) {
+      const s = sem(x).replace(/[−–]/g, '-');
+      let m = s && s.match(total);
+      if (m) {
+        if (m[1]) {
+          dia = valido(m[3], MESES.indexOf(m[2]) + 1, m[1].padStart(2, '0'));
+          sinal = 0;
+        }
+        if (m[4] && dia) {
+          sinal = m[4] === 'saidas' ? -1 : 1;
+          if (sinal < 0) esperado += numero(m[5]);
+        }
+        atual = null;
+        solta = '';
+        continue;
+      }
+      if (!dia || !sinal || !s) continue;
+      if (RODAPE.test(s)) continue;
+      m = x.match(item);
+      if (m && (m[1] || solta)) {
+        poe([solta, m[1]].filter(Boolean).join(' '), numero(m[2]));
+        solta = '';
+      } else if (!m) {
+        if (COMECO.test(s) || solta) solta = (solta + ' ' + x).trim();
+        else if (atual && atual.desc.length < 200) atual.desc += ' ' + x;
+      }
+    }
+    for (const i of l) i.desc = i.desc.replace(OPER_PDF, '$1 - ');
+    return l.length ? { cartao: false, l, falta: Math.round((esperado - lido) * 100) / 100 } : null;
+  }
+  const OPER_PDF =
+    /^(transfer[êe]ncia (?:enviada|recebida)(?: pelo pix)?|compra no (?:d[ée]bito|cr[ée]dito)(?: via nupay)?|pagamento de boleto(?: efetuado)?|d[ée]bito em conta|reembolso recebido pelo pix)\s+(?=[^\s-])/i;
   // tira o tipo da operação, documentos e dados da conta: sobra para quem foi
   const OPER =
     /^(transferencia (enviada|realizada)( pelo pix)?|pix (enviado|enviada|efetuado|realizado|transf(erencia)?|qr ?code|- enviado)|envio (de )?pix|pagamento (de boleto )?(efetuado|realizado)|pagamento( de (boleto|conta|titulo)| com qr ?code| pix)?|compra (no |com |de )?(cartao( de)? )?(debito|credito|cartao)?( via nupay)?|debito automatico|transferencia|ted enviada|ted|doc|boleto( pago)?|pix|compra)( em conta)?$/;
@@ -203,9 +259,10 @@ const lerExtrato = (() => {
     ],
     [/estorno|devolucao|devolvid|reembolso|cancelad/, 'Estorno ou cancelamento'],
   ];
-  return (texto, dono = '') => {
+  const ePdf = t => /total de sa[ií]das/i.test(t) && /\b\d{1,2} (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.? \d{4}\b/i.test(t) && /movimenta[çc][õo]es/i.test(t);
+  const le = (texto, dono = '') => {
     texto = String(texto || '').replace(/^\ufeff/, '');
-    const x = /<OFX>|OFXHEADER|<STMTTRN>/i.test(texto.slice(0, 4000)) ? ofx(texto) : csv(texto);
+    const x = /<OFX>|OFXHEADER|<STMTTRN>/i.test(texto.slice(0, 4000)) ? ofx(texto) : ePdf(texto) ? pdf(texto) : csv(texto);
     if (!x) return null;
     const l = x.l.filter(i => i.data && i.v),
       pos = l.filter(i => i.v > 0).length,
@@ -226,6 +283,7 @@ const lerExtrato = (() => {
     return {
       cartao: x.cartao,
       entrou,
+      falta: x.falta || 0,
       itens: saiu
         .map(i => {
           const s = sem(i.desc),
@@ -239,4 +297,6 @@ const lerExtrato = (() => {
         .sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0)),
     };
   };
+  le.ePdf = ePdf;
+  return le;
 })();

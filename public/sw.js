@@ -10,7 +10,7 @@ self.addEventListener('fetch', e => {
     try {
       const f = await e.request.formData(), a = f.get('arquivo'), t = [f.get('titulo'), f.get('texto')].filter(Boolean).join('\n');
       const c = await caches.open('recebido');
-      if (a && a.size) await c.put('recebido', new Response(a, { headers: { 'Content-Type': a.type || 'application/octet-stream' } }));
+      if (a && a.size) await c.put('recebido', new Response(a, { headers: { 'Content-Type': a.type || 'application/octet-stream', 'X-Nome': encodeURIComponent(String(a.name || '').slice(-80)) } }));
       else if (t) await c.put('recebido', new Response(t, { headers: { 'Content-Type': 'text/plain;charset=utf-8' } }));
     } catch {}
     return Response.redirect('/?recebido=1#despesas', 303);

@@ -34,7 +34,7 @@ async function lePdf(buf) {
   const d = await L.getDocument({ data: buf, isEvalSupported: false }).promise;
   let t = '';
   try {
-    for (let i = 1; i <= Math.min(d.numPages, 3); i++) {
+    for (let i = 1; i <= Math.min(d.numPages, lerExtrato.ePdf(t) ? 80 : 3); i++) {
       const c = await (await d.getPage(i)).getTextContent(),
         l = []; // junta o que está na mesma altura da folha
       for (const x of c.items) {
@@ -107,7 +107,8 @@ async function leArquivo(a) {
 }
 const mesmo = (a, b) => semAc(a || '').replace(/[^a-z0-9]/g, '') === semAc(b || '').replace(/[^a-z0-9]/g, '');
 /* ---------- extrato: confere e lança vários gastos de uma vez ---------- */
-let exI = [];
+let exI = [],
+  exFalta = 0; // quanto faltou ler, quando o arquivo traz o total de saídas
 const exTexto = async f => {
   if (typeof f === 'string') return f;
   const b = await f.arrayBuffer();
@@ -119,7 +120,7 @@ const exTexto = async f => {
 }; // muito banco ainda exporta no formato antigo
 const eExtrato = a =>
   (typeof a !== 'string' && /\.(ofx|csv)$/i.test(a.name || '')) ||
-  (typeof a !== 'string' && /csv|ofx/i.test(a.type || ''));
+  (typeof a !== 'string' && /csv|comma-separated|ofx|qfx/i.test(a.type || ''));
 const exFecha = () => {
   exI = [];
   $('exv').hidden = true;
@@ -143,7 +144,7 @@ async function extrato(f) {
   }
   if (!r)
     return D(
-      'Não reconheci esse arquivo. No banco, exporte o extrato em OFX ou CSV. Para um comprovante só, use Ler comprovante.',
+      'Não reconheci esse arquivo. No banco, exporte o extrato em OFX ou CSV. Em PDF, só leio o extrato da conta do Nubank. Para um comprovante só, use Ler comprovante.',
     );
   const lim = hoje(),
     T = [...STO.despesas.values()],
@@ -194,6 +195,7 @@ async function extrato(f) {
         ? 'Esse extrato só tem dinheiro que entrou. Nada virou despesa.'
         : 'Não achei nenhum gasto nesse arquivo.',
     );
+  exFalta = r.falta;
   exMostra();
   $('exv').hidden = false;
   $('exo').open = !exI.some(i => i.ok);
@@ -216,7 +218,7 @@ function exSoma() {
     n = S.length,
     d = exI.map(i => i.data).sort();
   $('exr').innerHTML =
-    `De ${dia2(d[0])} a ${dia2(d.at(-1))}. <strong>${n} ${n === 1 ? 'gasto' : 'gastos'}, ${brl(soma(S, i => i.v))}</strong>.`;
+    `De ${dia2(d[0])} a ${dia2(d.at(-1))}. <strong>${n} ${n === 1 ? 'gasto' : 'gastos'}, ${brl(soma(S, i => i.v))}</strong>.${Math.abs(exFalta) >= 0.01 ? ` <span class="atr">A soma do que li não bate com o total de saídas do extrato: ${exFalta > 0 ? 'faltam' : 'sobram'} ${brl(Math.abs(exFalta))}. Confira um por um ou use o arquivo OFX ou CSV.</span>` : ''}`;
   $('exg').textContent = n ? `Adicionar ${n} ${n === 1 ? 'despesa' : 'despesas'}` : 'Nada marcado';
   $('exg').disabled = !n;
 }
@@ -245,7 +247,8 @@ $('exa').onclick = () => $('exf').click();
 $('exf').onchange = e => {
   const f = e.target.files[0];
   e.target.value = '';
-  extrato(f);
+  if (f && (/\.pdf$/i.test(f.name) || f.type === 'application/pdf')) abreArquivo(f);
+  else extrato(f);
 };
 $('exc').onclick = () => {
   exFecha();
