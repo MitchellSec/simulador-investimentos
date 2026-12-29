@@ -83,3 +83,15 @@ function rescisao({tipo,motivo,sal,ini,sai,aviso='i',vencidas=0,dep=0,fgts=null,
   return{dias,saldo,anos,dAv,dInd,vAv,av13,d13,avF,fp,fv,t3,multa479,inss,ir,inss13,ir13,falta,ad,bruto,desc,liq:cent(bruto-desc),base,dep8,pMulta,multa,conta,saca:pSaque===.8?cent((base+dep8)*.8+multa):cent(conta*pSaque)}}
 // PJ: quanto separar do que entra para ter o que a CLT daria. Ano CLT = 12 salários + 13º + 1/3 de férias, com FGTS de 8%
 function pjConta({fat,imp,meses=12}){const n=Math.max(0,fat-imp),x=n*meses/((13+1/3)*1.08);return{n:cent(n),x:cent(x),r13:cent(x/meses),rf:cent((x/3+(12-meses)*x)/meses),rg:cent(x*(13+1/3)*.08/meses)}}
+/* ---------- despesas ----------
+   rep: 'n' uma vez, 'm' todo mês (até o mês "ate", se tiver), 'p' parcelada em x vezes. Meses no formato AAAA-MM. */
+const mesNum=m=>+m.slice(0,4)*12+ +m.slice(5,7)-1, mesTxt=n=>`${Math.floor(n/12)}-${String(n%12+1).padStart(2,'0')}`, mesMais=(m,q)=>mesTxt(mesNum(m)+q);
+// A despesa cai neste mês? Devolve a data certa (dia 31 vira o último dia em mês curto) e o número da parcela.
+function despesaNoMes(d,m){
+  const n=mesNum(m)-mesNum(d.data); if(n<0||(d.rep==='p'?n>=d.x:d.rep==='m'?!!d.ate&&m>d.ate:n>0)) return null;
+  const [y,q]=m.split('-').map(Number), dia=Math.min(+d.data.slice(8,10),new Date(Date.UTC(y,q,0)).getUTCDate());
+  return {...d,quando:`${m}-${String(dia).padStart(2,'0')}`,k:n+1};
+}
+const despesasDoMes=(l,m)=>l.map(d=>despesaNoMes(d,m)).filter(Boolean);
+// Soma por categoria, da maior para a menor
+function porCategoria(l){const o={};for(const d of l)o[d.c]=(o[d.c]||0)+d.v;return Object.entries(o).map(([c,v])=>({c,v:Math.round(v*100)/100})).sort((x,y)=>y.v-x.v)}
