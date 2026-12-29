@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.28.2
+- Busca de dividendos aceita os dois formatos de resposta da B3
+
 ## 1.28.1
 - No app e no iPhone instalado, puxar a tela para baixo atualiza os dados sem apagar o que está sendo digitado
 - Servidor em São Paulo, para a busca de dividendos na B3, com o motivo quando ela falha
