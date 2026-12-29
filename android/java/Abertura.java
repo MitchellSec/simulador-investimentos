@@ -7,14 +7,18 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.IntentSender;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.provider.OpenableColumns;
+import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -55,9 +59,12 @@ import com.google.android.gms.common.api.Scope;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
@@ -77,7 +84,12 @@ public class Abertura extends Activity {
     private CredentialManager contas;
     private ValueCallback<Uri[]> escolha;
     private String textoSalvar;
-    private Pedido salvando, agenda;
+    private Pedido salvando, agenda, avisos;
+    private JSONArray avisosNovos;
+    private static final int PERMISSAO_AVISOS = 4;
+    /** Arquivo que chegou pelo Compartilhar ou pelo Abrir com, até a página pedir. */
+    private Intent comprovante;
+    private static final int MAIOR_ARQUIVO = 15 * 1024 * 1024;
 
     /** Um pedido da página, com o caminho para responder. */
     private static final class Pedido {
@@ -90,8 +102,20 @@ public class Abertura extends Activity {
         }
 
         void responde(String campo, String valor) {
+            responde(campo, valor, "mime", "");
+        }
+
+        void responde(String campo, String valor, String outro, String mais) {
+            manda(campo, valor, outro, mais, "");
+        }
+
+        void entrega(String campo, String valor, String mime, String nome) {
+            manda(campo, valor, "mime", mime, nome);
+        }
+
+        private void manda(String campo, String valor, String outro, String mais, String nome) {
             try {
-                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).toString());
+                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).put(outro, mais == null ? "" : mais).put("nome", nome).toString());
             } catch (JSONException impossivel) {
                 throw new IllegalStateException(impossivel);
             }
@@ -104,13 +128,81 @@ public class Abertura extends Activity {
         site = getString(R.string.site);
         contas = CredentialManager.create(this);
         raiz = new FrameLayout(this);
-        raiz.setBackgroundColor(Color.BLACK);
+        raiz.setBackgroundColor(fundo());
         setContentView(raiz);
         margens();
         criaWeb();
         capa = criaCapa();
         raiz.addView(capa);
-        web.loadUrl(getString(R.string.endereco));
+        // Ao girar a tela ou voltar pela lista de recentes, o mesmo envio não entra de novo
+        if (estado == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) guarda(getIntent());
+        String tela = estado == null ? getIntent().getStringExtra("tela") : null, inicio = getString(R.string.endereco);
+        web.loadUrl(tela == null ? inicio : inicio.substring(0, inicio.indexOf('#') + 1) + Avisos.tela(tela));
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        // Toque em um aviso: abre a tela dele. O nome é conferido, então não dá para mandar código por aqui
+        if (i.hasExtra("tela")) web.evaluateJavascript("location.hash='" + Avisos.tela(i.getStringExtra("tela")) + "'", null);
+        if (guarda(i)) web.evaluateJavascript("window.chegouArquivo&&chegouArquivo()", null);
+    }
+
+    private boolean guarda(Intent i) {
+        if (i == null || !(Intent.ACTION_SEND.equals(i.getAction()) || Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null)) return false;
+        comprovante = i;
+        return true;
+    }
+
+    /** Entrega o comprovante para a página uma vez só. O arquivo é lido na memória e não fica guardado. */
+    private void entrega(Pedido p) {
+        Intent i = comprovante;
+        comprovante = null;
+        if (i == null) {
+            p.responde("nada", "1");
+            return;
+        }
+        Uri u = Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : i.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (u == null) {
+            String t = i.getStringExtra(Intent.EXTRA_TEXT);
+            p.responde("texto", t == null ? "" : t.substring(0, Math.min(t.length(), 20000)));
+            return;
+        }
+        // Só arquivos oferecidos por outro app: nunca um caminho direto nem algo do próprio Rendário
+        if (!"content".equals(u.getScheme()) || u.getAuthority() == null || u.getAuthority().startsWith(getPackageName())) {
+            p.responde("erro", "arquivo inválido");
+            return;
+        }
+        new Thread(() -> {
+            String campo = "erro", valor = "não abriu", tipo = "", nome = "";
+            try (InputStream e = getContentResolver().openInputStream(u); ByteArrayOutputStream s = new ByteArrayOutputStream()) {
+                byte[] b = new byte[65536];
+                int n;
+                while (e != null && (n = e.read(b)) > 0 && s.size() <= MAIOR_ARQUIVO) s.write(b, 0, n);
+                if (s.size() > MAIOR_ARQUIVO) {
+                    campo = "grande";
+                    valor = "1";
+                } else if (s.size() > 0) {
+                    tipo = getContentResolver().getType(u);
+                    nome = nomeDe(u);
+                    valor = Base64.encodeToString(s.toByteArray(), Base64.NO_WRAP);
+                    campo = "dados";
+                }
+            } catch (Exception | OutOfMemoryError falhou) {
+                // segue com o erro
+            }
+            String c = campo, v = valor, t = tipo, n = nome;
+            runOnUiThread(() -> p.entrega(c, v, t, n));
+        }).start();
+    }
+
+    /** Nome do arquivo, para saber se é OFX ou CSV quando o outro app não informa o tipo. */
+    private String nomeDe(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            return c != null && c.moveToFirst() && c.getString(0) != null ? c.getString(0) : "";
+        } catch (RuntimeException semNome) {
+            return "";
+        }
     }
 
     /** Deixa a página entre a barra de status, a de navegação e o teclado. */
@@ -126,7 +218,7 @@ public class Abertura extends Activity {
 
     private void criaWeb() {
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
+        web.setBackgroundColor(fundo());
         WebSettings c = web.getSettings();
         c.setJavaScriptEnabled(true);
         c.setDomStorageEnabled(true);
@@ -148,7 +240,7 @@ public class Abertura extends Activity {
 
     private View criaCapa() {
         FrameLayout f = new FrameLayout(this);
-        f.setBackgroundColor(Color.BLACK);
+        f.setBackgroundColor(fundo());
         ImageView marca = new ImageView(this);
         marca.setImageResource(R.drawable.abertura);
         f.addView(marca, new FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER));
@@ -295,12 +387,53 @@ public class Abertura extends Activity {
                     getSystemService(PrintManager.class).print("Rendario", web.createPrintDocumentAdapter("Rendario"), new PrintAttributes.Builder().build());
                     p.responde("ok", "1");
                     break;
+                case "recebido": entrega(p); break;
+                case "avisar": avisar(o.getJSONArray("itens"), o.optBoolean("pedir"), p); break;
+                case "testar":
+                    Avisos.mostra(this, "Avisos ligados", "É assim que o Rendário vai avisar você.", "perfil");
+                    p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
+                    break;
                 case "cor": cor(o.optBoolean("claro")); p.responde("ok", "1"); break;
                 default: p.responde("erro", "pedido desconhecido");
             }
         } catch (JSONException invalido) {
             // mensagem fora do formato: ignora
         }
+    }
+
+    /** Guarda os avisos neste aparelho. A permissão só é pedida quando a pessoa acabou de ligar os avisos. */
+    private void avisar(JSONArray itens, boolean pedir, Pedido p) throws JSONException {
+        if (pedir && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            if (avisos != null) avisos.responde("negado", "1");
+            avisos = p;
+            avisosNovos = itens;
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, PERMISSAO_AVISOS);
+            return;
+        }
+        Avisos.troca(this, itens);
+        p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int pedido, String[] quais, int[] respostas) {
+        super.onRequestPermissionsResult(pedido, quais, respostas);
+        if (pedido != PERMISSAO_AVISOS || avisos == null) return;
+        Pedido p = avisos;
+        JSONArray itens = avisosNovos;
+        avisos = null;
+        avisosNovos = null;
+        try {
+            Avisos.troca(this, itens);
+            p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
+        } catch (JSONException invalido) {
+            p.responde("erro", "lista inválida");
+        }
+    }
+
+    /** Fundo antes de a página abrir: claro ou escuro, como o aparelho. Depois, a página avisa a cor escolhida. */
+    private int fundo() {
+        int modo = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return modo == android.content.res.Configuration.UI_MODE_NIGHT_YES ? Color.BLACK : Color.WHITE;
     }
 
     private void cor(boolean claro) {

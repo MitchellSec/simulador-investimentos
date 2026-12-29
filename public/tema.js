@@ -1,2 +1,1 @@
-// Roda antes da página aparecer, para não piscar o tema errado
-try{if(localStorage.getItem('juros-cor')==='claro')document.documentElement.dataset.cor='claro'}catch{}
+{let e=null;try{e=localStorage.getItem("juros-cor")}catch{}(e?e==="claro":matchMedia("(prefers-color-scheme: light)").matches)&&(document.documentElement.dataset.cor="claro",document.querySelector("meta[name=theme-color]")?.setAttribute("content","#0c5c3c"))}

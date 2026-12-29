@@ -5,21 +5,9 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "br.com.mitchellsec.rendai.teste",
+      "package_name": "br.com.mitchellsec.rendario",
       "sha256_cert_fingerprints": [
-        "4C:BB:ED:83:18:63:34:24:91:E3:FB:F9:3D:D8:B1:BF:E2:25:B3:98:54:5E:67:DA:20:A7:50:70:5F:A8:CB:D2"
-      ]
-    }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "br.com.mitchellsec.rendario.teste",
-      "sha256_cert_fingerprints": [
-        "E0:BD:DF:2B:2A:64:8B:0C:F0:DE:1B:07:4B:DC:1F:AD:88:BB:F6:B6:31:6E:0A:9A:78:CC:BF:DB:C0:3A:DE:48"
+        "3B:07:B3:D9:EB:3A:4F:A9:C6:F6:9F:67:FD:7F:4F:65:5C:84:79:EF:2C:04:F0:33:42:D1:8A:FC:28:6A:A5:55"
       ]
     }
   }

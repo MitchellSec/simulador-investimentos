@@ -1,9 +1,9 @@
 {
   "name": "simulador-investimentos",
-  "version": "1.26.0",
+  "version": "1.28.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test testes/*.test.js" }
+  "scripts": { "juntar": "node codigo/juntar.mjs", "test": "node --test testes/*.test.js" }
 }

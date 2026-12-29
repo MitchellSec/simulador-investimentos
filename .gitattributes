@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.png binary
+*.apk binary
+*.woff2 binary
+*.wasm binary
+*.gz binary
+*.traineddata binary
+*.jar binary
+public/app.js linguist-generated
+public/estilo.css linguist-generated
+public/index.html linguist-generated

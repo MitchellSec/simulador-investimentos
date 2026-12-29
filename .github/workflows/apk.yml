@@ -29,7 +29,7 @@ jobs:
 
   # Botão "Run workflow": gera o APK e coloca no site.
   publicar:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/lancamento')
     runs-on: ubuntu-latest
     concurrency: publicar-apk
     permissions:
@@ -69,6 +69,8 @@ jobs:
         run: |
           set -eo pipefail
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          # Assinatura que o login do Google pede (não é segredo)
+          "$APKSIGNER" verify --print-certs "$RUNNER_TEMP/app.apk" | grep 'SHA-1' | tee -a "$GITHUB_STEP_SUMMARY"
           CERT=$("$APKSIGNER" verify --print-certs "$RUNNER_TEMP/app.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F | sed 's/../&:/g; s/:$//')
           node android/publicar.mjs "$TIPO" "$RUNNER_TEMP/app.apk" "$CERT" | tee -a "$GITHUB_STEP_SUMMARY"
           git config user.name "$GITHUB_ACTOR"

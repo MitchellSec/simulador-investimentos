@@ -1,0 +1,33 @@
+<main id="rf" class="b" hidden>
+<section class="band"><div class="in">
+<h1>CDB e renda fixa</h1><p class="hint" id="txh" style="margin-bottom:22px">Buscando as taxas de hoje…</p>
+<div class="cols">
+<form class="box" id="rff" style="margin-top:0" novalidate>
+  <div><span class="t so" id="rtl">Onde vai investir?</span><div class="seg full rt" role="group" aria-labelledby="rtl"><button type="button" data-rt="cdb">CDB</button><button type="button" data-rt="lci">LCI/LCA</button><button type="button" data-rt="tes">Tesouro</button><button type="button" data-rt="pou">Poupança</button></div></div>
+  <div id="rqb"><label class="t" for="rq">Taxa</label><div class="f"><input id="rq" inputmode="decimal" autocomplete="off"><span>% do CDI</span></div>
+    <div class="row" id="oq" style="margin-top:10px"></div></div>
+  <div class="two"><div><label class="t" for="ri">Valor inicial</label><div class="f"><span>R$</span><input id="ri" inputmode="decimal" autocomplete="off"></div></div>
+  <div><label class="t" for="ra">Aporte mensal</label><div class="f"><span>R$</span><input id="ra" inputmode="decimal" autocomplete="off"></div></div></div>
+  <p class="hint bs" data-bs="ra"></p>
+  <div><label class="t" for="rp">Prazo</label><div class="f"><input id="rp" inputmode="numeric" autocomplete="off"><select id="rpu" aria-label="Unidade do prazo da renda fixa"><option value="a">anos</option><option value="m">meses</option></select></div></div>
+  <details class="mais" id="op4" style="margin-top:0"><summary>Somar o que já tenho<i id="ob4"></i></summary><div class="jt" id="rjb"></div></details>
+  <details class="mais aj" id="aj-r"><summary>Reajuste anual<i id="ajo-r"></i></summary>
+   <div><label class="t" for="ajp-r">Aumentar todo ano</label><div class="f"><input id="ajp-r" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-r"></div>
+   <button type="button" class="lnk add" id="add-r">Adicionar reajuste</button>
+   <p class="err" id="aje-r" role="alert"></p>
+  </details>
+  <p class="err" id="rfe" role="alert"></p>
+</form>
+<div class="res" id="rfr"><p id="rw"></p><p class="num big" id="rt"></p><p class="gain" id="rg" aria-live="polite"></p><div class="figs" id="rff2"></div>
+  <div class="ch"><svg id="rsv" role="img" aria-label="Valor ao fim de cada ano, antes do imposto, dividido em o que já tinha, dinheiro novo e juros."></svg><div id="rtip" class="tip" style="width:230px" hidden></div></div>
+  <p style="margin:20px 0 0"><button type="button" class="lnk" id="rgr">Registrar na carteira</button></p></div>
+</div>
+<details class="mais tab" id="rfd" style="margin-top:28px"><summary>Ver os números em tabela</summary><div class="row" style="margin:6px 0 14px"><div class="seg" role="group" aria-label="Linhas da tabela"><button type="button" data-tv="r" data-v="a">Ano a ano</button><button type="button" data-tv="r" data-v="m">Mês a mês</button></div><button type="button" class="lnk" data-cp="rtb">Copiar tabela</button></div><div class="scroll" tabindex="0" aria-label="Tabela da renda fixa"><table id="rtb"></table></div></details>
+<details class="mais nt"><summary>Como calculamos</summary><p class="note">As taxas ficam iguais às de hoje do começo ao fim. O CDB e o Tesouro Selic já descontam o imposto, e o Tesouro também desconta a custódia de 0,20% ao ano sobre o que passa de R$ 10 mil. A poupança é isenta. LCI e LCA pagam 5% sobre o rendimento do que for aplicado de 2027 em diante (Lei 15.588/2026); o que foi aplicado antes segue isento até vencer. Não é recomendação.</p></details>
+<details class="mais" id="rfx"><summary>Porcentagens e comparações</summary>
+<div id="rfc"><h3 style="margin:6px 0 8px">Comparação</h3><p id="ow" style="margin:0 0 20px;max-width:70ch"></p><div id="ob"></div></div>
+<div id="rfq" style="margin-top:28px"><h3 style="margin:0 0 8px">Por porcentagem do CDI</h3><div class="scroll" tabindex="0" aria-label="Tabela por porcentagem do CDI"><table id="rqt"></table></div></div></details>
+</div></section>
+</main>

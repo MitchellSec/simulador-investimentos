@@ -1,0 +1,84 @@
+<main id="mper" class="b" hidden>
+<section class="band"><div class="in"><button type="button" class="vol" data-pag><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button><h1 id="pfh">Meu perfil</h1>
+<div data-pf=""><div class="qm" id="qmp"><span class="av" id="pav" aria-hidden="true"></span><div><p id="pno"></p><p class="hint" id="pem"></p><a class="ap" id="paf" href="#perfil-editar">Editar perfil</a></div></div>
+<button type="button" class="go" id="ppe" data-ent style="margin-top:16px" hidden>Entrar ou criar conta</button>
+</div>
+<nav data-pf="" id="pfm" aria-label="Partes do perfil"></nav>
+</div></section>
+<section class="band pf" data-pf="editar"><div class="in">
+<div id="fot"><h2>Foto</h2><div class="row"><button type="button" class="lnk" id="fog" hidden>Usar foto do Google</button><button type="button" class="lnk" id="foe">Enviar uma foto</button><button type="button" class="lnk" id="fol">Sem foto</button></div><input type="file" id="foi" accept="image/*" hidden aria-label="Foto do perfil">
+<h3 id="fos">Sugestões</h3><div class="bons" id="fob" role="group" aria-labelledby="fos"></div><p class="err" id="fox" role="alert"></p></div>
+<form class="box" id="edf" novalidate><h2>Nome e idade</h2>
+ <div><label class="t" for="edn">Nome</label><div class="f"><input id="edn" maxlength="40" autocomplete="nickname" placeholder="Como quer ser chamado"></div></div>
+ <div><label class="t" for="edd">Nascimento (opcional)</label><div class="f"><input type="date" id="edd" autocomplete="bday"></div></div>
+ <p class="hint">A foto é salva na hora. O nome aparece no Início, e a idade, no seu perfil. Só você vê.</p>
+ <p class="err" id="ede" role="alert"></p>
+ <div class="row"><button class="go" id="eds">Salvar nome e idade</button></div>
+</form></div></section>
+<section class="band pf" data-pf="salario"><div class="in"><div class="bcab" style="max-width:620px;margin-top:0"><h2 class="rep">Salário</h2><details class="op" id="sop" hidden><summary aria-label="Opções de salário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="slf:sv">Editar</button><button type="button" class="exc" id="sx">Excluir</button></div></details></div>
+<form class="box" id="slf" novalidate style="max-width:620px;margin-top:0"><button type="button" class="vol" data-vol="slf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+ <div class="two"><div><label class="t" for="sv">Salário</label><div class="f"><span>R$</span><input id="sv" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+ <div><label class="t" for="sq">Guardar</label><div class="f"><input id="sq" inputmode="decimal" autocomplete="off" placeholder="10"><select id="su" aria-label="Como guardar"><option value="p">% do salário</option><option value="r">R$ por mês</option></select></div></div></div>
+ <div id="sid" class="vl" hidden><p id="sit"></p><button type="button" class="lnk" id="sib"></button></div>
+ <p id="sr" class="vl" aria-live="polite"></p>
+ <details class="mais" style="margin-top:0"><summary>Como estimamos o ideal</summary><ul class="fx"><li>Até 1 salário mínimo: <strong>10%</strong></li><li>De 1 a 2 salários mínimos: <strong>15%</strong></li><li>Acima de 2 salários mínimos: <strong>20%</strong></li></ul><p class="hint">As porcentagens vêm das regras 60-30-10, 50-35-15 e 50-30-20, comuns em sites de finanças. As faixas de salário são uma estimativa do Rendário. Se 10% pesar, comece com 5%. Se tiver dívida atrasada, pague antes.</p></details>
+ <p class="hint">Use o valor que cai na sua conta. Juros, CDB, Fundos, sua meta e seu lembrete começam com esse valor. Dá para mudar em cada tela.</p>
+ <p class="err" id="se" role="alert"></p><p class="ok" id="sok" role="status" hidden></p>
+ <div class="row"><button class="go">Salvar salário</button></div>
+</form><p id="srs" class="vl"></p><button type="button" class="lnk abre" data-abre="slf" data-t="Mudar salário">Mudar salário</button></div></section>
+<section class="band pf" data-pf="metas"><div class="in"><h2 class="rep">Metas</h2>
+<div id="obj"><div class="bcab" style="max-width:620px;margin-top:0"><h3 class="h3p" style="margin:0">Juntar um valor</h3><details class="op" id="oop" hidden><summary aria-label="Opções de meta"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="of:ov">Editar</button><button type="button" class="exc" id="ox">Excluir</button></div></details></div><div class="cols">
+ <form class="box" id="of" novalidate style="margin-top:0"><button type="button" class="vol" data-vol="of"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+  <div><label class="t" for="on">Nome (opcional)</label><div class="f"><input id="on" maxlength="40" autocomplete="off" placeholder="Moto, viagem, reserva"></div></div>
+  <div class="two"><div><label class="t" for="ov">Valor</label><div class="f"><span>R$</span><input id="ov" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+  <div><label class="t" for="oa">Por mês</label><div class="f"><span>R$</span><input id="oa" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
+  <div><label class="t" for="od">Até (opcional)</label><div class="f"><input type="date" id="od"></div></div>
+  <details class="mais aj" id="aj-o"><summary>Reajuste anual<i id="ajo-o"></i></summary>
+   <div><label class="t" for="ajp-o">Aumentar todo ano</label><div class="f"><input id="ajp-o" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-o"></div>
+   <button type="button" class="lnk add" id="add-o">Adicionar reajuste</button>
+   <p class="err" id="aje-o" role="alert"></p>
+  </details>
+  <p class="err" id="oe" role="alert"></p>
+  <div class="row"><button class="go" id="os">Salvar meta</button></div>
+ </form>
+ <button type="button" class="lnk abre" data-abre="of" data-t="Mudar meta">Mudar meta</button>
+ <div id="or" aria-live="polite"></div>
+</div></div>
+<div id="mrd" style="max-width:620px"> <form class="box" id="gf" novalidate>
+  <div class="bcab" style="margin:0"><h3 class="h3p" style="margin:0">Renda dos fundos</h3><details class="op" id="gop" hidden><summary aria-label="Opções de meta de renda"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="gf:gv">Editar</button><button type="button" class="exc" id="gx">Excluir</button></div></details></div>
+  <div><label class="t" for="gv">Por mês</label><div class="f"><span>R$</span><input id="gv" inputmode="decimal" autocomplete="off" placeholder="100,00"></div></div>
+  <div id="gr" class="vl" hidden><p class="big2" id="gp"></p><div class="bar" style="margin:10px 0"><i id="gb"></i></div><p id="gt"></p></div>
+  <p class="err" id="ge" role="alert"></p>
+  <div class="row"><button class="go">Salvar meta</button></div>
+ </form></div>
+</div></section>
+<section class="band pf" data-pf="lembrete"><div class="in"><div style="max-width:620px"> <form class="box" id="lf" novalidate>
+  <div class="bcab" style="margin:0"><h2 class="rep">Lembrete de depósito</h2><details class="op" id="lop" hidden><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="lx">Excluir</button></div></details></div>
+  <div id="lr" class="vl" hidden><p class="big2" id="lp"></p><p id="lt" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button type="button" class="lnk" id="lok">Já depositei</button></div></div>
+  <div class="two">
+   <div><label class="t" for="ldia">Dia do mês</label><div class="f"><select id="ldia" class="w"></select></div></div>
+   <div><label class="t" for="lhora">Horário</label><div class="f"><input type="time" id="lhora"></div></div>
+  </div>
+  <div><label class="t" for="lval">Valor (opcional)</label><div class="f"><span>R$</span><input id="lval" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+  <p class="err" id="le" role="alert"></p>
+  <div class="row"><button type="button" class="go" id="gin" hidden>Enviar para minha Agenda</button><a class="go" id="lag" target="_blank" rel="noopener">Adicionar à Google Agenda</a><button class="lnk" id="lsv">Salvar só aqui</button></div>
+  <div id="glg" hidden><p><strong>Faça login para usar o lembrete automático</strong></p><p class="hint" style="margin:4px 0 12px">O lembrete vai para a Agenda da conta em que você entrar.</p><div id="glb"><button type="button" class="go" data-ent>Entrar ou criar conta</button></div></div>
+  <div id="goo" hidden><p class="hint" id="gst" role="status"></p><button type="button" class="lnk" id="gout" style="margin-top:10px" hidden>Remover da Agenda</button></div>
+  <p class="hint" id="lhi">A Agenda abre com o lembrete mensal preenchido: é só salvar. Para receber também no Gmail, troque "Notificação" por "E-mail" antes de salvar.</p>
+ </form></div></div></section>
+<section class="band pf" data-pf="avisos" id="avs"><div class="in"><h2 class="rep">Avisos no celular</h2><p class="hint" id="avn" style="max-width:62ch"></p>
+ <form class="box" id="avf" novalidate style="max-width:620px;margin-top:0" hidden><p style="margin:0">Escolha o que quer receber. Os avisos não mostram valores.</p><div class="esc" id="av-l"></div>
+  <p class="hint" id="av-dl" hidden>Para este aviso, escolha o dia em <a href="#perfil-lembrete">Lembrete de depósito</a>.</p>
+  <div class="two"><div><label class="t" for="av-h">Horário</label><div class="f"><input type="time" id="av-h"></div></div><div id="av-sw"><label class="t" for="av-sd">Dia da semana</label><div class="f"><select id="av-sd" class="w"></select></div></div></div>
+  <div class="row"><button class="go" id="av-b">Salvar avisos</button><button type="button" class="lnk" id="av-t" hidden>Ver um exemplo</button></div><p class="hint" id="av-m" role="status"></p>
+  <p class="hint">Valem para este aparelho e podem chegar alguns minutos depois do horário. Depósito usa o horário do lembrete, e o semanal chega às 19:00.</p></form></div></section>
+<section class="band pf" data-pf="dados" id="sd" hidden><div class="in"><h2 class="rep">Seus dados</h2>
+<p class="hint" style="max-width:62ch;margin-bottom:14px">Baixe uma cópia de tudo que você registrou ou traga de volta uma cópia baixada antes.</p>
+<div class="row"><button type="button" class="lnk" id="dx">Baixar meus dados</button><button type="button" class="lnk" id="di">Trazer uma cópia</button></div><input type="file" id="df" accept="application/json,.json" hidden aria-label="Arquivo com a cópia dos dados">
+<p class="hint" id="dm" role="status" style="margin-top:10px"></p></div></section>
+<section class="band pf" data-pf="conta"><div class="in"><h2 class="rep">Ajuda e conta</h2>
+<div class="row"><button type="button" class="lnk" id="pgu">Primeiros passos</button><button type="button" class="lnk" id="ptr">Primeiro salário</button><a class="lnk la" href="mailto:mayckmitoficial@gmail.com">Falar por e-mail</a></div>
+<div style="margin-top:18px;max-width:420px"><p style="margin:0 0 6px"><button type="button" class="ap" id="pse" hidden>Trocar ou criar senha</button></p><button type="button" class="ap" id="pdel" hidden>Apagar minha conta</button><div id="pdz" hidden><p>Isso apaga sua conta aqui e tudo que você registrou. Não dá para desfazer.</p><div class="row" style="margin-top:10px"><button type="button" class="lnk" id="pdn">Cancelar</button><button type="button" class="lnk" id="pds" style="color:var(--err);border-color:var(--err)">Apagar tudo</button></div></div><p class="err" id="pde" role="alert"></p></div></div></section>
+</main>

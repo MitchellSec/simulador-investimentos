@@ -1,5 +1,62 @@
 # Mudanças
 
+## 1.28.0
+- Importar extrato: lê OFX e CSV da conta ou da fatura no próprio aparelho, sugere a categoria e mostra tudo antes de salvar
+- O que já foi registrado, dinheiro guardado, estorno, pagamento de fatura e transferência para a própria pessoa ficam de fora, com o motivo
+- Avisos no celular (app Android 1.4): contas, vencimentos, imposto, depósito e lembrete semanal, cada um com sua chave; começam desligados, ficam no aparelho e não mostram valores
+- Importar planilha da B3: compras, vendas e dividendos dos fundos, com conferência, sem repetir e com desfazer
+- Ações e ETFs na carteira, com o preço informado pela pessoa
+- Trilha Primeiro salário, com seis passos que se marcam sozinhos
+- Downloads: como colocar o Rendário na tela do iPhone
+- Com o app instalado, Downloads sai do menu e as novidades ficam em Sobre
+- Datas no celular: dá para digitar, com as barras automáticas, ou abrir o calendário pelo ícone
+- Editar perfil: foto, nome e data de nascimento (opcional) em uma tela só
+- App 1.4.1: aparece no "Abrir com" e no Compartilhar para PDF, OFX, CSV e Excel
+- Extrato da conta do Nubank em PDF, conferido com o total de saídas
+- Início e Despesas: o que sobra do salário aparece em verde, e o que passa, em vermelho
+- Perfil em menu: salário, metas, lembrete, avisos, dados e conta, cada um na própria tela e com o próprio endereço
+- Código separado por assunto em `codigo/`; o site recebe a versão enxuta, montada por `npm run juntar`
+- Conta do mês que aparece no extrato é marcada como paga; tudo pode ser desfeito de uma vez
+
+## 1.27.0
+- Comprovante vira despesa: PDF, foto ou print, lido no próprio aparelho, sem enviar o arquivo a ninguém. Na dúvida, abre o formulário preenchido para conferir; repetido, recebido ou recusado não entra
+- App 1.3 e site instalado: o Rendário aparece no Compartilhar do Android
+- Despesas: limite por mês em cada categoria, com aviso a partir de 80%
+- CDB, LCI/LCA e Tesouro: vencimento opcional; depois dele o valor para de render, e o Início avisa 30 dias antes
+- Fundos: imposto estimado na venda (20% do lucro), com prejuízo abatido, prazo do DARF e opção de marcar como pago
+- Aviso de visitante em uma linha
+- Cadastro com e-mail e senha ligado, com código enviado por e-mail
+- O site abre na tela de entrar: a pessoa entra na conta ou segue como visitante
+- Tema claro ou escuro conforme o aparelho; o botão de sol e lua continua valendo, e agora também aparece na tela de entrar
+- App 1.2: a janela do Android acompanha o tema do aparelho
+- Tela de entrar nova: caixa fosca sobre gráficos desfocados, com Google, e-mail e senha, cadastro e "Esqueci a senha" por código
+- Sem login dá para testar tudo, com aviso de que os registros somem ao fechar; quem entra leva o que registrou para a conta
+- O nome Rendário, no topo, leva para o Início
+- Botões com animação; Excluir fica vermelho ao passar o mouse
+- Perfil com foto: a da conta do Google, uma enviada pela pessoa ou um dos 8 bonecos do Rendário
+- Minha carteira: nova parte Despesas, ao lado de Investimentos, com gastos avulsos, contas de todo mês e compras parceladas, com 12 categorias
+- Quanto sobra do salário, quanto falta pagar e quanto fica livre depois de guardar
+- Para onde vai o dinheiro, por categoria, maiores gastos e comparação mês a mês
+- Resumo das despesas no Início
+- "Baixar o app" saiu do topo e virou Downloads, no menu do perfil
+- Banco: a lista "despesas" entra na tabela de registros, com as mesmas regras de acesso
+
+## 1.26.1
+- Menu de três pontos com Editar e Excluir em lançamentos, dividendos, resgates, metas, salário e lembrete
+- Lembrete de depósito: agora dá para excluir, no Perfil e no Início; sai também da Google Agenda
+- App Android: a lista dos campos de escolha, que abria transparente, agora tem fundo sólido
+- Navegador: em telas médias, o botão de tema não fica mais em cima de "Baixar"
+- Fundos: o simulador fica no topo, ao lado do resultado; a lista de fundos vem depois, com o atalho "Trocar fundo"
+- Metas: reajuste anual do valor guardado por mês
+- Carteira: a projeção aceita depósito por mês, com reajuste anual
+- LCI e LCA: 5% de imposto no que for aplicado de 2027 em diante (Lei 15.588/2026)
+- Salário mínimo e faixas do INSS vêm do Banco Central e mudam sozinhos todo ano
+- Total da carteira igual em todas as telas (diferença de 1 centavo)
+- Dividendos dos fundos vêm da B3 todo dia, sem custo; fundo novo já vem com o que pagou em 12 meses
+- P/VP acompanha o preço do dia
+- Privacidade e termos revisados: motivo de cada uso dos dados, empresas de fora do Brasil, menores de idade e fontes
+- Removido o APK de teste com o nome antigo
+
 ## 1.26.0
 - Reajuste anual do aporte, em % ou com valor por ano, também em CDB, LCI/LCA, Tesouro, poupança e fundos imobiliários
 

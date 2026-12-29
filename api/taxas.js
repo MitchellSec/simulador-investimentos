@@ -28,6 +28,25 @@ async function cdiPorMes() {
   return Object.fromEntries((await r.json()).map(x => [x.data.split('/').reverse().join('-').slice(0, 7), Number(x.valor)]).filter(([m, v]) => m < atual && v >= 0 && v < 5));
 }
 
+const serieDesde = async (id, nome) => {
+  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('/');
+  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${id}/dados?formato=json&dataInicial=01/01/2026&dataFinal=${hoje}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`${nome}: ${r.status}`);
+  return (await r.json()).map(x => { const [, m, a] = x.data.split('/'); return { a, m, v: Number(x.valor) }; });
+};
+// Salário mínimo de cada ano (série 1619)
+async function minimoPorAno() {
+  const l = (await serieDesde(1619, 'minimo')).filter(x => x.v > 1000 && x.v < 1e4).sort((x, y) => x.a + x.m < y.a + y.m ? -1 : 1);
+  return Object.fromEntries(l.map(x => [x.a, x.v]));
+}
+// INPC acumulado em cada ano fechado, com os 12 meses (série 188). É o que corrige as faixas do INSS.
+async function inpcPorAno() {
+  const anos = {};
+  for (const x of await serieDesde(188, 'inpc')) if (Math.abs(x.v) < 5) (anos[x.a] ??= {})[x.m] = x.v;
+  return Object.fromEntries(Object.entries(anos).filter(([, m]) => Object.keys(m).length === 12)
+    .map(([a, m]) => [a, Math.round((Object.values(m).reduce((t, v) => t * (1 + v / 100), 1) - 1) * 1e4) / 100]));
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).setHeader('Allow', 'GET').json({ erro: 'Use GET' });
   const r = await Promise.allSettled(Object.entries(SERIES).map(([n, s]) => serie(n, s)));
@@ -36,6 +55,6 @@ export default async function handler(req, res) {
   const completo = ok.length === r.length;
   res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${completo ? 12 * 3600 : 900}, stale-while-revalidate=600`);
   if (!completo) return res.status(503).json({ erro: 'O Banco Central não respondeu' });
-  const cdiMes = await cdiPorMes().catch(e => { console.warn(e.message); return undefined; });
-  return res.status(200).json({ consultado: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fonte: 'Banco Central', ...Object.fromEntries(ok), cdiMes });
+  const [cdiMes, minimo, inpcAno] = await Promise.all([cdiPorMes, minimoPorAno, inpcPorAno].map(f => f().catch(e => { console.warn(e.message); return undefined; })));
+  return res.status(200).json({ consultado: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fonte: 'Banco Central', ...Object.fromEntries(ok), cdiMes, minimo, inpcAno });
 }

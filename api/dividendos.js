@@ -1,0 +1,43 @@
+// GET /api/dividendos: rendimentos dos fundos da lista. GET /api/dividendos?t=HGLG11: de qualquer outro fundo.
+// Fonte: dados públicos da B3, sem chave e sem custo. O endereço não tem documentação oficial, então tudo é conferido antes de usar.
+export const LISTA = ['MXRF11', 'GARE11', 'CPTS11', 'VGHF11', 'XPML11', 'VISC11', 'KNCR11'];
+const B3 = 'https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/CompanyCall/GetListedSupplementCompany/';
+const iso = d => /^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null;
+const mes = d => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
+
+// Soma os pagamentos dos últimos 12 meses com data-com. Amortização (devolução de capital) não é rendimento e fica de fora.
+export function resume(resposta, hoje) {
+  const x = Array.isArray(resposta) ? resposta[0] : resposta, isins = {};
+  const todos = (x?.cashDividends || []).map(d => ({ isin: d.isinCode, tipo: String(d.label).trim(), v: Number(String(d.rate).replace(/\./g, '').replace(',', '.')), com: iso(d.lastDatePrior), pag: iso(d.paymentDate) }))
+    .filter(d => d.tipo === 'RENDIMENTO' && d.v > 0 && d.v < 1e4 && d.com && d.com <= hoje);
+  // Recibos de emissões novas têm outro código (ISIN): vale o que mais aparece, que é o da cota
+  todos.forEach(d => { isins[d.isin] = (isins[d.isin] || 0) + 1; });
+  const cota = Object.keys(isins).sort((a, b) => isins[b] - isins[a])[0];
+  const l = todos.filter(d => d.isin === cota).sort((a, b) => a.com < b.com ? 1 : -1);
+  if (!l.length || mes(hoje) - mes(l[0].com) > 6) return null; // sem pagamento recente: melhor não informar
+  const ano = l.filter(d => mes(d.com) > mes(l[0].com) - 12);
+  return { d12: Math.round(ano.reduce((s, d) => s + d.v, 0) * 1e4) / 1e4, ult: l[0].v, com: l[0].com, pag: l[0].pag, meses: new Set(ano.map(d => mes(d.com))).size };
+}
+
+async function busca(t, hoje) {
+  const id = Buffer.from(JSON.stringify({ issuingCompany: t.slice(0, 4), language: 'pt-br' })).toString('base64');
+  const r = await fetch(B3 + id, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; Rendario/1.0; +https://rendario.vercel.app)' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`${t}: ${r.status}`);
+  const f = resume(await r.json(), hoje);
+  if (!f) throw new Error(`${t}: sem rendimentos`);
+  return [t, f];
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') return res.status(405).setHeader('Allow', 'GET').json({ erro: 'Use GET' });
+  const t = req.query?.t;
+  if (t !== undefined && (typeof t !== 'string' || !/^[A-Z]{4}11$/.test(t))) return res.status(400).json({ erro: 'Fundo inválido' });
+  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), pedidos = t ? [t] : LISTA;
+  const r = await Promise.allSettled(pedidos.map(x => busca(x, hoje)));
+  r.filter(x => x.status === 'rejected').forEach(x => console.warn('B3', x.reason.message, x.reason.cause?.code || ''));
+  const ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
+  // Se a B3 falhar, a Vercel continua entregando a última resposta boa por até 30 dias
+  res.setHeader('Cache-Control', ok.length === r.length ? 'public, max-age=0, s-maxage=43200, stale-while-revalidate=604800, stale-if-error=2592000' : 'public, max-age=0, s-maxage=900');
+  if (!ok.length) return res.status(503).json({ erro: 'Rendimentos indisponíveis agora' });
+  return res.status(200).json({ fonte: 'B3', consultado: hoje, fundos: Object.fromEntries(ok) });
+}

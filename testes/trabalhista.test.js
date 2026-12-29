@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const c = vm.runInNewContext(readFileSync(new URL('../public/calculo.js', import.meta.url), 'utf8') + ';({inssDe, irDe, decimo, ferias, rescisao, fgtsAte, pjConta, mesesNoAno, mesesFerias, dUTC})');
+const c = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({inssDe, irDe, decimo, ferias, rescisao, fgtsAte, pjConta, mesesNoAno, mesesFerias, dUTC, poeAnos, usaAno, minimoDe})');
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.011, `${a} deveria ser ${b}`);
 const d = c.dUTC;
 
@@ -47,4 +47,13 @@ test('aviso que passa para o outro ano soma os dois 13º', () => {
 });
 test('PJ: o que separa e o que gasta fecham com o que entra', () => {
   for (const meses of [11, 12]) { const x = c.pjConta({ fat: 5000, imp: 300, meses }); perto((x.x + x.r13 + x.rf + x.rg) / 10, x.n / 10 + 0); }
+});
+
+test('INSS do ano seguinte sai do salário mínimo e do INPC', () => {
+  // Confere a regra com o que já foi publicado: faixas de 2025 x 3,90% = faixas de 2026
+  [[2793.88, 2902.84], [4190.83, 4354.27], [8157.41, 8475.55]].forEach(([a, b]) => perto(Math.round(a * 1.039 * 100) / 100, b));
+  assert.equal(c.usaAno(2027).ano, 2026); assert.equal(c.minimoDe(2027), 1743); assert.equal(c.minimoDe(2030), 1743);
+  c.poeAnos({ 2027: 1743 }, { 2026: 5 });
+  const t = c.usaAno(2027); assert.equal(t.ano, 2027); assert.deepEqual(Array.from(t.inss, x => x[0]), [1743, 3047.98, 4571.98, 8899.33]);
+  perto(c.inssDe(1743), 130.72); assert.equal(c.usaAno(2026).inss[0][0], 1621);
 });

@@ -1,0 +1,17 @@
+# Nunca enviar: chaves, senhas e arquivos locais
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+chave-*/
+android/local.properties
+
+# Gerados na máquina
+node_modules/
+.vercel/
+.gradle/
+android/build/
+.DS_Store
