@@ -220,6 +220,8 @@
 <h1>Minha carteira</h1>
 <div class="sub" id="sub"><a href="#carteira">Investimentos</a><a href="#despesas">Despesas</a><a href="#evolucao">Evolução</a><a href="#extrato">Extrato</a></div>
 <div data-g="desp" hidden><div class="mnav"><button type="button" id="dsp-a" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dsp-m" aria-live="polite"></h2><button type="button" id="dsp-d" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="cpl"><button type="button" class="lnk add" id="cpa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Ler comprovante</button><input type="file" id="cpf" accept="application/pdf,image/*" hidden aria-label="Comprovante em PDF ou foto"></div>
+<div id="cpv" class="cpv" role="status" hidden><p id="cpt"></p><button type="button" class="ap" id="cpb" hidden></button></div>
 <div class="cols"><form class="box" id="dspf" novalidate><button type="button" class="vol" data-vol="dspf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
  <h2 id="dsp-h">Registrar despesa</h2>
  <div class="ln"><label class="t" for="dsp-n">Nome</label><div class="f"><input id="dsp-n" maxlength="40" autocomplete="off" placeholder="Mercado, luz, ônibus"></div></div>
@@ -455,6 +457,7 @@
 <div id="dnv" hidden><h2 style="margin:34px 0 14px">Novidades da versão <span id="dnn"></span></h2><ul class="pss" id="dnl"></ul></div></div></div>
 </div></section></main>
 <script src="config.js"></script>
+<script src="comprovante.js"></script>
 <script src="calculo.js"></script>
 <script src="app.js"></script>
 </body>

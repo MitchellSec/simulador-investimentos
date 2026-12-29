@@ -602,7 +602,7 @@ const ler1={
   guardado:(id,o)=>+o.v>0&&+o.tx>=0&&dataOk(o.data)?{id,tp:tipoDe(o),n:String(o.n||'').slice(0,30),v:+o.v,data:o.data,tx:+o.tx,...(tipoDe(o)!=='p'&&dataOk(o.ven)&&o.ven>o.data?{ven:o.ven}:{}),rs:(Array.isArray(o.rs)?o.rs:[]).filter(x=>+x?.v>0&&dataOk(x.data)).map(x=>({v:+x.v,data:x.data})).sort((a,b)=>a.data<b.data?-1:1)}:null,
   config:(id,o)=>({...o}),
   despesas:(id,o)=>{const rep=['m','p'].includes(o.rep)?o.rep:'n', x=Math.floor(+o.x)||0; if(!(+o.v>0)||!dataOk(o.data)||rep==='p'&&!(x>=2&&x<=420))return null;
-    return {id,n:String(o.n||'').slice(0,40),v:+o.v,data:o.data,c:CATS[o.c]?o.c:'out',rep,...(rep==='p'?{x}:{}),...(rep==='m'&&/^\d{4}-\d{2}$/.test(o.ate)?{ate:o.ate}:{}),pg:(Array.isArray(o.pg)?o.pg:[]).filter(m=>/^\d{4}-\d{2}$/.test(m))}}
+    return {id,n:String(o.n||'').slice(0,40),v:+o.v,data:o.data,c:CATS[o.c]?o.c:'out',rep,...(rep==='p'?{x}:{}),...(rep==='m'&&/^\d{4}-\d{2}$/.test(o.ate)?{ate:o.ate}:{}),...(typeof o.cp==='string'&&/^[\w-]{6,40}$/.test(o.cp)?{cp:o.cp}:{}),pg:(Array.isArray(o.pg)?o.pg:[]).filter(m=>/^\d{4}-\d{2}$/.test(m))}}
 };
 const enche=(k,pares)=>{STO[k]=new Map(pares.map(([id,o])=>[id,ler1[k](id,o||{})]).filter(([,o])=>o))};
 const loc=k=>k==='base'?S.b.cart:(S.b.loc[k]??={});
@@ -793,7 +793,7 @@ async function abreEnt(m='entrar',msg=''){
   if(!gTem()){const b=document.createElement('button');b.type='button';b.className='gbt';gCara(b);b.onclick=()=>{$('ente').textContent='Esta é a cópia de teste. O login funciona no site.'};$('entb').replaceChildren(b);return} if(entCor&&$('entb').firstChild) return; entCor=true;
   try{await gBotao($('entb'),Math.min(364,$('entb').clientWidth||320))}catch(e){entCor=null;$('ente').textContent=e.message}
 }
-function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;if(porta&&!location.hash)location.hash='inicio';porta=false;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('[inert]').forEach(e=>e.inert=false)}
+function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;if(porta&&!location.hash)location.hash='inicio';porta=false;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('[inert]').forEach(e=>e.inert=false);cpVez()}
 const saiEnt=()=>{if(!perfil){semLogin=true;try{sessionStorage.setItem('sem-login','1')}catch{}} fechaEnt();semCamada('ent')};
 $('entx').onclick=$('lgx').onclick=saiEnt; $('ent').onkeydown=e=>{if(e.key==='Escape'&&!porta)saiEnt()};
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-ent]'))abreEnt()});
@@ -949,7 +949,7 @@ function guiaMostra(){
   $('gav').textContent=fim?'Registrar o primeiro':'Continuar'; $('gpu').textContent=fim?'Só olhar por enquanto':'Pular'; $('gut').focus();
 }
 function guiaAbre(){gVolta=document.activeElement;gPasso=0;$('guia').hidden=false;document.querySelectorAll('body>*:not(#guia):not(script)').forEach(e=>e.inert=true);document.documentElement.style.overflow='hidden';guiaMostra()}
-function guiaFecha(){$('guia').hidden=true;document.querySelectorAll('[inert]').forEach(e=>e.inert=false);document.documentElement.style.overflow='';try{localStorage.setItem('rendario-guia','1')}catch{} if(gVolta?.isConnected)gVolta.focus({preventScroll:true})}
+function guiaFecha(){$('guia').hidden=true;document.querySelectorAll('[inert]').forEach(e=>e.inert=false);document.documentElement.style.overflow='';try{localStorage.setItem('rendario-guia','1')}catch{} if(gVolta?.isConnected)gVolta.focus({preventScroll:true});cpVez()}
 function guiaTalvez(){let v=1;try{v=localStorage.getItem('rendario-guia')}catch{} if(!v&&ses&&!ops().length&&!STO.guardado.size&&!STO.proventos.size&&$('jb').hidden)guiaAbre()}
 $('gav').onclick=()=>{if(gPasso<GUIA.length-1){gPasso++;guiaMostra();return} guiaFecha(); trocaTipo('c'); vaiPara('inv',()=>{modoJ(null);abreForm('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true})})};
 $('gpu').onclick=guiaFecha; $('guia').onkeydown=e=>{if(e.key==='Escape')guiaFecha()}; $('pgu').onclick=()=>{abre(false);guiaAbre()};
@@ -1357,12 +1357,74 @@ function ajeitaD(){const r=$('dsp-r').value, d=$('dsp-dt').value, v=ler($('dsp-v
   $('dsp-t').hidden=!T.length; $('dsp-t').textContent=T.join(' ')}
 $('dspf').addEventListener('input',e=>{if(e.target.id==='dsp-c')dcMeu=true;if(e.target.id==='dsp-n'&&!dcMeu)$('dsp-c').value=palpite(e.target.value);$('dsp-e').textContent='';ajeitaD()});
 $('dspf').addEventListener('focusout',e=>{if(e.target.id!=='dsp-v')return;const v=ler(e.target.value);if(v>0)e.target.value=num(v)});
-function modoD(id){const o=STO.despesas.get(id); ded=o?id:null; dcMeu=!!o; $('dsp-h').textContent=o?'Editar despesa':'Registrar despesa'; $('dsp-x2').hidden=!o; $('dsp-e').textContent='';
+function modoD(id){const o=STO.despesas.get(id); cpId=''; ded=o?id:null; dcMeu=!!o; $('dsp-h').textContent=o?'Editar despesa':'Registrar despesa'; $('dsp-x2').hidden=!o; $('dsp-e').textContent='';
   const q=o&&(o.rep==='m'?despesaNoMes(o,dM):null); $('dsp-n').value=o?.n||''; $('dsp-v').value=o?num(o.v):''; $('dsp-dt').value=o?q?.quando||o.data:dM===hoje().slice(0,7)?hoje():dM+'-01'; $('dsp-c').value=o?.c||'out'; $('dsp-r').value=o?.rep||'n'; $('dsp-x').value=o?.x||''; ajeitaD()}
+/* ---------- comprovante: lê no próprio aparelho e vira despesa ----------
+   PDF com texto usa o pdf.js; foto, print e PDF escaneado usam o Tesseract. Os dois só são baixados na primeira leitura. */
+const LERD='ler/v1/'; let cpId='', cpFila=null, cpLendo=false, cpOcr=null;
+const cpDiz=(t,b,f)=>{const e=$('cpv');e.hidden=!t;$('cpt').textContent=t||'';$('cpb').hidden=!b;$('cpb').textContent=b||'';$('cpb').onclick=f||null;e.classList.toggle('lendo',!!t&&cpLendo)};
+const carregaScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('rede'))};document.head.append(s)});
+async function lePdf(buf){
+  const L=await import('./'+LERD+'pdf.min.mjs'); L.GlobalWorkerOptions.workerSrc=LERD+'pdf.worker.min.mjs'; const d=await L.getDocument({data:buf,isEvalSupported:false}).promise; let t='';
+  try{for(let i=1;i<=Math.min(d.numPages,3);i++){const c=await (await d.getPage(i)).getTextContent(), l=[]; // junta o que está na mesma altura da folha
+      for(const x of c.items){if(!x.str?.trim())continue;const y=x.transform[5],g=l.find(g=>Math.abs(g.y-y)<3);g?g.p.push([x.transform[4],x.str]):l.push({y,p:[[x.transform[4],x.str]]})}
+      t+=l.sort((a,b)=>b.y-a.y).map(g=>g.p.sort((a,b)=>a[0]-b[0]).map(p=>p[1]).join(' ')).join('\n')+'\n'}
+    if(t.replace(/\s/g,'').length>=30) return t;
+    const p=await d.getPage(1), v=p.getViewport({scale:1}), w=p.getViewport({scale:Math.min(3,1500/v.width)}), c=document.createElement('canvas'); c.width=w.width;c.height=w.height; await p.render({canvas:c,canvasContext:c.getContext('2d'),viewport:w}).promise; return leFoto(c)}
+  finally{d.destroy?.()}
+}
+// tons de cinza, tamanho bom para leitura e fundo claro (print em tema escuro é invertido)
+async function leFoto(o){
+  const b=o instanceof HTMLCanvasElement?o:await createImageBitmap(o), z=Math.min(3,Math.max(1200/b.width,1),2200/b.width,5000/b.height), c=document.createElement('canvas'), x=c.getContext('2d',{willReadFrequently:true}); c.width=Math.round(b.width*z);c.height=Math.round(b.height*z); x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height), p=d.data; let s=0; for(let i=0;i<p.length;i+=4)s+=p[i]=p[i+1]=p[i+2]=.3*p[i]+.59*p[i+1]+.11*p[i+2]; if(s/(p.length/4)<115)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i]; x.putImageData(d,0,0);
+  if(!window.Tesseract)await carregaScript(LERD+'tesseract.min.js'); const R=new URL(LERD,document.baseURI).href;
+  cpOcr??=Tesseract.createWorker('por',1,{workerPath:R+'worker.min.js',corePath:R+'tesseract-core-simd-lstm.wasm.js',langPath:R.slice(0,-1),workerBlobURL:false}).catch(e=>{cpOcr=null;throw e}); return (await (await cpOcr).recognize(c)).data.text;
+}
+async function leArquivo(a){
+  if(typeof a==='string') return a; const h=new Uint8Array(await a.slice(0,5).arrayBuffer()); if(String.fromCharCode(...h)==='%PDF-') return lePdf(await a.arrayBuffer()); if(/^text\//.test(a.type)) return a.text(); return leFoto(a);
+}
+const mesmo=(a,b)=>semAc(a||'').replace(/[^a-z0-9]/g,'')===semAc(b||'').replace(/[^a-z0-9]/g,'');
+async function comprovante(a){
+  if(cpLendo||!a) return; location.hash='despesas'; if(!NV) return cpDiz('Esta é a cópia de teste. A leitura de comprovante funciona no site e no app.');
+  if(typeof a!=='string'&&a.size>15e6) return cpDiz('Esse arquivo passa de 15 MB. Envie um print do comprovante.');
+  cpLendo=true; cpDiz('Lendo o comprovante… A primeira vez demora um pouco mais.'); setTimeout(()=>$('cpv').scrollIntoView({block:'center'}),80); let r;
+  try{r=lerComprovante(await leArquivo(a),hoje())}catch(e){cpLendo=false;console.warn(e);return cpDiz(e?.name==='PasswordException'?'Esse PDF tem senha. Envie um print do comprovante.':navigator.onLine?'Não consegui abrir esse arquivo. Envie um PDF, uma foto ou um print.':'Para ler o primeiro comprovante, é preciso internet.','Registrar à mão',()=>{cpDiz('');modoD(null);foca('dspf','dsp-n')})}
+  cpLendo=false; const T=[...STO.despesas.values()];
+  if(r.recebido) return cpDiz(`Esse comprovante é de dinheiro que você recebeu${r.v?`, ${brl(r.v)}`:''}. Não virou despesa.`);
+  if(r.falhou) return cpDiz('Esse pagamento parece não ter sido concluído. Não virou despesa.','Registrar mesmo assim',()=>cpForm(r));
+  if(r.id&&T.some(d=>d.cp===r.id)) return cpDiz(`Esse comprovante já está registrado: ${nomeD(T.find(d=>d.cp===r.id))}, ${brl(r.v)}.`);
+  if(!r.v) return cpForm(r,'Não achei o valor nesse comprovante. Preencha o que falta.');
+  const m=(r.data||hoje()).slice(0,7), antes=T.filter(d=>d.n&&mesmo(d.n,r.n)).sort(datasDesc)[0], c=antes?.c||palpite(r.n);
+  if(r.data&&T.some(d=>d.rep==='n'&&d.data===r.data&&Math.abs(d.v-r.v)<.005&&(mesmo(d.n,r.n)||!d.cp))) return cpForm(r,'Já existe uma despesa com esse valor nesse dia. Confira antes de salvar.',c);
+  if(r.agendado) return cpForm(r,'Esse pagamento está agendado. Confira a data antes de salvar.',c); if(r.proprio) return cpForm(r,'Parece uma transferência entre contas suas. Só salve se for mesmo um gasto.',c);
+  if(!r.certo) return cpForm(r,`Confira antes de salvar. ${!r.data?'Não achei a data.':!r.n?'Não achei para quem foi.':'Há mais de um valor no comprovante.'}`,c);
+  // conta do mês que já estava esperando esse pagamento: só marca como paga
+  const L=despesasDoMes(T,m).filter(d=>(d.rep!=='n')&&!d.pg.includes(m)&&Math.abs(d.v-r.v)<.005), conta=L.find(d=>mesmo(d.n,r.n))||(L.length===1&&c!=='out'&&L[0].c===c?L[0]:null);
+  dM=m; dCat='';
+  try{
+    if(conta){const o=STO.despesas.get(conta.id);await grava('despesas',o.id,{...o,pg:[...o.pg,m].sort().slice(-300)});despesas();cpDiz(`${nomeD(o)}, ${brl(o.v)}: a conta de ${nomeMes(m)} foi marcada como paga.`);avisa('Conta marcada como paga.',async()=>{await grava('despesas',o.id,o);cpDiz('')});return}
+    const id=novoId(); await grava('despesas',id,{n:r.n,v:r.v,data:r.data,c,rep:'n',...(r.id?{cp:r.id}:{}),pg:[]}); modoD(null); despesas();
+    const lc=LIM()[c], g=porCategoria(deM(m)).find(x=>x.c===c)?.v||0;
+    cpDiz(`Despesa salva: ${r.n}, ${brl(r.v)}, ${dia2(r.data)}, em ${CATS[c]}.${lc&&estadoLimite(g,lc)==='passou'?` ${CATS[c]} passou do limite em ${brl(g-lc)}.`:''}`,'Editar',()=>{cpDiz('');modoD(id);foca('dspf','dsp-n')}); avisa('Despesa salva pelo comprovante.',async()=>{await apaga('despesas',id);cpDiz('')});
+  }catch{cpForm(r,'Não consegui salvar. Confira e tente de novo.',c)}
+}
+// Preenche o formulário com o que foi lido, para a pessoa conferir
+function cpForm(r,t,c){
+  dM=(r.data||hoje()).slice(0,7); despesas(); modoD(null); cpId=r.id||''; $('dsp-n').value=r.n; $('dsp-v').value=r.v?num(r.v):''; $('dsp-dt').value=r.data||hoje(); $('dsp-c').value=c||palpite(r.n); ajeitaD(); cpDiz(t||''); foca('dspf',r.v?r.n?'dsp-dt':'dsp-n':'dsp-v'); if(t)$('cpv').scrollIntoView({block:'start'});
+}
+$('cpa').onclick=()=>$('cpf').click(); $('cpf').onchange=e=>{const f=e.target.files[0];e.target.value='';comprovante(f)};
+// O que chegou pelo Compartilhar espera a pessoa entrar (ou seguir como visitante) e os registros carregarem
+function cpVez(){if(!cpFila||!pronto||!$('ent').hidden||!$('guia').hidden)return;const a=cpFila;cpFila=null;setTimeout(()=>comprovante(a),0)}
+async function cpChegou(){
+  if(NAT){const r=await NAT('recebido');if(r.dados)cpFila=new Blob([Uint8Array.from(atob(r.dados),x=>x.charCodeAt(0))],{type:r.mime||''});else if(r.texto)cpFila=r.texto;else if(r.grande)cpDiz('Esse arquivo passa de 15 MB. Envie um print do comprovante.')}
+  else if(/[?&]recebido=/.test(location.search)){history.replaceState(null,'',location.pathname+'#despesas');try{const c=await caches.open('recebido'),x=await c.match('recebido');await caches.delete('recebido');if(x){const b=await x.blob();cpFila=/^text\//.test(b.type)?await b.text():b}}catch{}}
+  cpVez();
+}
+window.chegouArquivo=()=>{cpChegou()};
 $('dsp-c').value='out'; $('dsp-x2').onclick=()=>{modoD(null);fechaForm('dspf')};
 $('dspf').addEventListener('submit',async e=>{e.preventDefault();if(!pronto)return;const n=$('dsp-n').value.trim(),v=ler($('dsp-v').value),d=$('dsp-dt').value,rep=$('dsp-r').value,x=+$('dsp-x').value,E=t=>$('dsp-e').textContent=t;
   if(!(v>0)||v>1e8) return E('Informe o valor, como 50,00.'); if(!dataOk(d)||d.slice(0,7)<dMin||d.slice(0,7)>dMax()) return E('Confira a data: de 2020 até 2 anos à frente.'); if(rep==='p'&&!(Number.isInteger(x)&&x>=2&&x<=420)) return E('Informe quantas parcelas, a partir de 2.');
-  const id=ded, o=STO.despesas.get(id), m=d.slice(0,7), nova={n,v,data:d,c:$('dsp-c').value,rep,...(rep==='p'?{x}:{}),...(rep==='m'&&o?.ate>=m?{ate:o.ate}:{}),pg:(o?.pg||[]).filter(p=>p>=m)}, corta=o?.rep==='m'&&m>o.data.slice(0,7);
+  const id=ded, o=STO.despesas.get(id), m=d.slice(0,7), nova={n,v,data:d,c:$('dsp-c').value,rep,...(rep==='p'?{x}:{}),...(rep==='m'&&o?.ate>=m?{ate:o.ate}:{}),...(o?.cp?{cp:o.cp}:!o&&cpId?{cp:cpId}:{}),pg:(o?.pg||[]).filter(p=>p>=m)}, corta=o?.rep==='m'&&m>o.data.slice(0,7);
   E('');$('dsp-s').disabled=true; const nid=o&&!corta?id:novoId();
   try{await grava('despesas',nid,nova);
     if(corta) try{await grava('despesas',id,{...o,ate:o.ate&&o.ate<prevM(m)?o.ate:prevM(m),pg:o.pg.filter(p=>p<m)})}catch(x){await apaga('despesas',nid);throw x}
@@ -1429,7 +1491,7 @@ function historico(){
   $('mfl').innerHTML=F.length>2?F.map(([k,n])=>`<button type="button" class="lnk" data-mf="${k}" aria-pressed="${k===f}">${n}</button>`).join(''):'';
   const l=movs(f,btn), n=tudo?l.length:12;
   $('hl').innerHTML=l.length?l.slice(0,n).map(linhaMov).join(''):pronto?'<p class="vz">Nada registrado aqui ainda. O que você registrar aparece da data mais nova para a mais antiga.</p>':'';
-  dobra(); inicio(); resumoAno(); impostoTela();
+  dobra(); inicio(); resumoAno(); impostoTela(); cpVez();
   $('hm').hidden=l.length<=12; $('hm').textContent=tudo?'Mostrar menos':'Mostrar tudo';
 }
 $('hm').onclick=()=>{tudo=!tudo;carteira()};
@@ -1518,7 +1580,7 @@ function start(d){let o=d&&(d.cen||d.ini!=null)?d:null;if(!o)try{o=JSON.parse(lo
   if(o?.antes&&Array.isArray(o.antes.cen)&&o.antes.cen.length)S.antes={cen:o.antes.cen.slice(0,2).map(limpar),cur:o.antes.cur?1:0};
   abreLink();avisoLink();$('pdf').hidden=$('shr').hidden=!gTem();
   if(S.b.pc&&!S.b.rf)S.b.rf={...RF0,cdb:S.b.pc.cdb||'110',lci:S.b.pc.lci||'90'}; delete S.b.pc; rfCampos();
-  fill();aba();cotacoes();ligar();taxas();versoes();if(S.b.cd){$('cq').value=S.b.cd.q||'';$('cv').value=S.b.cd.v||''}const ro=new ResizeObserver(draw);ro.observe($('svg'));new ResizeObserver(projecao).observe($('hsv'));new ResizeObserver(evolucao).observe($('esv'));new ResizeObserver(()=>rendeu()).observe($('gsv'));new ResizeObserver(()=>despesas()).observe($('dsp-sv'));new ResizeObserver(()=>{if(TX)rendaFixa()}).observe($('rsv'))}
+  fill();aba();cotacoes();ligar();taxas();versoes();cpChegou();if(S.b.cd){$('cq').value=S.b.cd.q||'';$('cv').value=S.b.cd.v||''}const ro=new ResizeObserver(draw);ro.observe($('svg'));new ResizeObserver(projecao).observe($('hsv'));new ResizeObserver(evolucao).observe($('esv'));new ResizeObserver(()=>rendeu()).observe($('gsv'));new ResizeObserver(()=>despesas()).observe($('dsp-sv'));new ResizeObserver(()=>{if(TX)rendaFixa()}).observe($('rsv'))}
 /* ---------- lista dos campos de escolha no Android ----------
    A lista do sistema pode abrir transparente dentro do aplicativo, então a página desenha a própria. */
 if(NAT||APP||/Android/.test(navigator.userAgent)){

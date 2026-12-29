@@ -1,6 +1,8 @@
 # Mudanças
 
 ## 1.27.0
+- Comprovante vira despesa: PDF, foto ou print, lido no próprio aparelho, sem enviar o arquivo a ninguém. Na dúvida, abre o formulário preenchido para conferir; repetido, recebido ou recusado não entra
+- App 1.3 e site instalado: o Rendário aparece no Compartilhar do Android
 - Despesas: limite por mês em cada categoria, com aviso a partir de 80%
 - CDB, LCI/LCA e Tesouro: vencimento opcional; depois dele o valor para de render, e o Início avisa 30 dias antes
 - Fundos: imposto estimado na venda (20% do lucro), com prejuízo abatido, prazo do DARF e opção de marcar como pago

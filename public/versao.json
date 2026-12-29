@@ -1,6 +1,7 @@
 {
  "site": "1.27.0",
  "novidades": [
+  "Compartilhe o comprovante de pagamento com o Rendário e a despesa é criada sozinha",
   "Limite por categoria nas Despesas, com aviso quando você chega perto",
   "Vencimento de CDB, LCI, LCA e Tesouro, com aviso no Início 30 dias antes",
   "Imposto na venda de fundos calculado mês a mês, no Extrato",

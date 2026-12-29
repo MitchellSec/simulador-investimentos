@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -58,6 +59,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
@@ -78,6 +81,9 @@ public class Abertura extends Activity {
     private ValueCallback<Uri[]> escolha;
     private String textoSalvar;
     private Pedido salvando, agenda;
+    /** Comprovante que chegou pelo Compartilhar, até a página pedir. */
+    private Intent comprovante;
+    private static final int MAIOR_ARQUIVO = 15 * 1024 * 1024;
 
     /** Um pedido da página, com o caminho para responder. */
     private static final class Pedido {
@@ -90,8 +96,12 @@ public class Abertura extends Activity {
         }
 
         void responde(String campo, String valor) {
+            responde(campo, valor, "mime", "");
+        }
+
+        void responde(String campo, String valor, String outro, String mais) {
             try {
-                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).toString());
+                volta.postMessage(new JSONObject().put("id", id).put(campo, valor == null ? "" : valor).put(outro, mais == null ? "" : mais).toString());
             } catch (JSONException impossivel) {
                 throw new IllegalStateException(impossivel);
             }
@@ -110,7 +120,62 @@ public class Abertura extends Activity {
         criaWeb();
         capa = criaCapa();
         raiz.addView(capa);
+        // Ao girar a tela ou voltar pela lista de recentes, o mesmo envio não entra de novo
+        if (estado == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) guarda(getIntent());
         web.loadUrl(getString(R.string.endereco));
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (guarda(i)) web.evaluateJavascript("window.chegouArquivo&&chegouArquivo()", null);
+    }
+
+    private boolean guarda(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return false;
+        comprovante = i;
+        return true;
+    }
+
+    /** Entrega o comprovante para a página uma vez só. O arquivo é lido na memória e não fica guardado. */
+    private void entrega(Pedido p) {
+        Intent i = comprovante;
+        comprovante = null;
+        if (i == null) {
+            p.responde("nada", "1");
+            return;
+        }
+        Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (u == null) {
+            String t = i.getStringExtra(Intent.EXTRA_TEXT);
+            p.responde("texto", t == null ? "" : t.substring(0, Math.min(t.length(), 20000)));
+            return;
+        }
+        // Só arquivos oferecidos por outro app: nunca um caminho direto nem algo do próprio Rendário
+        if (!"content".equals(u.getScheme()) || u.getAuthority() == null || u.getAuthority().startsWith(getPackageName())) {
+            p.responde("erro", "arquivo inválido");
+            return;
+        }
+        new Thread(() -> {
+            String campo = "erro", valor = "não abriu", tipo = "";
+            try (InputStream e = getContentResolver().openInputStream(u); ByteArrayOutputStream s = new ByteArrayOutputStream()) {
+                byte[] b = new byte[65536];
+                int n;
+                while (e != null && (n = e.read(b)) > 0 && s.size() <= MAIOR_ARQUIVO) s.write(b, 0, n);
+                if (s.size() > MAIOR_ARQUIVO) {
+                    campo = "grande";
+                    valor = "1";
+                } else if (s.size() > 0) {
+                    tipo = getContentResolver().getType(u);
+                    valor = Base64.encodeToString(s.toByteArray(), Base64.NO_WRAP);
+                    campo = "dados";
+                }
+            } catch (Exception | OutOfMemoryError falhou) {
+                // segue com o erro
+            }
+            String c = campo, v = valor, t = tipo;
+            runOnUiThread(() -> p.responde(c, v, "mime", t));
+        }).start();
     }
 
     /** Deixa a página entre a barra de status, a de navegação e o teclado. */
@@ -295,6 +360,7 @@ public class Abertura extends Activity {
                     getSystemService(PrintManager.class).print("Rendario", web.createPrintDocumentAdapter("Rendario"), new PrintAttributes.Builder().build());
                     p.responde("ok", "1");
                     break;
+                case "recebido": entrega(p); break;
                 case "cor": cor(o.optBoolean("claro")); p.responde("ok", "1"); break;
                 default: p.responde("erro", "pedido desconhecido");
             }
