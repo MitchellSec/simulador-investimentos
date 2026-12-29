@@ -1,1 +1,24 @@
-{"site": "1.26.1", "novidades": ["Dividendos dos fundos atualizados sozinhos, direto da B3", "LCI e LCA com o imposto de 5% que começa em 2027", "Salário mínimo e INSS passam a se atualizar sozinhos todo ano", "Reajuste anual também nas metas e na projeção da carteira, que agora aceita depósito por mês", "Fundos: o simulador agora fica no topo, ao lado do resultado", "Corrigida a lista transparente ao escolher o ano e outras opções no app Android", "Reajuste anual do aporte também em CDB, LCI/LCA, Tesouro, poupança e fundos imobiliários", "Editar e Excluir em todos os lançamentos, metas, salário e lembrete, no menu de três pontos", "Excluir o lembrete agora tira ele do Início e da Google Agenda", "Política de privacidade e termos de uso revisados"], "apk": null}
+{
+ "site": "1.26.1",
+ "novidades": [
+  "Dividendos dos fundos atualizados sozinhos, direto da B3",
+  "LCI e LCA com o imposto de 5% que começa em 2027",
+  "Salário mínimo e INSS passam a se atualizar sozinhos todo ano",
+  "Reajuste anual também nas metas e na projeção da carteira, que agora aceita depósito por mês",
+  "Fundos: o simulador agora fica no topo, ao lado do resultado",
+  "Corrigida a lista transparente ao escolher o ano e outras opções no app Android",
+  "Reajuste anual do aporte também em CDB, LCI/LCA, Tesouro, poupança e fundos imobiliários",
+  "Editar e Excluir em todos os lançamentos, metas, salário e lembrete, no menu de três pontos",
+  "Excluir o lembrete agora tira ele do Início e da Google Agenda",
+  "Política de privacidade e termos de uso revisados"
+ ],
+ "apk": {
+  "codigo": 2,
+  "versao": "1.1",
+  "arquivo": "rendario.apk",
+  "tamanho": "0,8 MB",
+  "data": "2026-12-29",
+  "android": "8",
+  "sha256": "92ed6dce48fd7bd87ac1d52103043319b6e4cff4dab7bf7e0f5b0a5ad95d3010"
+ }
+}
