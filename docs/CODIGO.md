@@ -171,6 +171,8 @@ flowchart LR
 
 Cada lançamento ganha um código calculado a partir da identificação, da data e do valor. É ele que impede a mesma linha de entrar duas vezes, mesmo se o arquivo for baixado de novo em outro formato.
 
+O extrato da conta do Nubank também é lido em PDF. A soma dos gastos lidos é comparada com o "Total de saídas" do próprio arquivo, e a tela avisa se não bater.
+
 A pessoa confere a lista antes de salvar. Na conta, os itens vão em lotes de 200, e um erro no meio desfaz tudo.
 
 **Planilha da B3.** Um `.xlsx` é um zip com arquivos XML. `b3.js` abre só o necessário, com o `DecompressionStream` do próprio navegador e um limite de tamanho, sem biblioteca. As colunas são achadas pelo nome. Só fundos imobiliários entram; ações, ETFs e direitos aparecem com o motivo.
