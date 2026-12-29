@@ -538,17 +538,18 @@ function poeOlho(){
     else{const w=document.createTreeWalker(e,4);while(w.nextNode()){const n=w.currentNode;if(ORIG.has(n)){n.data=ORIG.get(n);ORIG.delete(n)}}}});
 }
 $('olho').onclick=()=>{olho=!olho;try{localStorage.setItem('rendario-olho',olho?'1':'0')}catch{}poeOlho()}; poeOlho();
-$('sle').onclick=()=>NAT?entraApp($('sle'),$('slr')):abre(true);$('phi').onclick=$('ppf').onclick=$('psb').onclick=$('pdo').onclick=()=>abre(false);$('ppe').onclick=()=>NAT?entraApp($('ppe'),$('ppr')):abre(true);
-addEventListener('hashchange',()=>{aba();scrollTo(0,0)});
+$('phi').onclick=$('ppf').onclick=$('psb').onclick=$('pdo').onclick=()=>abre(false);
+addEventListener('hashchange',()=>{if(location.hash==='#entrar'){history.replaceState(null,'','#inicio');if(!perfil)abreEnt()} aba();scrollTo(0,0)});
 /* ---------- minha carteira ---------- */
 // Quatro listas privadas da pessoa. "base" é o formato antigo (um total por fundo) e entra como compra sem data.
 /* conta na nuvem: só no site, onde config.js define NUVEM. O banco (PostgreSQL) só deixa cada pessoa ver as próprias linhas. */
 const NV=window.NUVEM?.url?window.NUVEM:null, SK='juros-sessao'; let ses=null;
 const lerSes=()=>{try{const x=JSON.parse(localStorage.getItem(SK));return x?.r&&x.id?x:null}catch{return null}}; if(NV) ses=lerSes();
 const guardaSes=x=>{ses=x;try{x?localStorage.setItem(SK,JSON.stringify(x)):localStorage.removeItem(SK)}catch{}};
+const nvSessao=j=>guardaSes({a:j.access_token,r:j.refresh_token,id:j.user.id,ate:Date.now()+(j.expires_in-60)*1000});
 async function nvTroca(tipo,corpo){
   const r=await fetch(`${NV.url}/auth/v1/token?grant_type=${tipo}`,{method:'POST',headers:{apikey:NV.chave,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
-  if(!r.ok) throw Object.assign(Error('login'),{status:r.status}); const j=await r.json(); guardaSes({a:j.access_token,r:j.refresh_token,id:j.user.id,ate:Date.now()+(j.expires_in-60)*1000});
+  if(!r.ok) throw Object.assign(Error('login'),{status:r.status}); const j=await r.json(); nvSessao(j);
   const f=j.user.user_metadata?.picture||j.user.user_metadata?.avatar_url; if(f&&perfil&&perfil.foto!==f){perfil.foto=String(f);try{localStorage.setItem('juros-perfil',JSON.stringify(perfil))}catch{} poeFoto()} // quem já tinha entrado também passa a ver a foto
 }
 let nvReno=null;
@@ -762,12 +763,71 @@ const NAT=(()=>{const c=window.AppRendario; if(!c?.postMessage) return null; let
 const APP=(()=>{const n=+new URLSearchParams(location.search).get('app');try{if(n>0)sessionStorage.setItem('app',n);return +sessionStorage.getItem('app')||0}catch{return n||0}})();
 if(APP){if(location.hash==='#carteira'||!location.hash)history.replaceState(null,'','#inicio')}
 let entCor=null; if(NAT)NAT('cor',{claro:claro()});
+/* ---------- tela de entrar: Google ou e-mail e senha ----------
+   Confirmar e trocar senha usam um código que chega por e-mail e é digitado aqui: serve igual no site e no app, sem link com chave na URL.
+   E-mail e senha só aparecem com EMAIL_LOGIN ligado em config.js, porque dependem do envio de e-mails configurado no Supabase. */
 let semLogin=false; try{semLogin=sessionStorage.getItem('sem-login')==='1'}catch{}
-$('entx').onclick=()=>{semLogin=true;try{sessionStorage.setItem('sem-login','1')}catch{} telaApp()};
-async function telaApp(){
-  const v=!!APP&&gTem()&&!perfil&&!semLogin; $('ent').hidden=!v; document.documentElement.style.overflow=v?'hidden':''; if(!v){entCor=null;return} if(entCor===claro()) return; entCor=claro();
-  try{await gBotao($('entb'),280)}catch(e){entCor=null;$('ente').textContent=e.message}
+const comEmail=()=>!NV||window.EMAIL_LOGIN===true;
+const LG={ // título, texto, botão, pergunta de baixo, ação de baixo, para onde vai
+  entrar:['Entrar','Seus dados salvos e iguais em qualquer aparelho.','Entrar','Não tem conta?','Criar conta','criar'],
+  criar:['Criar conta','É grátis e leva um minuto.','Criar conta','Já tem conta?','Entrar','entrar'],
+  codigo:['Confirme seu e-mail','','Confirmar','E-mail errado?','Voltar','criar'],
+  esqueci:['Esqueci a senha','Informe seu e-mail. Enviamos um código para você criar uma senha nova.','Enviar código','Lembrou?','Entrar','entrar'],
+  nova:['Criar senha nova','','Salvar e entrar','','Voltar','esqueci']};
+let lgM='entrar', lgE='', lgTemp=null, lgT=0;
+function modoLg(m,foco=true){
+  lgM=m; const [t,p,b,q,l]=LG[m]; $('lgt').textContent=t; $('lgp').textContent=m==='codigo'||m==='nova'?`Se tudo estiver certo com ${lgE}, o código chega em instantes. Olhe também o spam.`:p;
+  $('lga').textContent=b; $('lgut').textContent=q; $('lgub').textContent=l; $('ente').textContent=''; const mail=comEmail();
+  document.querySelectorAll('#lgf [data-lg]').forEach(e=>e.hidden=!e.dataset.lg.split(' ').includes(m)); if(lgTemp)$('lgk').parentElement.hidden=true;
+  $('lgg').hidden=!['entrar','criar'].includes(m); $('lgo').hidden=$('lgf').hidden=$('lgu').hidden=!mail; $('lgq').hidden=m!=='entrar'; $('lgsl').textContent=m==='nova'?'Senha nova':'Senha';
+  $('lgs').autocomplete=m==='entrar'?'current-password':'new-password'; $('lgd').textContent=m==='criar'||m==='nova'?'Use 8 ou mais caracteres, com letra e número.':''; $('lgr').hidden=!['codigo','nova'].includes(m)||!!lgTemp; $('entx').hidden=!!perfil||['codigo','nova'].includes(m);
+  if(!mail&&m==='entrar')$('lgp').textContent='Entre com sua conta do Google para salvar seus dados e abrir em qualquer aparelho.';
+  if(m!=='nova'&&m!=='codigo')$('lgk').value=''; if(foco)(mail&&matchMedia('(hover:hover)').matches?[...$('lgf').querySelectorAll('input')].find(e=>e.offsetParent&&!e.value)||$('lgt'):$('lgt')).focus({preventScroll:true});
 }
+async function abreEnt(m='entrar',msg=''){
+  const ja=!$('ent').hidden; $('ent').hidden=false; $('entm').textContent=msg; document.documentElement.style.overflow='hidden'; document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=true); $('entx').textContent='Testar sem login'; $('pm').hidden=true; $('per').setAttribute('aria-expanded',false);
+  if(!ja){lgTemp=null;$('lgs').value='';mostraSenha(false);if(!APP||semLogin||perfil)camada('ent',fechaEnt)} modoLg(m);
+  if(!gTem()){$('entb').textContent='';return} if(entCor===claro()&&$('entb').firstChild) return; entCor=claro();
+  try{await gBotao($('entb'),Math.min(364,$('entb').clientWidth||320))}catch(e){entCor=null;$('ente').textContent=e.message}
+}
+function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=false)}
+const saiEnt=()=>{if(!perfil){semLogin=true;try{sessionStorage.setItem('sem-login','1')}catch{}} fechaEnt();semCamada('ent')};
+$('entx').onclick=$('lgx').onclick=saiEnt; $('ent').onkeydown=e=>{if(e.key==='Escape')saiEnt()};
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-ent]'))abreEnt()});
+// no app, a tela aparece ao abrir; no site, só quando a pessoa pede
+function telaApp(){if(APP&&gTem()&&!perfil&&!semLogin){if($('ent').hidden)abreEnt()}}
+const mostraSenha=v=>{$('lgs').type=v?'text':'password';$('lgh').setAttribute('aria-pressed',v);$('lgh').setAttribute('aria-label',v?'Esconder senha':'Mostrar senha')};
+$('lgh').onclick=()=>mostraSenha($('lgs').type==='password'); $('lgq').onclick=()=>modoLg('esqueci'); $('lgub').onclick=()=>{lgTemp=null;modoLg(LG[lgM][5])};
+$('lgk').oninput=()=>{const e=$('lgk'),v=e.value.replace(/\D/g,'');if(v!==e.value)e.value=v};
+const LGERRO={invalid_credentials:'E-mail ou senha não conferem.',email_not_confirmed:'Falta confirmar seu e-mail.',user_already_exists:'Esse e-mail já tem conta. Entre ou use "Esqueci a senha".',email_exists:'Esse e-mail já tem conta. Entre ou use "Esqueci a senha".',weak_password:'Essa senha é fraca. Use 8 ou mais caracteres, com letra e número.',otp_expired:'Código errado ou vencido. Confira ou peça outro.',over_email_send_rate_limit:'Muitos e-mails em pouco tempo. Espere alguns minutos e tente de novo.',over_request_rate_limit:'Muitas tentativas. Espere alguns minutos e tente de novo.',email_address_invalid:'Confira o e-mail.',validation_failed:'Confira o e-mail e a senha.',email_address_not_authorized:'O envio de e-mails ainda não está liberado. Por enquanto, entre com o Google.',user_banned:'Essa conta está bloqueada. Fale com a gente por e-mail.'};
+async function lgPede(caminho,corpo,metodo='POST',chave=''){
+  if(!NV) throw Object.assign(Error(),{texto:'Esta é a cópia de teste. O login funciona no site.'}); let r;
+  try{r=await fetch(`${NV.url}/auth/v1/${caminho}`,{method:metodo,headers:{apikey:NV.chave,'Content-Type':'application/json',...(chave?{Authorization:'Bearer '+chave}:{})},body:JSON.stringify(corpo)})}catch{throw Object.assign(Error(),{texto:'Sem conexão. Confira a internet e tente de novo.'})}
+  const j=await r.json().catch(()=>({})); if(!r.ok){const cod=j.error_code||j.code||''; throw Object.assign(Error(),{cod,texto:LGERRO[cod]||(r.status===429?LGERRO.over_request_rate_limit:'Não deu certo agora. Tente de novo em alguns minutos.')})} return j;
+}
+// Entra com a resposta do Supabase. O perfil sai do cadastro da própria pessoa.
+async function lgEntrou(j){
+  const u=j.user, m=u.user_metadata||{}; perfil={nome:String(m.full_name||m.name||'').slice(0,60),email:String(u.email||''),foto:String(m.picture||m.avatar_url||'')}; gFotoRuim=false; nvSessao(j);
+  if(!await nvLiga()){sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');return}
+  try{localStorage.setItem('juros-perfil',JSON.stringify(perfil))}catch{} fechaEnt(); semCamada('ent'); sobra(); verPerfil(); $('per').focus({preventScroll:true});
+}
+const senhaOk=s=>s.length>=8&&/\p{L}/u.test(s)&&/\d/.test(s);
+function contaReenvio(){clearInterval(lgT);let s=60;const b=$('lgrb'),f=()=>{b.disabled=s>0;b.textContent=s>0?`Enviar outro código em ${s} s`:'Enviar outro código';if(s--<=0)clearInterval(lgT)};f();lgT=setInterval(f,1000)}
+$('lgrb').onclick=async()=>{const m=lgM;$('ente').textContent='';$('lgrb').disabled=true;try{await (m==='codigo'?lgPede('resend',{type:'signup',email:lgE}):lgPede('recover',{email:lgE}));$('entm').textContent='Enviamos outro código. Vale o mais novo.';contaReenvio()}catch(e){$('ente').textContent=e.texto||'Não deu certo agora.';$('lgrb').disabled=false}};
+$('lgf').addEventListener('submit',async e=>{e.preventDefault();const b=$('lga'), E=t=>{$('ente').textContent=t}, m=lgM, mail=$('lge').value.trim().toLowerCase(), s=$('lgs').value, nome=$('lgn').value.trim(), cod=$('lgk').value; if(b.disabled)return; E('');$('entm').textContent='';
+  const ve=e=>!e.offsetParent||e.disabled?false:true;
+  if(m==='criar'&&nome.length<2){$('lgn').focus();return E('Informe seu nome.')} if(ve($('lge'))&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){$('lge').focus();return E('Confira o e-mail, como voce@gmail.com.')}
+  if(ve($('lgk'))&&cod.length<6){$('lgk').focus();return E('Digite o código que chegou no e-mail.')} if(m==='entrar'&&!s){$('lgs').focus();return E('Digite sua senha.')} if((m==='criar'||m==='nova')&&!senhaOk(s)){$('lgs').focus();return E('A senha precisa de 8 ou mais caracteres, com letra e número.')}
+  const t=b.textContent; b.disabled=true; b.textContent='Aguarde…';
+  try{
+    if(m==='entrar'){try{await lgEntrou(await lgPede('token?grant_type=password',{email:mail,password:s}))}catch(x){if(x.cod!=='email_not_confirmed')throw x;lgE=mail;await lgPede('resend',{type:'signup',email:mail});modoLg('codigo');contaReenvio()}}
+    else if(m==='criar'){lgE=mail;const j=await lgPede('signup',{email:mail,password:s,data:{name:nome,full_name:nome}});if(j.access_token)await lgEntrou(j);else{modoLg('codigo');contaReenvio();$('entm').textContent='Se esse e-mail já tinha conta, o código não chega. Nesse caso, entre ou use "Esqueci a senha".'}}
+    else if(m==='codigo')await lgEntrou(await lgPede('verify',{type:'signup',email:lgE,token:cod}));
+    else if(m==='esqueci'){lgE=mail;await lgPede('recover',{email:mail});$('lgs').value='';modoLg('nova');contaReenvio()}
+    else{lgTemp??=await lgPede('verify',{type:'recovery',email:lgE,token:cod});try{await lgPede('user',{password:s},'PUT',lgTemp.access_token)}catch(x){if(x.cod!=='same_password'){modoLg('nova');throw x}} await lgEntrou(lgTemp)}
+  }catch(x){E(x.texto||'Não deu certo agora. Tente de novo em alguns minutos.')}
+  b.disabled=false; if(lgM===m)b.textContent=t;
+});
 /* login opcional com Google: só na versão hospedada, onde config.js define o GOOGLE_CLIENT_ID */
 // Escopo mínimo: criar uma agenda própria e mexer só nela. O token fica na memória e expira sozinho.
 const G_ESCOPO='https://www.googleapis.com/auth/calendar.app.created', G_API='https://www.googleapis.com/calendar/v3/calendars';
@@ -776,7 +836,7 @@ let perfil=null; try{const p=JSON.parse(localStorage.getItem('juros-perfil'));if
 const gId=()=>String(window.GOOGLE_CLIENT_ID||''), gTem=()=>gId().endsWith('.apps.googleusercontent.com');
 let gFalhou=false;
 function gBotoes(){
-  const t=gTem(), e=STO.config.get('google')?.ev; $('goo').hidden=$('gin').hidden=!t||!perfil; $('glg').hidden=!t||!!perfil; if(t&&!perfil) botaoCartao(); $('lag').hidden=$('lhi').hidden=t&&!(gFalhou&&perfil); $('lag').className=t?'lnk':'go';
+  const t=gTem(), e=STO.config.get('google')?.ev; $('goo').hidden=$('gin').hidden=!t||!perfil; $('glg').hidden=!t||!!perfil; $('lag').hidden=$('lhi').hidden=t&&!(gFalhou&&perfil); $('lag').className=t?'lnk':'go';
   $('gin').textContent=e?'Atualizar na minha Agenda':'Enviar para minha Agenda'; $('gout').hidden=!e||!perfil||STO.config.has('lembrete');
 }
 function gTexto(){const l=STO.config.get('lembrete');return STO.config.get('google')?.ev&&l?`Na sua Agenda: ${+l.dia<0?'todo último dia do mês':'todo dia '+l.dia}, às ${l.hora}, com aviso no celular e no Gmail.`:`O lembrete vai direto para a Agenda de ${perfil?.email||'sua conta'}, com aviso no celular e no Gmail.`}
@@ -826,9 +886,9 @@ function verPerfil(){
   const p=$('pn'); p.textContent=''; const f=document.createElement('b'); f.textContent=n||'Entrar é opcional'; p.append(f); if(perfil?.nome) p.append(document.createElement('br'),perfil.email);
   $('pi').textContent=!gTem()?'O login com Google funciona no site. Aqui no Claude, sua carteira já fica salva na sua conta.':n?(ses?'Tudo fica salvo na sua conta, em qualquer aparelho.':'Os dados ficam salvos só neste navegador.'):'Dá para testar tudo sem login, mas seus dados somem quando você fecha. Entre para salvar e abrir em qualquer aparelho.';
   poeFoto(); avisoSem(); $('pno').textContent=n||(gTem()?'Você não entrou':'Sua conta do Claude'); $('pem').textContent=perfil?.email||(gTem()?'Entre para salvar seus dados e abrir em qualquer aparelho.':'Seus dados ficam salvos na sua conta.'); $('ppe').hidden=!!n||!gTem();
-  $('pin').hidden=!!n||!gTem(); $('pout').hidden=!n; $('pdel').hidden=!n||!ses; $('psite').hidden=gTem(); $('ppf').className=n?'go':'lnk la'; gBotoes(); mostraParte(); $('gst').textContent=gTexto(); telaApp();
+  $('pin').hidden=!!n||!gTem(); $('pout').hidden=!n; $('pdel').hidden=!n||!ses; $('pse').hidden=!n||!ses||!comEmail(); $('psite').hidden=gTem(); $('ppf').className=n?'go':'lnk la'; gBotoes(); mostraParte(); $('gst').textContent=gTexto(); telaApp();
 }
-function abre(v){$('pm').hidden=!v;$('per').setAttribute('aria-expanded',v);$('pe2').textContent='';$('pe2').classList.remove('feito');if(v){botaoGoogle();($('pin').hidden?$('pout').hidden?$('psite'):$('pout'):$('pm')).focus()}}
+function abre(v){$('pm').hidden=!v;$('per').setAttribute('aria-expanded',v);$('pe2').textContent='';$('pe2').classList.remove('feito');if(v){($('pin').hidden?$('pout').hidden?$('psite'):$('pout'):$('pm')).focus()}}
 $('per').onclick=()=>abre($('pm').hidden);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pm').hidden){abre(false);$('per').focus()}});
 document.addEventListener('pointerdown',e=>{if(!$('pm').hidden&&!e.target.closest('#pm,#per'))abre(false)});
@@ -853,34 +913,24 @@ async function gBotao(e,w){
   const b=document.createElement('button'), er=document.createElement('p'); b.type='button';b.className='gbt';gCara(b);er.className='err';er.setAttribute('role','alert');
   b.onclick=()=>entraApp(b,er); e.replaceChildren(b,er);
 }
-gCara($('ppe'));
 async function gInicia(){
   await gScript();
   if(!gPronto){const [nonce,nHash]=NV?await gNonce():[];
     if(!gPronto)google.accounts.id.initialize({client_id:gId(),nonce:nHash,callback:r=>gEntrou(r.credential,nonce)});gPronto=true}
 }
 async function gEntrou(credential,nonce){
-      try{const u=lerJwt(credential);perfil={nome:String(u.name||''),email:String(u.email||''),foto:String(u.picture||'')};gFotoRuim=false}catch{$('pe2').textContent='O login não foi concluído. Tente de novo.';return}
+      try{const u=lerJwt(credential);perfil={nome:String(u.name||''),email:String(u.email||''),foto:String(u.picture||'')};gFotoRuim=false}catch{$('ente').textContent='O login não foi concluído. Tente de novo.';return}
       const guarda=()=>{try{localStorage.setItem('juros-perfil',JSON.stringify(perfil))}catch{}};
       if(NV){try{await nvTroca('id_token',{provider:'google',id_token:credential,nonce});await nvLiga()}catch{sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');return}}
-      guarda(); $('pe2').textContent=$('ente').textContent='';sobra();verPerfil();if(!$('pm').hidden){abre(false);$('per').focus({preventScroll:true})}
+      guarda(); fechaEnt();semCamada('ent');sobra();verPerfil();$('per').focus({preventScroll:true});
       if($('pm').hidden&&!$('mper').hidden){$('gst').textContent='Você entrou como '+perfil.email+'. Agora clique em "'+$('gin').textContent+'".';$('gin').focus({preventScroll:true})}
       else if(!$('pm').hidden)$('pout').focus()}
 
 const gEstilo=w=>({type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:w,locale:'pt-BR'});
-async function botaoGoogle(){
-  if(!gTem()||perfil) return;
-  try{await gBotao($('pin'),Math.min(282,$('pm').clientWidth-36))}catch(e){$('pe2').textContent=e.message}
-}
-let gCor=null;
-async function botaoCartao(){
-  if(gCor===claro()) return; gCor=claro();
-  try{await gBotao($('glb'),260)}catch(e){gCor=null;$('glb').textContent=e.message}
-}
 function sair(msg){
-  const x=ses; perfil=null; gPronto=false; gCor=null; window.google?.accounts?.id?.disableAutoSelect(); if(NAT)NAT('sair'); for(const k in gTok)delete gTok[k]; try{localStorage.removeItem('juros-perfil')}catch{}
+  const x=ses; perfil=null; gPronto=false; entCor=null; window.google?.accounts?.id?.disableAutoSelect(); if(NAT)NAT('sair'); for(const k in gTok)delete gTok[k]; try{localStorage.removeItem('juros-perfil')}catch{}
   if(x){if(x.ate>Date.now())fetch(NV.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:NV.chave,Authorization:'Bearer '+x.a}}).catch(()=>{});guardaSes(null);COLS=null;pronto=true;['gv','lval','sv','sq'].forEach(i=>$(i).value='');delete S.b.tr;ANT=structuredClone({loc:S.b.loc,cart:S.b.cart});save();doLocal();$('cst').textContent='';formularios();carteira()}
-  $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg){if(APP)$('ente').textContent=msg;else{abre(true);$('pe2').textContent=msg;$('pe2').classList.add('feito')}}
+  $('pdz').hidden=$('hst').hidden=true; sobra(); verPerfil(); if(msg)abreEnt('entrar',msg)
 }
 /* primeiros passos: aparece uma vez, para quem entra e ainda não registrou nada */
 const GI=(d)=>`<svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -899,6 +949,7 @@ function guiaTalvez(){let v=1;try{v=localStorage.getItem('rendario-guia')}catch{
 $('gav').onclick=()=>{if(gPasso<GUIA.length-1){gPasso++;guiaMostra();return} guiaFecha(); trocaTipo('c'); vaiPara('inv',()=>{modoJ(null);abreForm('jf').scrollIntoView({block:'center'});$('jv').focus({preventScroll:true})})};
 $('gpu').onclick=guiaFecha; $('guia').onkeydown=e=>{if(e.key==='Escape')guiaFecha()}; $('pgu').onclick=()=>{abre(false);guiaAbre()};
 $('pout').onclick=()=>{sair();abre(false);$('per').focus()};
+$('pse').onclick=()=>{$('lge').value=perfil?.email||'';abreEnt('esqueci')};
 $('pdel').onclick=()=>{$('pdz').hidden=!$('pdz').hidden;if(!$('pdz').hidden)$('pdn').focus()};
 $('pdn').onclick=()=>{$('pdz').hidden=true;$('pdel').focus()};
 $('pds').onclick=async()=>{$('pde').textContent='';$('pds').disabled=true;try{await nv('POST','rpc/apagar_minha_conta',{});sair('Sua conta e seus dados foram apagados.')}catch{$('pde').textContent='Não consegui apagar agora. Tente de novo.'}$('pds').disabled=false};
@@ -1424,6 +1475,7 @@ function compara(){
 // aceita o que versões anteriores salvaram (um cenário só, sem "cen")
 function limpar(c,k){const o={...structuredClone(NOVO),nome:'Cenário '+'AB'[k]};for(const i of [...IDS,'modo','hist'])if(typeof c?.[i]==='string')o[i]=c[i];
   o.anos=Object.fromEntries(Object.entries(c?.anos||{}).filter(([a,v])=>+a>0&&v).map(([a,v])=>[a,String(v)]));return o}
+if(/^#(access_token|error)=|[&#]error_code=/.test(location.hash))history.replaceState(null,'','#inicio');
 function start(d){let o=d&&(d.cen||d.ini!=null)?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(o&&typeof o==='object'){const l=Array.isArray(o.cen)&&o.cen.length?o.cen.slice(0,2):[o];S={cen:l.map(limpar),cur:l[o.cur]?o.cur:0,view:o.view==='m'?'m':'a',b:{...zero().b,...(o.b||{})}};if(!Array.isArray(S.b.meus))S.b.meus=[];if(!S.b.pr||typeof S.b.pr!=='object')S.b.pr={};if(!S.b.cart||typeof S.b.cart!=='object')S.b.cart={};if(!S.b.loc||typeof S.b.loc!=='object')S.b.loc={};if(!Array.isArray(S.b.cmp))S.b.cmp=zero().b.cmp}
   if(convidado()){ANT=structuredClone({loc:S.b.loc,cart:S.b.cart}); let t=null; try{t=JSON.parse(sessionStorage.getItem(KEY))}catch{} if(t&&typeof t==='object'){const ob=x=>x&&typeof x==='object'?x:{};S.b.loc=ob(t.loc);S.b.cart=ob(t.cart);if(t.tr)S.b.tr=t.tr}}
