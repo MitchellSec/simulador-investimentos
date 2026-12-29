@@ -1362,7 +1362,7 @@ function modoD(id){const o=STO.despesas.get(id); cpId=''; ded=o?id:null; dcMeu=!
 /* ---------- comprovante: lê no próprio aparelho e vira despesa ----------
    PDF com texto usa o pdf.js; foto, print e PDF escaneado usam o Tesseract. Os dois só são baixados na primeira leitura. */
 const LERD='ler/v1/'; let cpId='', cpFila=null, cpLendo=false, cpOcr=null;
-const cpDiz=(t,b,f)=>{const e=$('cpv');e.hidden=!t;$('cpt').textContent=t||'';$('cpb').hidden=!b;$('cpb').textContent=b||'';$('cpb').onclick=f||null;e.classList.toggle('lendo',!!t&&cpLendo)};
+const cpDiz=(t,b,f)=>{const e=$('cpv');e.hidden=!t;$('cpt').textContent=t||'';$('cpb').hidden=!b;$('cpb').textContent=b||'';$('cpb').onclick=f||null;e.classList.toggle('lendo',!!t&&cpLendo);$('cpa').disabled=cpLendo};
 const carregaScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('rede'))};document.head.append(s)});
 async function lePdf(buf){
   const L=await import('./'+LERD+'pdf.min.mjs'); L.GlobalWorkerOptions.workerSrc=LERD+'pdf.worker.min.mjs'; const d=await L.getDocument({data:buf,isEvalSupported:false}).promise; let t='';
