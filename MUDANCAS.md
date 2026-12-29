@@ -1,6 +1,9 @@
 # Mudanças
 
 ## 1.27.0
+- Sem login dá para testar tudo, com aviso de que os registros somem ao fechar; quem entra leva o que registrou para a conta
+- O nome Rendário, no topo, leva para o Início
+- Botões com animação; Excluir fica vermelho ao passar o mouse
 - Perfil com foto: a da conta do Google, uma enviada pela pessoa ou um dos 8 bonecos do Rendário
 - Minha carteira: nova parte Despesas, ao lado de Investimentos, com gastos avulsos, contas de todo mês e compras parceladas, com 12 categorias
 - Quanto sobra do salário, quanto falta pagar e quanto fica livre depois de guardar
