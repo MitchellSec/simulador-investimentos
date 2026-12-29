@@ -386,7 +386,7 @@ function listaAvisos({ agora, hora = '09:00', contas = [], venc = [], ir = [], d
   for (const m of ir)
     p(em(mesMais(m, 1) + '-20'), 'Imposto da venda de fundos', 'O DARF vence no último dia útil deste mês.', 'extrato');
   for (const d of deposito?.dias || [])
-    p(em(d, deposito.hora), 'Dia de depositar', 'Guarde o valor deste mês e registre no Rendário.', 'perfil');
+    p(em(d, deposito.hora), 'Dia de depositar', 'Guarde o valor deste mês e registre no Rendário.', 'perfil-lembrete');
   if (semana != null) {
     const h = new Date(agora);
     for (let i = 0; i < 49; i++) {

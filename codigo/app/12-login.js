@@ -704,7 +704,7 @@ async function gEntrou(credential, nonce) {
   sobra();
   verPerfil();
   $('per').focus({ preventScroll: true });
-  if ($('pm').hidden && !$('mper').hidden) {
+  if ($('pm').hidden && location.hash === '#perfil-lembrete') {
     $('gst').textContent = 'Você entrou como ' + perfil.email + '. Agora clique em "' + $('gin').textContent + '".';
     $('gin').focus({ preventScroll: true });
   } else if (!$('pm').hidden) $('pout').focus();

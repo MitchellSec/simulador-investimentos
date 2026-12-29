@@ -7,7 +7,7 @@ const TR = [
     d: 'Use o valor que cai na conta. As calculadoras passam a usar quanto você consegue guardar.',
     b: 'Informar salário',
     ok: () => !!salario(),
-    v: () => vaiPara('perfil', () => foca('slf', 'sv')),
+    v: () => vaiPara('perfil-salario', () => foca('slf', 'sv')),
   },
   {
     t: 'Anote as contas do mês',
@@ -29,7 +29,7 @@ const TR = [
     b: 'Criar a meta',
     ok: () => +STO.config.get('objetivo')?.v > 0,
     v: () =>
-      vaiPara('perfil', () => {
+      vaiPara('perfil-metas', () => {
         const t = totM(deM(hoje().slice(0, 7)));
         foca('of', 'ov');
         if (t > 0 && !$('ov').value) {
@@ -70,7 +70,7 @@ const TR = [
     d: 'Escolha um dia perto do pagamento. Guardar antes de gastar é mais fácil.',
     b: 'Criar lembrete',
     ok: () => !!+STO.config.get('lembrete')?.dia,
-    v: () => vaiPara('perfil', () => $('lf').scrollIntoView({ block: 'start' })),
+    v: () => vaiPara('perfil-lembrete'),
   },
 ];
 function trilha() {

@@ -101,7 +101,11 @@ document.querySelectorAll('[data-pag]').forEach(
   b =>
     (b.onclick = () => {
       if (telaAntes != null && telaAntes !== location.hash && !history.state?.cam) history.back();
-      else location.hash = 'inicio';
+      else if (/^#perfil-/.test(location.hash)) {
+        // aberta direto, por um aviso ou link: sobe para o menu do perfil sem criar um passo a mais no voltar
+        telaAtual = null;
+        location.replace('#perfil');
+      } else location.hash = 'inicio';
     }),
 );
 /* aviso com desfazer, para toque sem querer */

@@ -17,6 +17,46 @@ function mostraParte() {
   document.querySelectorAll('#carteira [data-g]').forEach(e => (e.hidden = e.dataset.g !== parte));
   document.querySelectorAll('#sub a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + ROTAS[parte]));
 }
+// partes do perfil: cada uma tem o próprio endereço, como #perfil-salario
+const PERFIL = {
+  salario: 'Salário',
+  metas: 'Metas',
+  lembrete: 'Lembrete de depósito',
+  avisos: 'Avisos no celular',
+  dados: 'Seus dados',
+  conta: 'Ajuda e conta',
+};
+const FORM_PERFIL = { slf: 'perfil-salario', of: 'perfil-metas', gf: 'perfil-metas', lf: 'perfil-lembrete' };
+function perfilParte(h) {
+  const p = h === 'metas' ? h : h.slice(7),
+    atual = PERFIL[p] && !(p === 'dados' && !gTem()) ? p : '';
+  document.querySelectorAll('#mper [data-pf]').forEach(e => e.classList.toggle('fora', e.dataset.pf !== atual));
+  $('pfh').textContent = PERFIL[atual] || 'Meu perfil';
+  $('mper').classList.toggle('sub1', !!atual);
+}
+// menu do perfil: cada linha mostra como está aquela parte
+function perfilMenu() {
+  const s = salario(),
+    o = STO.config.get('objetivo'),
+    m = +STO.config.get('meta')?.v || 0,
+    l = +STO.config.get('lembrete')?.dia,
+    a = avLe(),
+    n = Object.keys(AVT).filter(k => a[k]).length,
+    metas = [+o?.v > 0 && `${o.n ? String(o.n).slice(0, 40) : 'Juntar'}: ${brl(+o.v)}`, m && `Renda dos fundos: ${brl(m)}`];
+  const L = [
+    ['salario', s ? `${brl(s.v)} por mês, guardando ${brl(s.g)}` : 'Informe para usar nas simulações'],
+    ['metas', metas.filter(Boolean).join('. ') || 'Quanto quer juntar ou receber por mês'],
+    ['lembrete', l ? $('lp').textContent : 'Escolha um dia para guardar'],
+    ['avisos', !avPode() ? 'No app para Android' : n ? `${n} ${n === 1 ? 'ligado' : 'ligados'}` : 'Desligados'],
+    ...(gTem() ? [['dados', 'Baixar uma cópia ou trazer de volta']] : []),
+    ['conta', perfil ? 'Primeiros passos, contato e sua conta' : 'Primeiros passos e contato'],
+  ];
+  const h = L.map(([k, t]) => `<a class="bl" href="#perfil-${k}"><h2>${PERFIL[k]}</h2><span>${esc(t)}</span></a>`).join('');
+  if ($('pfm').dataset.h !== h) {
+    $('pfm').innerHTML = h;
+    $('pfm').dataset.h = h;
+  }
+}
 function aba() {
   const h = location.hash.slice(1),
     v =
@@ -32,7 +72,7 @@ function aba() {
                 ? 'bolsa'
                 : PARTES[h]
                   ? 'carteira'
-                  : h === 'perfil' || h === 'metas'
+                  : h === 'metas' || /^perfil(-|$)/.test(h)
                     ? 'mper'
                     : h === 'inicio'
                       ? h
@@ -41,7 +81,10 @@ function aba() {
   $('sobre').hidden = v !== 'sobre';
   $('trilha').hidden = v !== 'trilha';
   if (v === 'trilha') trilha();
-  if (v === 'mper') avTela();
+  if (v === 'mper') {
+    perfilParte(h);
+    avTela();
+  }
   $('trab').hidden = v !== 'trab';
   if (v === 'trab') trab();
   $('per').toggleAttribute('aria-current', v === 'mper');
@@ -53,7 +96,7 @@ function aba() {
     rf: 'CDB e renda fixa',
     bolsa: 'Fundos imobiliários',
     carteira: 'Minha carteira',
-    mper: 'Meu perfil',
+    mper: $('pfh').textContent,
     baixar: 'Downloads',
     sobre: 'Sobre',
     trab: 'Trabalhista',

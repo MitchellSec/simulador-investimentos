@@ -24,7 +24,7 @@
     if (f) {
       const [k, c] = f.split(':');
       if (k === 'lf') poeLemb(STO.config.get('lembrete'));
-      vaiPara('perfil', () => foca(k, c));
+      vaiPara(FORM_PERFIL[k] || 'perfil', () => foca(k, c));
     }
     fechaOp(e.target.closest?.('.opm') ? null : e.target.closest?.('.op'));
   });

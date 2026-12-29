@@ -78,7 +78,7 @@ function dizBase() {
     if (p.hidden) return;
     const q = s && (s.u === 'p' ? pct(s.q) : ''),
       h = !s
-        ? '<a href="#perfil">Usar meu salário como base</a>'
+        ? '<a href="#perfil-salario">Usar meu salário como base</a>'
         : ler($(i).value) === s.g
           ? q
             ? `O aporte é ${q} do seu salário.`

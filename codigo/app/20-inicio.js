@@ -116,7 +116,7 @@ $('inicio').addEventListener('click', e => {
   if (!f) return;
   if (f === 'cf' || f === 'pf') trocaTipo('f');
   if (f === 'jf' && 'fa'.includes(tpA())) trocaTipo('c');
-  vaiPara(f === 'of' ? 'perfil' : 'inv', () => {
+  vaiPara(FORM_PERFIL[f] || 'inv', () => {
     if (f === 'jf') modoJ(null);
     if (f === 'cf') modo(null);
     aberto.add(f);
