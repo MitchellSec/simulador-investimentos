@@ -124,7 +124,7 @@
   <p style="margin:20px 0 0"><button type="button" class="lnk" id="rgr">Registrar na carteira</button></p></div>
 </div>
 <details class="mais tab" id="rfd" style="margin-top:28px"><summary>Ver os números em tabela</summary><div class="row" style="margin:6px 0 14px"><div class="seg" role="group" aria-label="Linhas da tabela"><button type="button" data-tv="r" data-v="a">Ano a ano</button><button type="button" data-tv="r" data-v="m">Mês a mês</button></div><button type="button" class="lnk" data-cp="rtb">Copiar tabela</button></div><div class="scroll" tabindex="0" aria-label="Tabela da renda fixa"><table id="rtb"></table></div></details>
-<details class="mais nt"><summary>Como calculamos</summary><p class="note">As taxas ficam iguais às de hoje do começo ao fim. O CDB e o Tesouro Selic já descontam o imposto, e o Tesouro também desconta a custódia de 0,20% ao ano sobre o que passa de R$ 10 mil. LCI, LCA e poupança são isentas para pessoa física. Não é recomendação.</p></details>
+<details class="mais nt"><summary>Como calculamos</summary><p class="note">As taxas ficam iguais às de hoje do começo ao fim. O CDB e o Tesouro Selic já descontam o imposto, e o Tesouro também desconta a custódia de 0,20% ao ano sobre o que passa de R$ 10 mil. A poupança é isenta. LCI e LCA pagam 5% sobre o rendimento do que for aplicado de 2027 em diante (Lei 15.588/2026); o que foi aplicado antes segue isento até vencer. Não é recomendação.</p></details>
 <details class="mais" id="rfx"><summary>Porcentagens e comparações</summary>
 <div id="rfc"><h3 style="margin:6px 0 8px">Comparação</h3><p id="ow" style="margin:0 0 20px;max-width:70ch"></p><div id="ob"></div></div>
 <div id="rfq" style="margin-top:28px"><h3 style="margin:0 0 8px">Por porcentagem do CDI</h3><div class="scroll" tabindex="0" aria-label="Tabela por porcentagem do CDI"><table id="rqt"></table></div></div></details>
@@ -138,17 +138,8 @@
 <p id="bst" class="atz" role="status">Carregando cotações…</p>
 <div class="cols">
  <div>
-  <div id="lista"></div>
-  <button type="button" class="lnk add" id="nab" style="margin-top:14px">Adicionar fundo</button>
-  <form id="novo" hidden novalidate><button type="button" class="vol" data-vol="novo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
-   <div><label class="t" for="nt">Código</label><div class="f"><input id="nt" maxlength="8" autocomplete="off" placeholder="HGLG11"></div></div>
-   <div class="two"><div><label class="t" for="np">Preço da cota</label><div class="f"><span>R$</span><input id="np" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
-   <div><label class="t" for="nd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="nd" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
-   <p class="err" id="ne" role="alert"></p>
-   <div class="row"><button type="submit" class="lnk">Salvar fundo</button><button type="button" class="lnk" id="nc">Cancelar</button></div>
-  </form>
   <form class="box" id="bf" novalidate>
-   <h2 id="bt"></h2>
+   <div class="bcab"><h2 id="bt"></h2><button type="button" class="lnk" id="btr">Trocar fundo</button></div>
    <div class="gpr" id="gpb" hidden></div>
    <div class="pz"><div class="two">
     <div><label class="t" for="bp">Preço da cota</label><div class="f"><span>R$</span><input id="bp" inputmode="decimal" autocomplete="off"></div></div>
@@ -184,9 +175,20 @@
   <h3>Sobre o fundo</h3><div class="figs" id="bind" style="margin-top:10px"></div>
   <p class="warn" id="bdv" style="margin-top:16px" hidden></p>
  </div>
+ <div id="bfl"><h2 tabindex="-1" id="bflt">Escolher fundo</h2>
+  <div id="lista"></div>
+  <button type="button" class="lnk add" id="nab" style="margin-top:14px">Adicionar fundo</button>
+  <form id="novo" hidden novalidate><button type="button" class="vol" data-vol="novo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+   <div><label class="t" for="nt">Código</label><div class="f"><input id="nt" maxlength="8" autocomplete="off" placeholder="HGLG11"></div></div>
+   <div class="two"><div><label class="t" for="np">Preço da cota</label><div class="f"><span>R$</span><input id="np" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+   <div><label class="t" for="nd">Pagou em 12 meses</label><div class="f"><span>R$</span><input id="nd" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
+   <p class="err" id="ne" role="alert"></p>
+   <div class="row"><button type="submit" class="lnk">Salvar fundo</button><button type="button" class="lnk" id="nc">Cancelar</button></div>
+  </form>
+ </div>
 </div>
 <details class="mais tab" style="margin-top:28px"><summary>Ver os números em tabela</summary><div class="row" style="margin:6px 0 14px"><div class="seg" role="group" aria-label="Linhas da tabela"><button type="button" data-bv="a">Ano a ano</button><button type="button" data-bv="m">Mês a mês</button></div><button type="button" class="lnk" data-cp="btb">Copiar tabela</button></div><div class="scroll" tabindex="0" aria-label="Tabela da renda do fundo"><table id="btb"></table></div></details>
-<details class="mais nt"><summary>Como calculamos</summary><p class="note" id="bfo"></p><p class="note" style="margin-top:12px">A simulação supõe que o fundo continue pagando a mesma porcentagem do preço que pagou nos últimos 12 meses, dividida em partes iguais por mês. Na prática, o preço e os pagamentos sobem e descem. Compras são só de cotas inteiras; o troco fica para o mês seguinte. Impostos e corretagem não entram: os rendimentos em geral são isentos para pessoa física, mas a venda da cota com lucro paga 20%. A lista serve de exemplo e não é recomendação de compra.</p></details></div>
+<details class="mais nt"><summary>Como calculamos</summary><p class="note" id="bfo"></p><p class="note" style="margin-top:12px">A simulação supõe que o fundo continue pagando a mesma porcentagem do preço que pagou nos últimos 12 meses, dividida em partes iguais por mês. Na prática, o preço e os pagamentos sobem e descem. Compras são só de cotas inteiras; o troco fica para o mês seguinte. Impostos e corretagem não entram: os rendimentos em geral são isentos para pessoa física, mas a venda da cota com lucro paga 20%. A partir de 2027, o fundo paga 5% sobre o que ganha com LCI, LCA, CRI e CRA novos, e isso pode diminuir um pouco os pagamentos, principalmente nos fundos de papel. A lista serve de exemplo e não é recomendação de compra.</p></details></div>
 <div data-f="cmp" hidden>
 <div class="k3"><div><label class="t" for="k1">Fundo 1</label><div class="f"><select id="k1" class="w"></select></div></div><div><label class="t" for="k2">Fundo 2</label><div class="f"><select id="k2" class="w"></select></div></div><div><label class="t" for="k3">Fundo 3</label><div class="f"><select id="k3" class="w"></select></div></div></div>
 <table id="kt"></table><details class="mais nt"><summary>Como calculamos</summary><p class="note">P/VP abaixo de 1 quer dizer que a cota custa menos que o patrimônio do fundo. Pode ser desconto ou sinal de problema, então veja também o preço em 12 meses.</p></details></div></div></section>
@@ -254,11 +256,19 @@
 <div id="hg" hidden>
  <div class="hd"><div><p id="hw"></p><p class="num big" id="ht"></p></div>
  <div class="seg" id="hz" role="group" aria-label="Prazo do gráfico"><button type="button" data-z="1">1 ano</button><button type="button" data-z="5">5 anos</button><button type="button" data-z="10">10 anos</button><button type="button" data-z="20">20 anos</button></div></div>
+ <div style="max-width:620px;margin:8px 0 14px"><div class="two"><div><label class="t" for="hap">Depósito por mês</label><div class="f"><span>R$</span><input id="hap" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div><p class="err" id="hae" role="alert"></p>
+  <details class="mais aj" id="aj-h"><summary>Reajuste anual<i id="ajo-h"></i></summary>
+   <div><label class="t" for="ajp-h">Aumentar todo ano</label><div class="f"><input id="ajp-h" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-h"></div>
+   <button type="button" class="lnk add" id="add-h">Adicionar reajuste</button>
+   <p class="err" id="aje-h" role="alert"></p>
+  </details>
+ </div>
  <div class="figs" id="hf"></div>
  <div class="ch"><svg id="hsv" role="img" aria-label="Projeção do que você já tem, dividida em valor de hoje e rendimento. Os mesmos números estão na tabela abaixo."></svg><div id="htip" class="tip" style="width:250px" hidden></div></div>
  <details class="mais tab" style="margin-top:20px"><summary>Ver os números em tabela</summary><div class="row" style="margin:6px 0 14px"><div class="seg" role="group" aria-label="Linhas da tabela"><button type="button" data-tv="h" data-v="a">Ano a ano</button><button type="button" data-tv="h" data-v="m">Mês a mês</button></div><button type="button" class="lnk" data-cp="htb">Copiar tabela</button></div><div class="scroll" tabindex="0" aria-label="Tabela da projeção"><table id="htb"></table></div></details>
- <details class="mais nt"><summary>Como calculamos</summary><p class="note">Projeção sem nenhum depósito novo. Os juros compostos seguem a taxa que você informou. Nos fundos, a conta repete o que eles pagaram nos últimos 12 meses, reinveste tudo e mantém o preço da cota. Não desconta impostos e não é promessa de rendimento.</p></details>
- <p style="margin:14px 0 0"><button type="button" class="go" id="hsim">Simular com depósitos mensais</button></p>
+ <details class="mais nt"><summary>Como calculamos</summary><p class="note">Sem depósito por mês, a projeção conta só com o que você já tem. Com depósito, o dinheiro novo entra no fim de cada mês e rende a média do que você já tem. Os juros compostos seguem a taxa que você informou. Nos fundos, a conta repete o que eles pagaram nos últimos 12 meses, reinveste tudo e mantém o preço da cota. Não desconta impostos e não é promessa de rendimento.</p></details>
 </div></div>
 </div></section>
 <div data-g="inv" id="ivf">
@@ -337,6 +347,13 @@
   <div class="two"><div><label class="t" for="ov">Valor</label><div class="f"><span>R$</span><input id="ov" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
   <div><label class="t" for="oa">Por mês</label><div class="f"><span>R$</span><input id="oa" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
   <div><label class="t" for="od">Até (opcional)</label><div class="f"><input type="date" id="od"></div></div>
+  <details class="mais aj" id="aj-o"><summary>Reajuste anual<i id="ajo-o"></i></summary>
+   <div><label class="t" for="ajp-o">Aumentar todo ano</label><div class="f"><input id="ajp-o" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
+   <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
+   <div class="yrs" id="yrs-o"></div>
+   <button type="button" class="lnk add" id="add-o">Adicionar reajuste</button>
+   <p class="err" id="aje-o" role="alert"></p>
+  </details>
   <p class="err" id="oe" role="alert"></p>
   <div class="row"><button class="go" id="os">Salvar meta</button><button type="button" class="lnk" id="ox" hidden>Apagar</button></div>
  </form>

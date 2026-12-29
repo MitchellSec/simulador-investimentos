@@ -32,11 +32,27 @@ function simular({inicial, aportes, taxaMes, meses, inflacao, ir}){
   return linhas;
 }
 
+// LCI e LCA: 5% sobre o rendimento do que for aplicado de 2027 em diante (Lei 15.588/2026). O que foi aplicado antes segue isento.
+const LCI_IR=.05, LCI_DESDE='2027-01-01';
+function impostoLci(inicial, aportes, taxaMes, m, hoje){
+  const h=dUTC(hoje), d=dUTC(LCI_DESDE); let t=h>=d?inicial*(Math.pow(1+taxaMes,m)-1):0, p=1;
+  for(let k=m;k>=1&&maisMeses(h,k)>=d;k--){ t+=aportes[Math.floor((k-1)/12)]*(p-1); p*=1+taxaMes; }
+  return t*LCI_IR;
+}
+
 /* ---------- trabalhista (sem tela) ----------
    Tabelas de 2026: INSS da Portaria MPS/MF 13/2026; IR da Lei 15.191/2025 com a redução da Lei 15.270/2025.
-   Atualizar todo janeiro. */
-const TRAB={ano:2026,inss:[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]],ir:[[2428.8,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],dep:189.59,simples:607.2,mei:81000};
+   De 2027 em diante, poeAnos() monta a tabela do INSS sozinha: 1ª faixa = salário mínimo, as outras corrigidas pelo INPC do ano
+   anterior (a mesma regra que levou de 2025 a 2026). O imposto de renda só muda por lei: se mudar, atualizar aqui. */
+let TRAB={ano:2026,inss:[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]],ir:[[2428.8,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],dep:189.59,simples:607.2,mei:81000};
 const cent=v=>Math.round(v*100+1e-7)/100;
+const TABS={2026:TRAB}, SAL_MIN={2026:1621,2027:1743}; // 2027: Decreto 13.219/2026
+const ateAno=(t,a)=>{while(a>2026&&!t[a])a--;return t[a]||t[2026]};
+const minimoDe=a=>ateAno(SAL_MIN,a), usaAno=a=>TRAB=ateAno(TABS,a);
+function poeAnos(minimo,inpc){
+  for(const a in minimo||{}) if(minimo[a]>=1621&&minimo[a]<1e4) SAL_MIN[a]=minimo[a];
+  for(let a=2027;SAL_MIN[a]&&TABS[a-1];a++){const b=TABS[a-1],i=inpc?.[a-1]; if(!(i>-3&&i<30)) break; TABS[a]={...b,ano:a,inss:b.inss.map(([v,p],k)=>[k?cent(v*(1+i/100)):SAL_MIN[a],p])}}
+}
 function inssDe(v){let a=0,t=0;for(const [ate,p] of TRAB.inss){if(v<=a)break;t+=(Math.min(v,ate)-a)*p;a=ate}return Math.floor(t*100+1e-6)/100}
 // Vale o maior desconto entre INSS + dependentes e o simplificado. Até R$ 5.000 o imposto zera; até R$ 7.350 cai aos poucos.
 function irDe(v,inss,dep=0){const b=Math.max(0,v-Math.max(inss+dep*TRAB.dep,TRAB.simples)),[,p,d]=TRAB.ir.find(x=>b<=x[0]); const t=b*p-d; return v<=5000?0:cent(Math.max(0,t-(v<=7350?978.62-.133145*v:0)))}
