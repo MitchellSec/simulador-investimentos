@@ -1,6 +1,8 @@
 // Tela Início
 
 /* início: o resumo de tudo que a pessoa registrou */
+// verde quando sobra, vermelho quando as despesas passam do salário
+const corSobra = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 function inicio() {
   $('ist').hidden = pronto;
   const tem = TEM.vale > 0,
@@ -78,6 +80,7 @@ function inicio() {
     $('idp').hidden = false;
     $('idh').textContent = l.length && s ? `${sobra < 0 ? 'Passou do salário' : 'Sobra'} em ${nomeMes(m)}` : 'Despesas';
     $('idv').textContent = l.length ? brl(s ? Math.abs(sobra) : t) : '';
+    $('idv').className = l.length && s ? corSobra(sobra) : '';
     const al = porCategoria(l)
       .map(x => [x.c, LIM()[x.c] ? estadoLimite(x.v, LIM()[x.c]) : 'ok'])
       .filter(x => x[1] !== 'ok')

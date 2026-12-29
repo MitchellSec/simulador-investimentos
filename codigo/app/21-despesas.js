@@ -85,7 +85,7 @@ function despesas() {
     const p = (t / s.v) * 100,
       livre = cent(sobra - s.g);
     o =
-      `<p style="font-size:17px;font-weight:600;margin:0">${sobra < 0 ? `Você passou do salário em ${nm}` : `Sobra em ${nm}`}</p><p class="num big${sobra < 0 ? ' dn' : ''}">${brl(Math.abs(sobra))}</p><div class="bar"><i class="${p > 100 ? 'cheio' : ''}" style="width:${Math.min(100, p)}%"></i></div><p class="gain">${t ? `As despesas são ${pct(Math.round(p))} do salário.` : `Nenhuma despesa em ${nm} ainda.`}</p>` +
+      `<p style="font-size:17px;font-weight:600;margin:0">${sobra < 0 ? `Você passou do salário em ${nm}` : `Sobra em ${nm}`}</p><p class="num big ${l.length ? corSobra(sobra) : ''}">${brl(Math.abs(sobra))}</p><div class="bar"><i class="${p > 100 ? 'cheio' : ''}" style="width:${Math.min(100, p)}%"></i></div><p class="gain">${t ? `As despesas são ${pct(Math.round(p))} do salário.` : `Nenhuma despesa em ${nm} ainda.`}</p>` +
       `<div class="figs">${fig('Salário', brl(s.v))}${fig('Despesas', t ? '− ' + brl(t) : brl(0))}${falta ? fig('Falta pagar', brl(falta)) : ''}${fig('Quer guardar', brl(s.g))}${fig('Livre depois de guardar', livre < 0 ? '− ' + brl(-livre) : brl(livre), livre < 0 ? 'dn' : '')}</div>` +
       (livre < 0 && t
         ? `<p class="gain" style="margin-top:10px">${sobra <= 0 ? `Neste mês não sobra para guardar os ${brl(s.g)}.` : `Faltam ${brl(-livre)} para guardar os ${brl(s.g)} que você planejou.`}</p>`
