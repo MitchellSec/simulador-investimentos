@@ -38,8 +38,16 @@ function inicio() {
         return l.length > 3 ? `${l.length} papéis` : l.join(', ');
       }
       if (k === 'f') {
-        const l = [...CART.values()].filter(c => c.q > 0).map(c => c.t);
-        return l.length > 3 ? `${l.length} fundos` : l.join(', ');
+        const l = [...CART.values()].filter(c => c.q > 0).map(c => c.t),
+          // o valor usa o preço de mercado, não o que foi pago: a data mostra se ele está velho
+          d = l
+            .map(t => {
+              const o = S.b.pr[t],
+                x = achar(t);
+              return ler(o?.bp) > 0 ? o.em : x?.em ? iso(x.em) : BD.ativos.includes(x) ? BD.consultado : '';
+            })
+            .sort()[0];
+        return (l.length > 3 ? `${l.length} fundos` : l.join(', ')) + (d ? `. Preço de mercado de ${dia2(d)}` : '');
       }
       const n = qtd(k);
       return n > 1 ? `${n} depósitos` : n ? '1 depósito' : '';

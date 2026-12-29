@@ -1,6 +1,7 @@
 # Mudanças
 
 ## 1.28.2
+- Início: mostra a data do preço de mercado usado nos fundos
 - Busca de dividendos aceita os dois formatos de resposta da B3
 
 ## 1.28.1
