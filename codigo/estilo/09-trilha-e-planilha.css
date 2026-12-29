@@ -85,3 +85,19 @@
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
+
+/* caixas de escolha dos avisos */
+#av-l label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+#av-l input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--act);
+}
