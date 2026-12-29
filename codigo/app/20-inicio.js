@@ -6,9 +6,8 @@ const corSobra = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 function inicio() {
   $('ist').hidden = pronto;
   const tem = TEM.vale > 0,
-    nome = String(perfil?.nome || '')
-      .trim()
-      .split(/\s+/)[0];
+    meu = nomeMeu(),
+    nome = meu && meu.length <= 20 ? meu : nomeDono().trim().split(/\s+/)[0];
   $('iola').textContent = nome ? `Olá, ${nome}` : 'Início';
   const M = pronto ? movs('tudo', btn) : [];
   $('iva').hidden = !pronto || M.length > 0;

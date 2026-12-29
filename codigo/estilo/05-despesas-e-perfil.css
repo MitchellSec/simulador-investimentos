@@ -275,3 +275,25 @@
   margin-left: 0;
   padding-left: 0;
 }
+/* editar perfil */
+#pem {
+  white-space: pre-line;
+}
+#paf {
+  display: inline-flex;
+  align-items: center;
+}
+#fot {
+  margin-top: 0;
+}
+#fot > h2:first-child {
+  margin-top: 6px;
+}
+#fot h3 {
+  font-size: 16px;
+  margin: 22px 0 12px;
+}
+#edf {
+  max-width: 620px;
+  margin-top: 34px;
+}

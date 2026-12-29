@@ -402,3 +402,6 @@ function listaAvisos({ agora, hora = '09:00', contas = [], venc = [], ir = [], d
   }
   return L.sort((a, b) => a.q - b.q).slice(0, 60);
 }
+
+// Idade completa em uma data. Datas no formato AAAA-MM-DD
+const idadeEm = (nasc, d) => +d.slice(0, 4) - +nasc.slice(0, 4) - (d.slice(5) < nasc.slice(5) ? 1 : 0);

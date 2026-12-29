@@ -57,3 +57,8 @@ test('depósito para de render no vencimento, com ou sem resgate', () => {
 test('limite: aviso a partir de 80%', () => {
   assert.equal([[79, 100], [80, 100], [100, 100], [100.01, 100]].map(([v, l]) => f.estadoLimite(v, l)).join(), 'ok,perto,perto,passou');
 });
+
+test('idade completa só depois do aniversário', () => {
+  const idade = new Function(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';return idadeEm')();
+  assert.deepEqual([idade('2000-05-10', '2026-05-09'), idade('2000-05-10', '2026-05-10'), idade('2000-02-29', '2026-02-28'), idade('2000-02-29', '2026-03-01')], [25, 26, 25, 26]);
+});

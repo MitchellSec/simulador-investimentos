@@ -449,8 +449,60 @@ function fotoAtual() {
   const u = fotoG();
   return u ? { t: 'g', u } : { t: 'l' };
 }
+// nome escolhido em Editar perfil; sem ele, vale o da conta do Google ou o do cadastro
+const nomeMeu = () => {
+    const n = STO.config.get('perfil')?.nome;
+    return typeof n === 'string' ? n.trim().slice(0, 40) : '';
+  },
+  nomeDono = () => nomeMeu() || perfil?.nome || '';
+const nascMeu = () => {
+  const d = STO.config.get('perfil')?.nasc;
+  return typeof d === 'string' && dataOk(d) ? d : '';
+};
+function poeNome() {
+  const d = nascMeu();
+  $('pno').textContent =
+    nomeDono() || perfil?.email || (gTem() ? 'Você não entrou' : 'Sua conta do Claude');
+  $('pem').textContent =
+    (perfil?.email ||
+      (gTem() ? 'Entre para salvar seus dados e abrir em qualquer aparelho.' : 'Seus dados ficam salvos na sua conta.')) +
+    (d ? `\n${idadeEm(d, hoje())} anos` : '');
+  const b = $('pn').firstChild;
+  if (perfil && b) b.textContent = nomeDono() || perfil.email;
+}
+let edVi = '';
+// preenche o formulário quando o que está salvo muda, sem apagar o que a pessoa está digitando
+function editaPerfil() {
+  const k = JSON.stringify([nomeDono(), nascMeu()]);
+  $('eds').disabled = !pronto;
+  if (k === edVi) return;
+  edVi = k;
+  $('edn').value = nomeDono().slice(0, 40);
+  $('edd').value = nascMeu();
+}
+$('edf').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!pronto) return;
+  const E = t => ($('ede').textContent = t),
+    nome = $('edn').value.replace(/\s+/g, ' ').trim(),
+    nasc = $('edd').value,
+    velho = STO.config.get('perfil');
+  E('');
+  if (!nome) return E('Digite como quer ser chamado.');
+  if (!nasc && $('edd').validity.badInput) return E('Confira a data de nascimento.');
+  if (nasc && (!dataOk(nasc) || nasc > hoje() || nasc < '1900-01-01')) return E('Confira a data de nascimento.');
+  if (nasc && idadeEm(nasc, hoje()) < 12) return E('O Rendário é para quem tem 12 anos ou mais.');
+  $('eds').disabled = true;
+  try {
+    await grava('config', 'perfil', { nome, ...(nasc ? { nasc } : {}) });
+    avisa('Perfil atualizado.', () => (velho ? grava('config', 'perfil', velho) : apaga('config', 'perfil')));
+  } catch {
+    E('Não consegui salvar. Tente de novo.');
+  }
+  $('eds').disabled = false;
+});
 function poeFoto() {
-  const n = perfil && (perfil.nome || perfil.email),
+  const n = nomeDono() || perfil?.email,
     f = fotoAtual(),
     k = JSON.stringify([n, f]);
   $('fog').hidden = !fotoG();
@@ -519,22 +571,6 @@ async function encolhe(f) {
   }
   throw 0;
 }
-const fechaFoto = () => {
-  $('fot').hidden = true;
-  $('paf').setAttribute('aria-expanded', false);
-  $('paf').textContent = 'Editar foto';
-};
-$('paf').onclick = () => {
-  if (!$('fot').hidden) {
-    fechaFoto();
-    semCamada('foto');
-    return;
-  }
-  $('fot').hidden = false;
-  $('paf').setAttribute('aria-expanded', true);
-  $('paf').textContent = 'Fechar';
-  camada('foto', fechaFoto);
-};
 $('fob').onclick = e => {
   const b = e.target.closest('[data-bn]');
   if (b) mudaFoto({ t: 'b', n: +b.dataset.bn }, 'Foto trocada.');
@@ -576,10 +612,7 @@ function verPerfil() {
       : 'Dá para testar tudo sem login, mas seus dados somem quando você fecha. Entre para salvar e abrir em qualquer aparelho.';
   poeFoto();
   avisoSem();
-  $('pno').textContent = n || (gTem() ? 'Você não entrou' : 'Sua conta do Claude');
-  $('pem').textContent =
-    perfil?.email ||
-    (gTem() ? 'Entre para salvar seus dados e abrir em qualquer aparelho.' : 'Seus dados ficam salvos na sua conta.');
+  poeNome();
   $('ppe').hidden = !!n || !gTem();
   $('pin').hidden = !!n || !gTem();
   $('pout').hidden = !n;

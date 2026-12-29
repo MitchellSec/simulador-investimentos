@@ -8,6 +8,7 @@
 - Ações e ETFs na carteira, com o preço informado pela pessoa
 - Trilha Primeiro salário, com seis passos que se marcam sozinhos
 - Downloads: como colocar o Rendário na tela do iPhone
+- Editar perfil: foto, nome e data de nascimento (opcional) em uma tela só
 - App 1.4.1: aparece no "Abrir com" e no Compartilhar para PDF, OFX, CSV e Excel
 - Extrato da conta do Nubank em PDF, conferido com o total de saídas
 - Início e Despesas: o que sobra do salário aparece em verde, e o que passa, em vermelho

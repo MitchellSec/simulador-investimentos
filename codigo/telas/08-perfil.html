@@ -1,12 +1,20 @@
 <main id="mper" class="b" hidden>
 <section class="band"><div class="in"><button type="button" class="vol" data-pag><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button><h1 id="pfh">Meu perfil</h1>
-<div data-pf=""><div class="qm" id="qmp"><span class="av" id="pav" aria-hidden="true"></span><div><p id="pno"></p><p class="hint" id="pem"></p><button type="button" class="ap" id="paf" aria-expanded="false" aria-controls="fot">Editar foto</button></div></div>
-<div id="fot" hidden><div class="row"><button type="button" class="lnk" id="fog" hidden>Usar foto do Google</button><button type="button" class="lnk" id="foe">Enviar uma foto</button><button type="button" class="lnk" id="fol">Sem foto</button></div><input type="file" id="foi" accept="image/*" hidden aria-label="Foto do perfil">
-<h2 id="fos">Sugestões</h2><div class="bons" id="fob" role="group" aria-labelledby="fos"></div><p class="err" id="fox" role="alert"></p></div>
+<div data-pf=""><div class="qm" id="qmp"><span class="av" id="pav" aria-hidden="true"></span><div><p id="pno"></p><p class="hint" id="pem"></p><a class="ap" id="paf" href="#perfil-editar">Editar perfil</a></div></div>
 <button type="button" class="go" id="ppe" data-ent style="margin-top:16px" hidden>Entrar ou criar conta</button>
 </div>
 <nav data-pf="" id="pfm" aria-label="Partes do perfil"></nav>
 </div></section>
+<section class="band pf" data-pf="editar"><div class="in">
+<div id="fot"><h2>Foto</h2><div class="row"><button type="button" class="lnk" id="fog" hidden>Usar foto do Google</button><button type="button" class="lnk" id="foe">Enviar uma foto</button><button type="button" class="lnk" id="fol">Sem foto</button></div><input type="file" id="foi" accept="image/*" hidden aria-label="Foto do perfil">
+<h3 id="fos">Sugestões</h3><div class="bons" id="fob" role="group" aria-labelledby="fos"></div><p class="err" id="fox" role="alert"></p></div>
+<form class="box" id="edf" novalidate><h2>Nome e idade</h2>
+ <div><label class="t" for="edn">Nome</label><div class="f"><input id="edn" maxlength="40" autocomplete="nickname" placeholder="Como quer ser chamado"></div></div>
+ <div><label class="t" for="edd">Nascimento (opcional)</label><div class="f"><input type="date" id="edd" autocomplete="bday"></div></div>
+ <p class="hint">A foto é salva na hora. O nome aparece no Início, e a idade, no seu perfil. Só você vê.</p>
+ <p class="err" id="ede" role="alert"></p>
+ <div class="row"><button class="go" id="eds">Salvar nome e idade</button></div>
+</form></div></section>
 <section class="band pf" data-pf="salario"><div class="in"><div class="bcab" style="max-width:620px;margin-top:0"><h2 class="rep">Salário</h2><details class="op" id="sop" hidden><summary aria-label="Opções de salário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="slf:sv">Editar</button><button type="button" class="exc" id="sx">Excluir</button></div></details></div>
 <form class="box" id="slf" novalidate style="max-width:620px;margin-top:0"><button type="button" class="vol" data-vol="slf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
  <div class="two"><div><label class="t" for="sv">Salário</label><div class="f"><span>R$</span><input id="sv" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>

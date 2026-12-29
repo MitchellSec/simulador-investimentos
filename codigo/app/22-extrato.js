@@ -138,7 +138,7 @@ async function extrato(f) {
   if (f.size > 5e6) return D('Esse arquivo passa de 5 MB. Exporte um período menor.');
   let r = null;
   try {
-    r = lerExtrato(await exTexto(f), perfil?.nome || '');
+    r = lerExtrato(await exTexto(f), perfil?.nome || nomeMeu());
   } catch (e) {
     console.warn(e);
   }

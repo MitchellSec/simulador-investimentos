@@ -571,5 +571,7 @@ function carteira() {
   lembrete();
   proventos();
   historico();
+  poeNome();
+  editaPerfil();
   if (!$('mper').hidden) perfilMenu();
 }

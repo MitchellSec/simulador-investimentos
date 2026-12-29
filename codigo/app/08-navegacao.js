@@ -19,6 +19,7 @@ function mostraParte() {
 }
 // partes do perfil: cada uma tem o próprio endereço, como #perfil-salario
 const PERFIL = {
+  editar: 'Editar perfil',
   salario: 'Salário',
   metas: 'Metas',
   lembrete: 'Lembrete de depósito',
