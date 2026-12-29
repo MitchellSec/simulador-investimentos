@@ -1,6 +1,8 @@
 # Mudanças
 
 ## 1.26.1
+- Menu de três pontos com Editar e Excluir em lançamentos, dividendos, resgates, metas, salário e lembrete
+- Lembrete de depósito: agora dá para excluir, no Perfil e no Início; sai também da Google Agenda
 - App Android: a lista dos campos de escolha, que abria transparente, agora tem fundo sólido
 - Navegador: em telas médias, o botão de tema não fica mais em cima de "Baixar"
 - Fundos: o simulador fica no topo, ao lado do resultado; a lista de fundos vem depois, com o atalho "Trocar fundo"
