@@ -104,7 +104,7 @@ public class Abertura extends Activity {
         site = getString(R.string.site);
         contas = CredentialManager.create(this);
         raiz = new FrameLayout(this);
-        raiz.setBackgroundColor(Color.BLACK);
+        raiz.setBackgroundColor(fundo());
         setContentView(raiz);
         margens();
         criaWeb();
@@ -126,7 +126,7 @@ public class Abertura extends Activity {
 
     private void criaWeb() {
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
+        web.setBackgroundColor(fundo());
         WebSettings c = web.getSettings();
         c.setJavaScriptEnabled(true);
         c.setDomStorageEnabled(true);
@@ -148,7 +148,7 @@ public class Abertura extends Activity {
 
     private View criaCapa() {
         FrameLayout f = new FrameLayout(this);
-        f.setBackgroundColor(Color.BLACK);
+        f.setBackgroundColor(fundo());
         ImageView marca = new ImageView(this);
         marca.setImageResource(R.drawable.abertura);
         f.addView(marca, new FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER));
@@ -301,6 +301,12 @@ public class Abertura extends Activity {
         } catch (JSONException invalido) {
             // mensagem fora do formato: ignora
         }
+    }
+
+    /** Fundo antes de a página abrir: claro ou escuro, como o aparelho. Depois, a página avisa a cor escolhida. */
+    private int fundo() {
+        int modo = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return modo == android.content.res.Configuration.UI_MODE_NIGHT_YES ? Color.BLACK : Color.WHITE;
     }
 
     private void cor(boolean claro) {

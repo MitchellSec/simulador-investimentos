@@ -1,6 +1,8 @@
 # Mudanças
 
 ## 1.27.0
+- Tema claro ou escuro conforme o aparelho; o botão de sol e lua continua valendo, e agora também aparece na tela de entrar
+- App 1.2: a janela do Android acompanha o tema do aparelho
 - Tela de entrar nova: caixa fosca sobre gráficos desfocados, com Google, e-mail e senha, cadastro e "Esqueci a senha" por código
 - Sem login dá para testar tudo, com aviso de que os registros somem ao fechar; quem entra leva o que registrou para a conta
 - O nome Rendário, no topo, leva para o Início

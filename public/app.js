@@ -211,8 +211,11 @@ let cabeJa=0; const cabeLogo=()=>{cancelAnimationFrame(cabeJa);cabeJa=requestAni
 
 /* ---------- tema ---------- */
 const claro=()=>document.documentElement.dataset.cor==='claro';
-function rotulo(){const t=claro()?'Mudar para o tema escuro':'Mudar para o tema claro';$('cor').setAttribute('aria-label',t);$('cor').title=t;document.querySelector('meta[name=theme-color]')?.setAttribute('content',claro()?'#0c5c3c':'#0b4a31')}
-$('cor').onclick=()=>{const c=!claro();if(c)document.documentElement.dataset.cor='claro';else delete document.documentElement.dataset.cor;try{localStorage.setItem('juros-cor',c?'claro':'escuro')}catch{}rotulo();if(!$('pm').hidden)botaoGoogle();gBotoes();telaApp();if(NAT)NAT('cor',{claro:claro()})};rotulo();
+function rotulo(){const t=claro()?'Mudar para o tema escuro':'Mudar para o tema claro';for(const i of ['cor','lgcor']){$(i).setAttribute('aria-label',t);$(i).title=t}document.querySelector('meta[name=theme-color]')?.setAttribute('content',claro()?'#0c5c3c':'#0b4a31')}
+function poeCor(c){if(c)document.documentElement.dataset.cor='claro';else delete document.documentElement.dataset.cor;rotulo();gBotoes();if(NAT)NAT('cor',{claro:c})}
+$('cor').onclick=$('lgcor').onclick=()=>{const c=!claro();try{localStorage.setItem('juros-cor',c?'claro':'escuro')}catch{}poeCor(c)}; rotulo();
+// sem escolha feita aqui, acompanha o aparelho, inclusive quando ele troca sozinho à noite
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',e=>{let s=null;try{s=localStorage.getItem('juros-cor')}catch{} if(!s)poeCor(e.matches)});
 
 /* ---------- taxas de hoje e comparação ---------- */
 let TX=null;
@@ -787,7 +790,7 @@ function modoLg(m,foco=true){
 async function abreEnt(m='entrar',msg=''){
   const ja=!$('ent').hidden; $('ent').hidden=false; $('entm').textContent=msg; document.documentElement.style.overflow='hidden'; document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=true); $('entx').textContent='Testar sem login'; $('pm').hidden=true; $('per').setAttribute('aria-expanded',false);
   if(!ja){lgTemp=null;$('lgs').value='';mostraSenha(false);if(!APP||semLogin||perfil)camada('ent',fechaEnt)} modoLg(m);
-  if(!gTem()){$('entb').textContent='';return} if(entCor===claro()&&$('entb').firstChild) return; entCor=claro();
+  if(!gTem()){$('entb').textContent='';return} if(entCor&&$('entb').firstChild) return; entCor=true;
   try{await gBotao($('entb'),Math.min(364,$('entb').clientWidth||320))}catch(e){entCor=null;$('ente').textContent=e.message}
 }
 function fechaEnt(){if($('ent').hidden)return;$('ent').hidden=true;$('lgs').value=$('lgk').value='';lgTemp=null;document.documentElement.style.overflow='';document.querySelectorAll('body>*:not(#ent):not(script)').forEach(e=>e.inert=false)}
