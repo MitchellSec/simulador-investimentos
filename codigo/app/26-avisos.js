@@ -84,7 +84,7 @@ function avTela() {
   $('avn').hidden = p && s;
   if (!p)
     $('avn').innerHTML = NAT
-      ? 'Os avisos precisam do app 1.4. <a href="#baixar">Baixar a versão nova</a>'
+      ? 'Os avisos precisam do app 1.4. <a href="rendario.apk">Baixar a versão nova</a>'
       : 'Os avisos funcionam no app para Android. <a href="#baixar">Baixar o app</a>. No computador e no iPhone, use o lembrete na Google Agenda.';
   else if (!s) $('avn').textContent = 'Entre na sua conta para receber avisos: sem ela, os registros somem ao fechar.';
   for (const k in AVT) $('av-' + k).checked = !!o[k];

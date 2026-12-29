@@ -59,7 +59,7 @@ function perfilMenu() {
   }
 }
 function aba() {
-  const h = location.hash.slice(1),
+  const h = location.hash === '#baixar' && (APP || NAT) ? 'sobre' : location.hash.slice(1),
     v =
       h === 'baixar' || h === 'sobre'
         ? h

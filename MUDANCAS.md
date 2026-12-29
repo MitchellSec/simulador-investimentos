@@ -8,6 +8,7 @@
 - Ações e ETFs na carteira, com o preço informado pela pessoa
 - Trilha Primeiro salário, com seis passos que se marcam sozinhos
 - Downloads: como colocar o Rendário na tela do iPhone
+- Com o app instalado, Downloads sai do menu e as novidades ficam em Sobre
 - Datas no celular: dá para digitar, com as barras automáticas, ou abrir o calendário pelo ícone
 - Editar perfil: foto, nome e data de nascimento (opcional) em uma tela só
 - App 1.4.1: aparece no "Abrir com" e no Compartilhar para PDF, OFX, CSV e Excel

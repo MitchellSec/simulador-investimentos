@@ -1,6 +1,11 @@
 // Aviso de versão nova, instalar e barra do celular
 
 /* aviso de atualização */
+// Quem já tem o app instalado não precisa da tela Downloads: ela sai do menu e as novidades vão para Sobre
+if (APP || NAT || matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  $('pdo').hidden = true;
+  $('sobre').querySelector('.in').append($('dnv'));
+}
 let upVe = 0,
   upAcao = null;
 const visto = k => {
