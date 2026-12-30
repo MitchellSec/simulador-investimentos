@@ -52,12 +52,12 @@
   "Política de privacidade e termos de uso revisados"
  ],
  "apk": {
-  "codigo": 8,
-  "versao": "1.6.0",
+  "codigo": 9,
+  "versao": "1.6.1",
   "arquivo": "rendario.apk",
   "tamanho": "0,8 MB",
   "data": "2026-12-30",
   "android": "8",
-  "sha256": "6eb4c92e2c20279917fc463e9eae0abb626f503700d65dbef08e27bcc66dcfde"
+  "sha256": "e95b9367f5abef5ba18949b096ca261b392371c9b15a3d72426422006661f280"
  }
 }
