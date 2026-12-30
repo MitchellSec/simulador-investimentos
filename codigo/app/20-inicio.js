@@ -95,13 +95,13 @@ function inicio() {
     $('idv').textContent = l.length ? brl(t) : '';
     const linha = (a, v, c = '', q = '') => `<div><span>${a}${q ? `<small>${q}</small>` : ''}</span><b class="${c}">${v}</b></div>`;
     // resumo do mês: quanto do salário já foi, quanto sobra e quanto dá para gastar depois de guardar
-    $('idr').hidden = !l.length;
-    $('idr').innerHTML = !l.length
+    $('idr').hidden = !l.length && !s?.ex;
+    $('idr').innerHTML = $('idr').hidden
       ? ''
       : (s ? `<div class="bar"><i class="${t > s.v ? 'cheio' : ''}" style="width:${Math.min(100, (t / s.v) * 100)}%"></i></div>` : '') +
         (s
-          ? linha(sobra < 0 ? 'Passou do salário' : 'Sobra do salário', brl(Math.abs(sobra)), corSobra(sobra), `de ${brl(s.v)}`) +
-            linha('Disponível para gastar', brl(Math.max(0, cent(sobra - s.g))), '', `depois de guardar ${brl(s.g)}`)
+          ? linha(`${sobra < 0 ? 'Passou' : 'Sobra'} ${daRenda(s)}`, brl(Math.abs(sobra)), corSobra(sobra), s.ex ? `${s.sal ? brl(s.sal) + ' + ' : ''}${brl(s.ex)} de renda extra` : `de ${brl(s.v)}`) +
+            linha('Disponível para gastar', brl(Math.max(0, cent(sobra - s.g))), '', s.g ? `depois de guardar ${brl(s.g)}` : '')
           : '') +
         (s ? '' : '<button type="button" class="lnk" data-fo="slf:sv">Informar salário para ver quanto sobra</button>');
     const Q = parcelasAbertas([...STO.despesas.values()], m);
@@ -129,7 +129,7 @@ function inicio() {
         ? `Nenhum gasto em ${nomeMes(m)}`
         : 'Anote seus gastos e veja quanto sobra do salário'
       : s
-        ? `${pct(Math.round((t / s.v) * 100))} do salário`
+        ? `${pct(Math.round((t / s.v) * 100))} ${daRenda(s)}`
         : '';
   }
   trilha();

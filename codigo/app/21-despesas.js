@@ -60,10 +60,23 @@ const linhaD = d =>
 // compra parcelada: em que parcela está, até quando vai e quanto falta (usada no Início e em Despesas)
 const linhaP = d =>
   `<div class="pcl"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${d.k ? `Parcela ${d.k} de ${d.x}` : `${d.x} parcelas, a partir de ${nomeMes(d.data.slice(0, 7), true)}`}</span><span>${d.falta > 1 ? 'Faltam' : 'Falta'} ${d.falta}</span><span class="bar"><i style="width:${((d.x - d.falta) / d.x) * 100}%"></i></span><small>Termina em ${nomeMes(d.fim, true)}. ${d.falta > 1 ? 'Restam' : 'Resta'} ${brl(d.resta)}</small></div>`;
+// Renda extra: o que entrou além do salário. Cada uma é um item de config, com id "ex-…", e vale só no mês da data.
+const extras = m =>
+  [...STO.config]
+    .filter(([i, x]) => i.startsWith('ex-') && +x.v > 0 && dataOk(x.data) && (!m || x.data.slice(0, 7) === m))
+    .map(([id, x]) => ({ id, n: String(x.n || '').slice(0, 40), v: +x.v, data: x.data }))
+    .sort((a, b) => (a.data < b.data ? 1 : -1));
+// s: a renda do mês. v é o total, sal o salário, ex a renda extra, g quanto quer guardar (sempre sobre o salário)
+function rendaM(m) {
+  const s = salario(),
+    ex = totM(extras(m));
+  return s || ex ? { g: s?.g || 0, sal: s?.v || 0, ex, v: cent((s?.v || 0) + ex) } : null;
+}
+const daRenda = s => (s.ex ? 'da renda' : 'do salário');
 function resumoD(m) {
   const l = deM(m),
     t = totM(l),
-    s = salario();
+    s = rendaM(m);
   return { l, t, s, sobra: s ? cent(s.v - t) : null };
 }
 function despesas() {
@@ -88,15 +101,17 @@ function despesas() {
     const p = (t / s.v) * 100,
       livre = cent(sobra - s.g);
     o =
-      `<p style="font-size:17px;font-weight:600;margin:0">${sobra < 0 ? `Você passou do salário em ${nm}` : `Sobra em ${nm}`}</p><p class="num big ${l.length ? corSobra(sobra) : ''}">${brl(Math.abs(sobra))}</p><div class="bar"><i class="${p > 100 ? 'cheio' : ''}" style="width:${Math.min(100, p)}%"></i></div><p class="gain">${t ? `As despesas são ${pct(Math.round(p))} do salário.` : `Nenhuma despesa em ${nm} ainda.`}</p>` +
-      `<div class="figs">${fig('Salário', brl(s.v))}${fig('Despesas', t ? '− ' + brl(t) : brl(0))}${falta ? fig('Falta pagar', brl(falta)) : ''}${fig('Quer guardar', brl(s.g))}${fig('Livre depois de guardar', livre < 0 ? '− ' + brl(-livre) : brl(livre), livre < 0 ? 'dn' : '')}</div>` +
-      (livre < 0 && t
+      `<p style="font-size:17px;font-weight:600;margin:0">${sobra < 0 ? `Você passou ${daRenda(s)} em ${nm}` : `Sobra em ${nm}`}</p><p class="num big ${l.length ? corSobra(sobra) : ''}">${brl(Math.abs(sobra))}</p><div class="bar"><i class="${p > 100 ? 'cheio' : ''}" style="width:${Math.min(100, p)}%"></i></div><p class="gain">${t ? `As despesas são ${pct(Math.round(p))} ${daRenda(s)}.` : `Nenhuma despesa em ${nm} ainda.`}</p>` +
+      `<div class="figs">${fig('Salário', s.sal ? brl(s.sal) : 'Não informado')}${s.ex ? fig('Renda extra', '+ ' + brl(s.ex), 'up') : ''}${fig('Despesas', t ? '− ' + brl(t) : brl(0))}${falta ? fig('Falta pagar', brl(falta)) : ''}${s.g ? fig('Quer guardar', brl(s.g)) : ''}${fig(s.g ? 'Livre depois de guardar' : 'Livre para gastar', livre < 0 ? '− ' + brl(-livre) : brl(livre), livre < 0 ? 'dn' : '')}</div>` +
+      (s.sal ? '' : '<button type="button" class="lnk" data-fo="slf:sv" style="margin-top:14px">Informar salário</button>') +
+      (livre < 0 && t && s.g
         ? `<p class="gain" style="margin-top:10px">${sobra <= 0 ? `Neste mês não sobra para guardar os ${brl(s.g)}.` : `Faltam ${brl(-livre)} para guardar os ${brl(s.g)} que você planejou.`}</p>`
         : '');
   }
   if (pronto && ant && t)
     o += `<p class="gain" style="margin-top:10px">${Math.abs(dif) < 0.005 ? `Mesmo valor de ${nomeMes(prevM(dM))}.` : `${brl(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que em ${nomeMes(prevM(dM))}.`}</p>`;
   $('dsp-res').innerHTML = o;
+  rxLista();
   // categorias e maiores gastos
   const LM = LIM();
   for (const c of Object.keys(CATS)) if (LM[c] && !C.some(x => x.c === c)) C.push({ c, v: 0 });
@@ -119,7 +134,7 @@ function despesas() {
     .slice(0, 5)
     .map(
       d =>
-        `<div class="li"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${CATS[d.c]}</span><span style="text-align:right">${s ? pct(Math.round((d.v / s.v) * 1000) / 10) + ' do salário' : pct(Math.round((d.v / t) * 100)) + ' dos gastos'}</span></div>`,
+        `<div class="li"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${CATS[d.c]}</span><span style="text-align:right">${s ? pct(Math.round((d.v / s.v) * 1000) / 10) + ' ' + daRenda(s) : pct(Math.round((d.v / t) * 100)) + ' dos gastos'}</span></div>`,
     )
     .join('');
   // lista
@@ -178,11 +193,13 @@ function despesas() {
         brl(g.fx),
         brl(g.di),
         brl(g.fx + g.di),
-        ...(s ? [g.fx + g.di > s.v ? '− ' + brl(g.fx + g.di - s.v) : brl(s.v - g.fx - g.di)] : []),
+        ...(s ? [sobraTxt(cent((rendaM(g.m)?.v || 0) - g.fx - g.di))] : []),
       ]),
   ]);
 }
+const sobraTxt = v => (v < 0 ? '− ' : '') + brl(Math.abs(v));
 const andaM = q => {
+  if (!$('rxf').hidden) rxFecha();
   dM = mesMais(dM, q);
   dCat = '';
   if (ded) modoD(null);

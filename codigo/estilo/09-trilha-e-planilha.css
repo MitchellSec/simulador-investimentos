@@ -312,3 +312,30 @@
 #dvs .note a {
   color: var(--act);
 }
+
+/* renda extra: embaixo do botão Registrar despesa */
+#rxb {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+#rxl h3 {
+  font-size: 15px;
+  color: var(--mut);
+  margin: 18px 0 0;
+}
+@media (min-width: 900px) {
+  .cols:has(> #rxc) > #rxc {
+    grid-column: 1;
+  }
+  .cols:has(> #rxc) > #dsp-res {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@media (max-width: 899px) {
+  .cols > #rxc {
+    margin-top: -8px;
+  }
+}

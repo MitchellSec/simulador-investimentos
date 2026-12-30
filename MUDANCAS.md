@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.28.5
+- Despesas: botão Renda extra. O valor soma ao salário do mês, entra na sobra e no disponível, e dá para editar ou excluir
+
 ## 1.28.4
 - Início mais limpo: parcelas em uma linha, com o próximo valor e o mês em que acabam. Investimentos e avisos mostram só os principais
 - Últimos lançamentos saiu do Início e virou Histórico, no Perfil, separado por mês
