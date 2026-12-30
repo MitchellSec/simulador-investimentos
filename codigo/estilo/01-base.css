@@ -584,7 +584,6 @@ td.chg {
 .tabs {
   position: relative;
 }
-#cor,
 #per,
 #olho {
   position: absolute;
@@ -600,13 +599,9 @@ td.chg {
   border-radius: 4px;
   color: var(--act);
 }
-#cor {
+#olho {
   right: calc(max(12px, env(safe-area-inset-right, 0px)) + 52px);
 }
-#olho {
-  right: calc(max(12px, env(safe-area-inset-right, 0px)) + 104px);
-}
-#cor:hover,
 #per:hover,
 #olho:hover {
   border-color: var(--act);
@@ -1548,16 +1543,9 @@ a.la {
   display: inline-flex;
   align-items: center;
 }
-#cor .lua,
-[data-cor="claro"] #cor .sol {
-  display: none;
-}
-[data-cor="claro"] #cor .lua {
-  display: inline;
-}
 @media (max-width: 1470px) {
   .tabs {
-    padding-right: 176px;
+    padding-right: 124px;
   }
 }
 .b h1 {

@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.33.0
+- Perfil: Temas, com claro, escuro e automático (igual ao do aparelho). O botão de sol e lua saiu do topo e da tela de entrar, que segue sempre o tema do aparelho
+
 ## 1.32.0
 - Fundos: "Somar o que já tenho" na simulação. Entram só as cotas do fundo aberto, e cada fundo guarda a própria escolha. O resultado separa o que você já tem do dinheiro novo
 - Com o olho fechado, "Somar o que já tenho" também esconde os valores em Juros, CDB e Fundos

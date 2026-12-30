@@ -41,34 +41,38 @@ const cabeLogo = () => {
 
 /* ---------- tema ---------- */
 const claro = () => document.documentElement.dataset.cor === 'claro';
-function rotulo() {
-  const t = claro() ? 'Mudar para o tema escuro' : 'Mudar para o tema claro';
-  for (const i of ['cor', 'lgcor']) {
-    $(i).setAttribute('aria-label', t);
-    $(i).title = t;
-  }
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', claro() ? '#0c5c3c' : '#0b4a31');
-}
 function poeCor(c) {
   if (c) document.documentElement.dataset.cor = 'claro';
   else delete document.documentElement.dataset.cor;
-  rotulo();
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', c ? '#0c5c3c' : '#0b4a31');
   gBotoes();
   if (NAT) NAT('cor', { claro: c });
 }
-$('cor').onclick = $('lgcor').onclick = () => {
-  const c = !claro();
+// Perfil > Temas. A escolha vale para este aparelho; "auto" não guarda nada e segue o aparelho.
+const TEMAS = { claro: 'Claro', escuro: 'Escuro', auto: 'Automático' },
+  doAparelho = matchMedia('(prefers-color-scheme: light)');
+const temaAtual = () => {
   try {
-    localStorage.setItem('juros-cor', c ? 'claro' : 'escuro');
+    const t = localStorage.getItem('juros-cor');
+    if (t === 'claro' || t === 'escuro') return t;
   } catch {}
-  poeCor(c);
+  return 'auto';
 };
-rotulo();
-// sem escolha feita aqui, acompanha o aparelho, inclusive quando ele troca sozinho à noite
-matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-  let s = null;
+const temaTela = () => $('tms').querySelectorAll('input').forEach(e => (e.checked = e.value === temaAtual()));
+$('tms').onchange = e => {
+  const t = e.target.value;
   try {
-    s = localStorage.getItem('juros-cor');
+    if (t === 'auto') localStorage.removeItem('juros-cor');
+    else localStorage.setItem('juros-cor', t);
   } catch {}
-  if (!s) poeCor(e.matches);
-});
+  acertaCor();
+};
+// A tela de entrar segue sempre o aparelho; dentro do app vale a escolha da pessoa.
+function acertaCor() {
+  const t = $('ent').hidden ? temaAtual() : 'auto',
+    c = t === 'auto' ? doAparelho.matches : t === 'claro';
+  if (c !== claro()) poeCor(c);
+}
+new MutationObserver(acertaCor).observe($('ent'), { attributes: true, attributeFilter: ['hidden'] });
+// no automático, acompanha o aparelho inclusive quando ele troca sozinho à noite
+doAparelho.addEventListener('change', acertaCor);
