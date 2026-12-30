@@ -5,10 +5,24 @@
 /* conta na nuvem: só no site, onde config.js define NUVEM. O banco (PostgreSQL) só deixa cada pessoa ver as próprias linhas. */
 const NV = window.NUVEM?.url ? window.NUVEM : null,
   SK = 'juros-sessao';
+// "Manter conectado" desligado: a conta fica só nesta aba, some ao fechar, e nada dela é copiado para o aparelho
+const manter = () => {
+    try {
+      return sessionStorage.getItem('juros-so-agora') !== '1';
+    } catch {
+      return true;
+    }
+  },
+  guardaEm = (k, v) => {
+    const [a, b] = manter() ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+    b.removeItem(k);
+    v == null ? a.removeItem(k) : a.setItem(k, v);
+  },
+  leDe = k => sessionStorage.getItem(k) ?? localStorage.getItem(k);
 let ses = null;
 const lerSes = () => {
   try {
-    const x = JSON.parse(localStorage.getItem(SK));
+    const x = JSON.parse(leDe(SK));
     return x?.r && x.id ? x : null;
   } catch {
     return null;
@@ -18,13 +32,18 @@ if (NV) ses = lerSes();
 const guardaSes = x => {
   ses = x;
   try {
-    x ? localStorage.setItem(SK, JSON.stringify(x)) : localStorage.removeItem(SK);
+    guardaEm(SK, x && JSON.stringify(x));
   } catch {}
 };
 const nvSessao = j =>
   guardaSes({ a: j.access_token, r: j.refresh_token, id: j.user.id, ate: Date.now() + (j.expires_in - 60) * 1000 });
+// falha de rede fica marcada, para não ser confundida com um pedido recusado
+const nvRede = (u, o) =>
+  fetch(u, { ...o, signal: AbortSignal.timeout(12000) }).catch(() => {
+    throw Object.assign(Error('rede'), { rede: true });
+  });
 async function nvTroca(tipo, corpo) {
-  const r = await fetch(`${NV.url}/auth/v1/token?grant_type=${tipo}`, {
+  const r = await nvRede(`${NV.url}/auth/v1/token?grant_type=${tipo}`, {
     method: 'POST',
     headers: { apikey: NV.chave, 'Content-Type': 'application/json' },
     body: JSON.stringify(corpo),
@@ -36,7 +55,7 @@ async function nvTroca(tipo, corpo) {
   if (f && perfil && perfil.foto !== f) {
     perfil.foto = String(f);
     try {
-      localStorage.setItem('juros-perfil', JSON.stringify(perfil));
+      guardaEm('juros-perfil', JSON.stringify(perfil));
     } catch {}
     poeFoto();
   } // quem já tinha entrado também passa a ver a foto
@@ -52,13 +71,13 @@ async function nvChave() {
     await nvReno;
   } catch (e) {
     if (e.status === 400 || e.status === 401 || e.status === 403)
-      sair('Sua sessão terminou. Entre de novo para ver seus dados.');
+      sair('Sua sessão terminou. Entre de novo para ver seus dados.', true);
     throw e;
   }
   return ses.a;
 }
 async function nv(metodo, caminho, corpo, prefer) {
-  const r = await fetch(NV.url + '/rest/v1/' + caminho, {
+  const r = await nvRede(NV.url + '/rest/v1/' + caminho, {
     method: metodo,
     headers: {
       apikey: NV.chave,
@@ -77,55 +96,62 @@ const BRUTO = {};
 async function nvCarrega() {
   const dono = ses.id,
     l = [];
-  for (let i = 0; ; i += 1000) {
-    const p = await nv('GET', `registros?select=lista,id,dados&order=lista,id&limit=1000&offset=${i}`);
-    l.push(...p);
-    if (p.length < 1000) break;
+  try {
+    await offEnvia();
+    for (let i = 0; ; i += 1000) {
+      const p = await nv('GET', `registros?select=lista,id,dados&order=lista,id&limit=1000&offset=${i}`);
+      l.push(...p);
+      if (p.length < 1000) break;
+    }
+  } catch (e) {
+    if (e.rede && ses?.id === dono) offModo(true);
+    throw e;
   }
   if (ses?.id !== dono) throw Error('outra conta');
   LISTAS.forEach(k => {
     BRUTO[k] = new Map(l.filter(x => x.lista === k).map(x => [x.id, x.dados]));
-    enche(k, [...BRUTO[k]]);
   });
+  await offPorCima(dono); // o que a pessoa mudou enquanto a lista vinha
+  if (ses?.id !== dono) throw Error('outra conta');
+  LISTAS.forEach(k => enche(k, [...BRUTO[k]]));
   nvUlt = Date.now();
+  offModo(false);
+  offGuarda();
 }
-const nvCol = (k, dono) => ({
-  doc: id => ({
-    set: async d => {
-      await nv(
-        'POST',
-        'registros?on_conflict=user_id,lista,id',
-        { lista: k, id, dados: d, atualizado_em: new Date().toISOString() },
-        'resolution=merge-duplicates,return=minimal',
-      );
-      if (ses?.id !== dono) return;
-      BRUTO[k].set(id, d);
-      enche(k, [...BRUTO[k]]);
-      carteira();
-    },
-    delete: async () => {
-      await nv('DELETE', `registros?lista=eq.${k}&id=eq.${encodeURIComponent(id)}`);
-      if (ses?.id !== dono) return;
-      BRUTO[k].delete(id);
-      enche(k, [...BRUTO[k]]);
-      carteira();
-    },
-  }),
+const nvCol = k => ({
+  doc: id => ({ set: d => nvMuda(k, [[id, d]]), delete: () => nvMuda(k, [[id, null]]) }),
 });
 async function nvLiga() {
   $('cst').textContent = $('hst').textContent = 'Carregando seus dados…';
   $('hst').hidden = false;
   pronto = false;
-  try {
-    await nvCarrega();
-  } catch {
-    if (ses) {
+  const dono = ses.id,
+    vem = nvCarrega().then(
+      () => 'ok',
+      () => 'erro',
+    ),
+    copia = offCopia(dono);
+  // internet ruim ou sem internet: abre com a cópia deste aparelho e atualiza depois, se der
+  let r = await Promise.race([vem, new Promise(f => setTimeout(f, 4000, 'lento'))]);
+  if (r !== 'ok') {
+    const c = await copia;
+    if (c && ses?.id === dono && (r === 'erro' || !nvUlt)) {
+      nvUlt = c.em || 0;
+      c.l.forEach(([k, l]) => LISTAS.includes(k) && (BRUTO[k] = new Map(l)));
+      LISTAS.forEach(k => (BRUTO[k] ??= new Map()));
+      await offPorCima(dono);
+      LISTAS.forEach(k => enche(k, [...BRUTO[k]]));
+      if (r === 'lento') vem.then(x => x === 'ok' && ses?.id === dono && carteira());
+      offModo(true);
+    } else if (r === 'lento') r = await vem;
+    if (!ses) return false;
+    if (!c && r !== 'ok') {
       $('cst').textContent = $('hst').textContent = 'Sem conexão com seus dados. Recarregue a página.';
+      return false;
     }
-    return false;
   }
   $('hst').hidden = true;
-  COLS = Object.fromEntries(LISTAS.map(k => [k, nvCol(k, ses.id)]));
+  COLS = Object.fromEntries(LISTAS.map(k => [k, nvCol(k)]));
   pronto = true;
   $('cst').textContent = '';
   ['gv', 'lval', 'sv', 'sq'].forEach(i => ($(i).value = ''));

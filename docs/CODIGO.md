@@ -65,7 +65,7 @@ flowchart TB
 
 | Caminho | O que faz |
 |---|---|
-| `codigo/app/` | O app em 44 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
+| `codigo/app/` | O app em 45 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
 | `codigo/telas/` | As telas, uma por arquivo |
 | `codigo/estilo/` | Aparência, temas e tamanhos de tela |
 | `codigo/nucleo/calculo.js` | Só as contas, sem nada de tela |
@@ -77,7 +77,7 @@ flowchart TB
 | `codigo/juntar.mjs` | Monta `public/` a partir das pastas acima |
 | `public/` | O que o site entrega. `app.js`, `estilo.css`, `index.html` e os arquivos do núcleo são gerados: não edite |
 | `public/config.js` | Endereços públicos dos serviços e opções ligadas |
-| `public/sw.js` | Abre sem internet e recebe arquivos compartilhados |
+| `public/sw.js` | Guarda as páginas e os últimos preços para abrir sem internet, e recebe arquivos compartilhados |
 | `public/versao.json` | Versão, novidades e dados do APK |
 | `api/taxas.js` | Taxas do Banco Central |
 | `api/moedas.js` | Cotação oficial de 10 moedas, do Banco Central |

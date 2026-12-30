@@ -189,7 +189,9 @@ function avisoSem(v = document.documentElement.dataset.tela) {
     onde = { trilha: 'trt', inicio: 'iola', carteira: 'sub', mper: 'qmp' }[v];
   e.hidden = !convidado() || !onde;
   if (!onde) return;
-  if ($(onde).nextElementSibling !== e) $(onde).after(e);
+  // logo abaixo do título: o aviso de visitante ou, com login, o de sem internet
+  const x = convidado() ? e : $('off');
+  if ($(onde).nextElementSibling !== x) $(onde).after(x);
   $('sle').hidden = v === 'mper';
   $('slt').textContent = APP ? 'o app' : 'o site';
 }

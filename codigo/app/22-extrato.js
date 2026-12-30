@@ -256,23 +256,7 @@ $('exc').onclick = () => {
 };
 // Grava ou apaga vários itens de uma vez. Na conta, em lotes, para não fazer um pedido por item.
 async function gravaVarios(k, L) {
-  if (COLS && ses) {
-    const dono = ses.id;
-    for (let i = 0; i < L.length; i += 200) {
-      const p = L.slice(i, i + 200);
-      await nv(
-        'POST',
-        'registros?on_conflict=user_id,lista,id',
-        p.map(([id, d]) => ({ lista: k, id, dados: d, atualizado_em: new Date().toISOString() })),
-        'resolution=merge-duplicates,return=minimal',
-      );
-      if (ses?.id !== dono) throw Error('outra conta');
-      p.forEach(([id, d]) => BRUTO[k].set(id, d));
-    }
-    enche(k, [...BRUTO[k]]);
-    carteira();
-    return;
-  }
+  if (COLS && ses) return nvMuda(k, L);
   if (COLS) {
     for (const [id, d] of L) await COLS[k].doc(id).set(d);
     return;
@@ -283,18 +267,7 @@ async function gravaVarios(k, L) {
   carteira();
 }
 async function apagaVarios(k, I) {
-  if (COLS && ses) {
-    const dono = ses.id;
-    for (let i = 0; i < I.length; i += 100) {
-      const p = I.slice(i, i + 100);
-      await nv('DELETE', `registros?lista=eq.${k}&id=in.(${p.map(encodeURIComponent).join(',')})`);
-      if (ses?.id !== dono) throw Error('outra conta');
-      p.forEach(x => BRUTO[k].delete(x));
-    }
-    enche(k, [...BRUTO[k]]);
-    carteira();
-    return;
-  }
+  if (COLS && ses) return nvMuda(k, I.map(id => [id, null]));
   if (COLS) {
     for (const x of I) await COLS[k].doc(x).delete();
     return;

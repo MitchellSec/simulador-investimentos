@@ -80,7 +80,20 @@ $('pgu').onclick = () => {
   abre(false);
   guiaAbre();
 };
+let saiT = 0;
 $('pout').onclick = () => {
+  // sair apaga o que ainda não foi enviado: pede um segundo toque
+  if (offN && !saiT) {
+    $('pout').textContent = `Sair e perder ${offN} ${offN > 1 ? 'registros' : 'registro'}`;
+    saiT = setTimeout(() => {
+      saiT = 0;
+      $('pout').textContent = 'Sair';
+    }, 6000);
+    return;
+  }
+  clearTimeout(saiT);
+  saiT = 0;
+  $('pout').textContent = 'Sair';
   sair();
   abre(false);
   $('per').focus();
