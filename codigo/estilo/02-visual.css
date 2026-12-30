@@ -10,6 +10,9 @@ input,
 select {
   caret-color: var(--act);
 }
+:where(a) {
+  color: var(--act);
+}
 a {
   text-underline-offset: 3px;
 }

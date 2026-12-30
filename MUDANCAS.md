@@ -1,6 +1,11 @@
 # Mudanças
 
 ## 1.37.0
+- Preto e amarelo passa a ser o layout padrão, no app, no site e na tela de entrar. O Verde continua em Perfil, Temas
+- Ícone, imagem de compartilhamento e abertura do app nas cores novas
+- App Android 1.6.0: ícone novo
+- Página de download nova: o que o app faz, gráficos com taxas e dados reais, instalação, segurança e quem criou
+- Fundos: saiu o aviso de quantos fundos ainda estavam com o preço anterior
 - Dividendos da lista buscados em grupos pequenos, porque a B3 recusava o pedido de todos juntos
 
 ## 1.36.0

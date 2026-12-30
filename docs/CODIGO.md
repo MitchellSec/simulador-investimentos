@@ -65,7 +65,7 @@ flowchart TB
 
 | Caminho | O que faz |
 |---|---|
-| `codigo/app/` | O app em 42 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
+| `codigo/app/` | O app em 43 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
 | `codigo/telas/` | As telas, uma por arquivo |
 | `codigo/estilo/` | Aparência, temas e tamanhos de tela |
 | `codigo/nucleo/calculo.js` | Só as contas, sem nada de tela |

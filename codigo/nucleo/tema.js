@@ -10,8 +10,9 @@
   } catch {}
   const claro = c ? c === 'claro' : matchMedia('(prefers-color-scheme: light)').matches;
   if (claro) r.dataset.cor = 'claro';
-  // cor do topo de cada layout, no escuro e no claro
+  // cor do topo de cada layout, no escuro e no claro. O padrão é o preto e amarelo
   const topos = {
+    verde: ['#0b4a31', '#0c5c3c'],
     amarelo: ['#000000', '#111111'],
     azul: ['#0d2a52', '#123a75'],
     roxo: ['#33195c', '#4a2486'],
@@ -21,9 +22,10 @@
     preto: ['#000', '#111'],
   };
   window.TOPOS = topos;
-  if (!Object.hasOwn(topos, y)) y = '';
-  if (y) r.dataset.lay = y;
-  if (claro || y) document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? topos[y][+claro] : '#0c5c3c');
+  if (!Object.hasOwn(topos, y)) y = 'amarelo';
+  if (y === 'verde') delete r.dataset.lay; // as cores do verde são a base do estilo
+  else r.dataset.lay = y;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', topos[y][+claro]);
 
   // Bloqueio do app: esconde tudo antes de a página aparecer. Quem decide e mostra o teclado é a parte de segurança.
   try {

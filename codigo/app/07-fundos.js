@@ -108,7 +108,9 @@ function bolsa() {
   $('bem').textContent = ov.em
     ? `Você atualizou em ${dia(ov.em)}. O valor original era ${brl(a.p)}.`
     : base
-      ? '' // a data do preço já está no começo da tela
+      ? auto && !a.em
+        ? `Preço de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.` // só neste fundo o preço novo ainda não chegou
+        : ''
       : 'Preço que você cadastrou. Se estiver desatualizado, digite o valor de hoje.';
   $('bem').hidden = !$('bem').textContent;
   $('bor').hidden = !ov.em;
@@ -545,12 +547,10 @@ function faixa() {
   if (!BD.ativos.length)
     return (b.textContent = 'Não foi possível carregar os preços. Adicione um fundo com o preço de hoje.');
   if (!e.length) return (b.textContent = `Preços de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.`);
-  const u = new Date(Math.max(...e)),
-    falta = BD.ativos.length - e.length;
+  const u = new Date(Math.max(...e));
   b.textContent =
     atz(u) +
-    (prox && prox > new Date() ? `, próxima ${diaDe(prox) === 'hoje' ? 'às' : diaDe(prox) + ' às'} ${hm(prox)}` : '') +
-    (falta ? `. ${falta} ${falta > 1 ? 'fundos ainda têm' : 'fundo ainda tem'} o preço de ${dia(BD.consultado)}` : '');
+    (prox && prox > new Date() ? `, próxima ${diaDe(prox) === 'hoje' ? 'às' : diaDe(prox) + ' às'} ${hm(prox)}` : '');
   // com a tela aberta, busca de novo um minuto depois da hora marcada
   if (prox)
     proxT = setTimeout(
@@ -587,6 +587,7 @@ async function cotacoes() {
   await dividendos(mostraFundos);
 }
 function mostraFundos() {
+  paginaDoApp();
   $('bfo').textContent = BD.ativos.length
     ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços da brapi.dev, de ${dia(BD.consultado)}`}; dividendos da B3, de ${dia(divEm || BD.consultado)}; P/VP: ${BD.fonte}, de ${dia(BD.consultado)}.`
     : '';

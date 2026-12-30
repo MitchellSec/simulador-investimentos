@@ -111,6 +111,6 @@ public class Avisos extends BroadcastReceiver {
     }
 
     private static Notification.Builder base(Context c) {
-        return new Notification.Builder(c, CANAL).setSmallIcon(R.drawable.aviso).setColor(0xFF1F9D55);
+        return new Notification.Builder(c, CANAL).setSmallIcon(R.drawable.aviso).setColor(0xFF7A5F00);
     }
 }
