@@ -85,7 +85,7 @@
   <div><label class="t" for="ir">Imposto de renda</label><div class="f"><select id="ir" class="w"><option value="0">Sem desconto</option><option value="1">Com desconto</option></select></div></div>
   <p class="err" id="err" role="alert"></p>
   <div class="ops"><span class="t so" id="opl">Mais opções</span>
-  <details class="mais" id="op1"><summary>Somar o que já tenho<i id="ob1"></i></summary><div class="jt"><div id="jtb"></div></div></details>
+  <details class="mais" id="op1"><summary>Somar o que já tenho<i id="ob1" class="vl"></i></summary><div class="jt"><div id="jtb" class="vl"></div></div></details>
   <details class="mais" id="op2"><summary>Reajuste e inflação<i id="ob2"></i></summary>
     <div class="two">
       <div><label class="t" for="rj">Reajuste</label><div class="f"><input id="rj" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
@@ -149,7 +149,7 @@
   <div><label class="t" for="ra">Aporte mensal</label><div class="f"><span>R$</span><input id="ra" inputmode="decimal" autocomplete="off"></div></div></div>
   <p class="hint bs" data-bs="ra"></p>
   <div><label class="t" for="rp">Prazo</label><div class="f"><input id="rp" inputmode="numeric" autocomplete="off"><select id="rpu" aria-label="Unidade do prazo da renda fixa"><option value="a">anos</option><option value="m">meses</option></select></div></div>
-  <details class="mais" id="op4" style="margin-top:0"><summary>Somar o que já tenho<i id="ob4"></i></summary><div class="jt" id="rjb"></div></details>
+  <details class="mais" id="op4" style="margin-top:0"><summary>Somar o que já tenho<i id="ob4" class="vl"></i></summary><div class="jt vl" id="rjb"></div></details>
   <details class="mais aj" id="aj-r"><summary>Reajuste anual<i id="ajo-r"></i></summary>
    <div><label class="t" for="ajp-r">Aumentar todo ano</label><div class="f"><input id="ajp-r" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
    <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>
@@ -192,6 +192,7 @@
     <div><label class="t" for="bval">Valorização</label><div class="f"><input id="bval" inputmode="text" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
    </div>
    <p class="hint bs" data-bs="bapo"></p>
+   <details class="mais" id="op5"><summary>Somar o que já tenho<i id="ob5" class="vl"></i></summary><div class="jt vl" id="bjb"></div></details>
    <details class="mais aj" id="aj-b"><summary>Reajuste anual<i id="ajo-b"></i></summary>
    <div><label class="t" for="ajp-b">Aumentar todo ano</label><div class="f"><input id="ajp-b" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div></div>
    <p class="hint" style="margin:12px 0">Ou escolha o ano e o novo valor por mês. Depois dele, a porcentagem continua valendo.</p>

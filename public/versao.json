@@ -1,6 +1,7 @@
 {
- "site": "1.31.0",
+ "site": "1.32.0",
  "novidades": [
+    "Fundos: some as cotas que você já tem à simulação, separado para cada fundo",
     "Despesas em três páginas: Resumo, Lançamentos e Parcelas",
     "Dividendos e a escolha do fundo ganharam páginas próprias",
     "Perfil mais curto: Lembretes e avisos juntos, e Conta e dados também",

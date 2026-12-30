@@ -556,6 +556,7 @@ function carteira() {
     if (S.cen.some(c => jaDe(c.hist) > 0 || c.hist !== '0')) render();
     else jaTenho();
     if (TX) rendaFixa();
+    bolsa();
   }
   if (H.length) {
     $('ctot').textContent = brl(renda);

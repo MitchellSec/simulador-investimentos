@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.32.0
+- Fundos: "Somar o que já tenho" na simulação. Entram só as cotas do fundo aberto, e cada fundo guarda a própria escolha. O resultado separa o que você já tem do dinheiro novo
+- Com o olho fechado, "Somar o que já tenho" também esconde os valores em Juros, CDB e Fundos
+
 ## 1.31.0
 - Despesas em três páginas: Resumo, Lançamentos e Parcelas. A sobra do mês aparece primeiro, e Ler comprovante e Importar extrato viraram botões menores
 - Dividendos e Escolher fundo têm página própria
