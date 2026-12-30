@@ -1,22 +1,35 @@
 # Rendário
 
-Simulador de investimentos.
+![Rendário: seu dinheiro, claro como um gráfico](docs/capa.png)
 
-Site para simular juros compostos com aportes que mudam a cada ano, acompanhar fundos imobiliários e ver quanto a sua carteira pode render.
+Simule investimentos, acompanhe sua carteira e saiba quanto sobra no fim do mês. De graça, sem anúncios e também sem internet.
+
+**[Abrir o site](https://rendario.vercel.app)** · **[Baixar para Android](https://rendario.vercel.app/#baixar)** · [Como o código funciona](docs/CODIGO.md) · [Mudanças](MUDANCAS.md)
+
+| Início | Fundos | Moedas | Despesas |
+|---|---|---|---|
+| ![Início no celular](docs/celular.png) | ![Fundos no celular](docs/celular-fundos.png) | ![Moedas no celular](docs/celular-moedas.png) | ![Despesas no celular](docs/celular-despesas.png) |
+
+| Juros compostos | CDB e renda fixa | Temas | Perfil |
+|---|---|---|---|
+| ![Juros compostos no celular](docs/celular-juros.png) | ![CDB e renda fixa no celular](docs/celular-cdb.png) | ![Temas no celular](docs/celular-temas.png) | ![Perfil no celular](docs/celular-perfil.png) |
+
+No computador:
 
 ![Projeção da carteira](docs/historico.png)
 
-| Início | Juros compostos | Fundos | Perfil |
-|---|---|---|---|
-| ![Início](docs/celular.png) | ![Calculadora no celular](docs/celular-juros.png) | ![Fundos no celular](docs/celular-fundos.png) | ![Perfil no celular](docs/celular-perfil.png) |
+As telas usam nomes e valores inventados.
 
 ## O que faz
 
 - **Juros compostos:** reajuste do aporte por ano, inflação, imposto de renda regressivo e comparação de dois cenários. Também calcula quanto investir ou quanto tempo falta para uma meta.
-- **Fundos imobiliários:** preço, rendimento, simulação com cotas inteiras e comparação de até três fundos. A data do preço fica à vista, e a pessoa pode digitar o atual.
+- **Fundos imobiliários:** 150 fundos com busca, preço, rendimento, simulação com cotas inteiras e comparação de até três fundos. A data do preço fica à vista, e a pessoa pode digitar o atual.
 - **Carteira:** investimentos separados por tipo, evolução, dividendos e resumo do ano. O histórico, no Perfil, junta compras, vendas, depósitos e resgates. Um botão esconde os valores na tela.
 - **Perfil:** salário como base dos aportes, com uma estimativa de quanto guardar, metas e lembrete de depósito.
 - **Taxas do dia:** CDI, Selic e poupança do Banco Central, com CDB em % do CDI e comparação entre investimentos.
+- **Moedas:** dólar, euro e mais 8, com conversor e gráfico, pela cotação oficial do Banco Central.
+- **Dívidas:** quanto custa não pagar, pagar aos poucos ou parcelar cartão e empréstimo.
+- **Sem internet:** abre com os registros da conta e deixa registrar, editar e apagar. O envio acontece quando a internet volta.
 - **Trabalhista:** 13º, FGTS, férias e rescisão para jovem aprendiz e CLT, e quanto separar trabalhando como PJ, com as tabelas de 2026.
 - **Projeção e evolução:** quanto a carteira pode render em até 20 anos, como ela cresceu mês a mês e a comparação com o CDI.
 - **Rendimentos:** previsão dos próximos pagamentos dos fundos.
@@ -29,8 +42,9 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 - **Primeiro salário:** seis passos, que se marcam sozinhos, para organizar o dinheiro desde o começo.
 - **Avisos no Android:** contas, vencimentos, imposto, depósito e lembrete semanal, agendados no próprio aparelho.
 - **Imposto e vencimentos:** estima o imposto na venda de fundos e avisa quando um CDB, LCI ou Tesouro vai vencer.
-- **Contas:** login com Google ou com e-mail e senha. O modo visitante testa tudo sem salvar.
-- Tema claro e escuro, com layout para celular e instalação como app.
+- **Contas:** login com Google ou com e-mail e senha. O modo visitante testa tudo sem salvar, e dá para entrar sem deixar a conta no aparelho.
+- **Bloqueio do app:** PIN, senha, desenho ou biometria.
+- **Temas:** oito layouts, no claro e no escuro. O padrão é o preto e amarelo.
 
 ## Como funciona
 
@@ -53,6 +67,8 @@ O código, as tecnologias e as decisões estão explicados em [docs/CODIGO.md](d
 - **Login:** o Supabase valida a assinatura do token do Google e o `nonce`.
 - **Google Agenda:** o escopo `calendar.app.created` só alcança a agenda criada pelo próprio app. O token fica na memória e expira sozinho.
 - **Chaves:** a chave da brapi fica no Vault do Supabase. Os valores de `public/config.js` são públicos por natureza.
+- **Sem internet:** a cópia no aparelho é cifrada com AES-GCM, com uma chave que o navegador não deixa ler, e some ao sair da conta.
+- **Sem rastreio:** não há cookies de anúncio nem de medição de visitas.
 - **Content Security Policy** sem scripts embutidos na página.
 - A pessoa pode baixar os próprios dados e apagar a conta.
 
@@ -65,7 +81,7 @@ Tudo, menos o que só muda por lei. Veja [docs/ATUALIZAR.md](docs/ATUALIZAR.md).
 Precisa de Node 20 ou mais novo.
 
 ```bash
-npm test             # testes dos cálculos e da função de preços
+npm test             # testes dos cálculos, das importações e das funções do servidor
 npx vercel dev       # site e API juntos
 ```
 

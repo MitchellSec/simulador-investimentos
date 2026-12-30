@@ -126,6 +126,12 @@ const saiEnt = () => {
   semCamada('ent');
 };
 $('entx').onclick = $('lgx').onclick = saiEnt;
+$('lgm').checked = manter();
+$('lgm').onchange = () => {
+  try {
+    $('lgm').checked ? sessionStorage.removeItem('juros-so-agora') : sessionStorage.setItem('juros-so-agora', '1');
+  } catch {}
+};
 $('ent').onkeydown = e => {
   if (e.key === 'Escape' && !porta) saiEnt();
 };
@@ -206,11 +212,11 @@ async function lgEntrou(j) {
   gFotoRuim = false;
   nvSessao(j);
   if (!(await nvLiga())) {
-    sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');
+    sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.', true);
     return;
   }
   try {
-    localStorage.setItem('juros-perfil', JSON.stringify(perfil));
+    guardaEm('juros-perfil', JSON.stringify(perfil));
   } catch {}
   fechaEnt();
   semCamada('ent');
@@ -335,7 +341,7 @@ const G_ESCOPO = 'https://www.googleapis.com/auth/calendar.app.created',
 const gTok = {};
 let perfil = null;
 try {
-  const p = JSON.parse(localStorage.getItem('juros-perfil'));
+  const p = JSON.parse(leDe('juros-perfil'));
   if (p && typeof p.email === 'string' && (!NV || ses)) perfil = p;
 } catch {} // sem sessão na nuvem, precisa entrar de novo
 const gId = () => String(window.GOOGLE_CLIENT_ID || ''),
@@ -719,7 +725,7 @@ async function gEntrou(credential, nonce) {
   }
   const guarda = () => {
     try {
-      localStorage.setItem('juros-perfil', JSON.stringify(perfil));
+      guardaEm('juros-perfil', JSON.stringify(perfil));
     } catch {}
   };
   if (NV) {
@@ -727,7 +733,7 @@ async function gEntrou(credential, nonce) {
       await nvTroca('id_token', { provider: 'google', id_token: credential, nonce });
       await nvLiga();
     } catch {
-      sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.');
+      sair('Não consegui abrir sua conta agora. Tente entrar de novo em alguns minutos.', true);
       return;
     }
   }
@@ -759,7 +765,8 @@ const semVisita = () => {
     sessionStorage.removeItem('sem-login');
   } catch {}
 };
-function sair(msg) {
+// guardaFila: a sessão acabou sozinha, então o que falta enviar espera a mesma pessoa entrar de novo
+function sair(msg, guardaFila) {
   travaTira();
   semVisita();
   const x = ses;
@@ -776,7 +783,7 @@ function sair(msg) {
   }
   for (const k in gTok) delete gTok[k];
   try {
-    localStorage.removeItem('juros-perfil');
+    guardaEm('juros-perfil');
   } catch {}
   if (x) {
     if (x.ate > Date.now())
@@ -785,9 +792,12 @@ function sair(msg) {
         headers: { apikey: NV.chave, Authorization: 'Bearer ' + x.a },
       }).catch(() => {});
     guardaSes(null);
+    offApaga(x.id, !guardaFila);
     COLS = null;
     pronto = true;
     ['gv', 'lval', 'sv', 'sq'].forEach(i => ($(i).value = ''));
+    $('lgm').checked = true;
+    $('lgm').onchange();
     delete S.b.tr;
     ANT = structuredClone({ loc: S.b.loc, cart: S.b.cart });
     save();

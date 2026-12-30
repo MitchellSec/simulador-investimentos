@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.38.0
+- Sem internet: o app abre com os registros da conta e deixa registrar, editar e apagar. O que mudar fica em uma fila e é enviado quando a internet voltar
+- Se o mesmo registro mudar em dois aparelhos sem internet, vale a última mudança enviada
+- A cópia e a fila ficam criptografadas no aparelho e são apagadas ao sair da conta. Se faltar enviar algo, o Sair avisa antes
+- Preços, taxas, dividendos e moedas: sem internet, vale a última resposta recebida, com a data dela
+- Entrar: opção Manter conectado. Desmarcada, a conta some ao fechar a aba e nada dela fica no aparelho
+- Privacidade: nova parte sobre cookies e o que fica no aparelho
+- O app inteiro é guardado na primeira visita, e com internet lenta ele abre em até 4 segundos com a cópia
+
 ## 1.37.0
 - Preto e amarelo passa a ser o layout padrão, no app, no site e na tela de entrar. O Verde continua em Perfil, Temas
 - Ícone, imagem de compartilhamento e abertura do app nas cores novas
