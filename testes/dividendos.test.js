@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { resume, LISTA } from '../api/dividendos.js';
+import handler, { resume, LISTA, GRUPO } from '../api/dividendos.js';
 const resposta = () => ({ h: {}, setHeader(k, v) { this.h[k] = v; return this; }, status(s) { this.s = s; return this; }, json(j) { this.j = j; return this; } });
 // Mesmo formato da B3: datas dd/mm/aaaa e valor com vírgula. m=0 é novembro de 2026
 const linha = (m, rate = '0,10000000000', extra = {}) => { const d = new Date(Date.UTC(2026, 10 - m, 28)), p = new Date(Date.UTC(2026, 11 - m, 14)), br = x => x.toISOString().slice(0, 10).split('-').reverse().join('/'); return { isinCode: 'BRMXRFCTF008', label: 'RENDIMENTO', rate, lastDatePrior: br(d), paymentDate: br(p), ...extra }; };
@@ -20,16 +20,24 @@ test('uma falha não derruba os outros; tudo falhando dá 503', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-29T15:00:00Z') });
   t.mock.method(globalThis, 'fetch', async u => Buffer.from(u.split('/').at(-1), 'base64').toString().includes('XPML') ? { ok: false, status: 500 } : { ok: true, json: async () => b3([...Array(12)].map((_, m) => linha(m))) });
   let r = await handler({ method: 'GET', query: {} }, resposta());
-  assert.equal(r.s, 200); assert.equal(Object.keys(r.j.fundos).length, LISTA.length - 1); assert.match(r.h['Cache-Control'], /s-maxage=900/);
+  assert.equal(r.s, 200); assert.equal(Object.keys(r.j.fundos).length, GRUPO - 1); assert.match(r.h['Cache-Control'], /s-maxage=900/);
   r = await handler({ method: 'GET', query: { t: 'HGLG11' } }, resposta()); assert.equal(r.j.fundos.HGLG11.d12, 1.2);
   r = await handler({ method: 'GET', query: { t: 'XPML11' } }, resposta()); assert.equal(r.s, 503);
   r = await handler({ method: 'GET', query: { t: '../x' } }, resposta()); assert.equal(r.s, 400);
+});
+test('os grupos cobrem a lista inteira, sem repetir', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-29T15:00:00Z') });
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => b3([...Array(12)].map((_, m) => linha(m))) }));
+  const todos = [];
+  for (let g = 0; g * GRUPO < LISTA.length; g++) todos.push(...Object.keys((await handler({ method: 'GET', query: { g: String(g) } }, resposta())).j.fundos));
+  assert.deepEqual(todos, LISTA);
 });
 test('B3 fora do ar: para depois do primeiro grupo', async t => {
   t.mock.method(console, 'warn', () => {});
   const f = t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 503 }));
   const r = await handler({ method: 'GET', query: {} }, resposta());
-  assert.equal(r.s, 503); assert.equal(f.mock.callCount(), 25); assert.ok(LISTA.length > 25);
+  assert.equal(r.s, 503); assert.equal(f.mock.callCount(), 5);
+  assert.equal((await handler({ method: 'GET', query: { g: '99' } }, resposta())).s, 400);
 });
 
 test('aceita a resposta da B3 como JSON direto ou como texto com JSON dentro', () => {

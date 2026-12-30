@@ -108,7 +108,9 @@ function bolsa() {
   $('bem').textContent = ov.em
     ? `Você atualizou em ${dia(ov.em)}. O valor original era ${brl(a.p)}.`
     : base
-      ? '' // a data do preço já está no começo da tela
+      ? auto && !a.em
+        ? `Preço de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.` // só neste fundo o preço novo ainda não chegou
+        : ''
       : 'Preço que você cadastrou. Se estiver desatualizado, digite o valor de hoje.';
   $('bem').hidden = !$('bem').textContent;
   $('bor').hidden = !ov.em;
@@ -273,6 +275,7 @@ const HIST = new Map(),
   ];
 let perS = 93;
 async function histDe(t) {
+  if (moeda(t)) return moeda(t).h;
   if (!gTem() || !BD.ativos.some(a => a.t === t)) return [];
   let h = HIST.get(t);
   if (!h || Date.now() - h.em > 18e5) {
@@ -301,7 +304,9 @@ async function grafPreco(id, t) {
     el.hidden = true;
     return;
   }
-  const a = achar(t),
+  const mo = moeda(t),
+    a = mo ? { n: `${MOE[t][0]} em reais` } : achar(t),
+    din = mo ? moReal : brl,
     ult = H.at(-1),
     idade = d => Math.round((new Date(ult[0]) - new Date(d)) / 864e5),
     P = PER.filter(([, n], i) => !i || idade(H[0][0]) > PER[i - 1][1]),
@@ -325,7 +330,7 @@ async function grafPreco(id, t) {
   const txt = (p, d) => {
     const dif = p - ini,
       pc = Math.round((dif / ini) * 1e4) / 100;
-    return `<b class="num">${brl(p)}</b><span class="${dif >= 0 ? 'up' : 'dn'}"><svg class="seta" viewBox="0 0 10 8" width="10" height="8" aria-hidden="true"><path fill="currentColor" d="${dif >= 0 ? 'M5 0l5 8H0z' : 'M5 8L0 0h10z'}"/></svg> ${brl(Math.abs(dif))} (${pct(Math.abs(pc))})</span><span>${d || `em ${PER.find(x => x[1] === per)[0].replace('sem', 'semana')}`}</span>`;
+    return `<b class="num">${din(p)}</b><span class="${dif >= 0 ? 'up' : 'dn'}"><svg class="seta" viewBox="0 0 10 8" width="10" height="8" aria-hidden="true"><path fill="currentColor" d="${dif >= 0 ? 'M5 0l5 8H0z' : 'M5 8L0 0h10z'}"/></svg> ${din(Math.abs(dif))} (${pct(Math.abs(pc))})</span><span>${d || `em ${PER.find(x => x[1] === per)[0].replace('sem', 'semana')}`}</span>`;
   };
   const foco = el.contains(document.activeElement) && document.activeElement.dataset.pe;
   el.hidden = false;
@@ -334,8 +339,8 @@ async function grafPreco(id, t) {
   // na imagem: a mesma variação, com o preço no eixo
   PG[id] = {
     f: forma,
-    refaz: () => (grafC(), grafB()),
-    tit: () => [`Preço de ${t}`, brl(ult[1])],
+    refaz: () => (grafC(), grafB(), grafM()),
+    tit: () => [mo ? a.n : `Preço de ${t}`, din(ult[1])],
     arg: [
       id,
       '',
@@ -346,8 +351,8 @@ async function grafPreco(id, t) {
     ],
   };
   PG.preco = PG[id];
-  el.innerHTML = `<p class="gpn">${id === 'gpb' ? esc(a?.n || t) : esc(t) + (a?.n ? ', ' + esc(a.n) : '')}</p><p class="gpv">${txt(ult[1])}</p>
-<svg width="${W}" height="${A}" viewBox="0 0 ${W} ${A}" role="img" aria-label="Preço de ${esc(t)}: ${brl(ini)} em ${dia(D[0][0])}, ${brl(ult[1])} em ${dia(ult[0])}. Mínimo de ${brl(mn)} e máximo de ${brl(mx)}.">${forma === 'area' ? `<path class="ar" d="${linha}L${X(D.length - 1).toFixed(1)} ${A}L${X(0).toFixed(1)} ${A}Z"/>` : ''}<path class="li2" d="${linha}"/><line class="cur" y1="0" y2="${A}" hidden/><circle class="pt" r="5" cx="${X(D.length - 1)}" cy="${Y(ult[1])}"/></svg>
+  el.innerHTML = `<p class="gpn">${mo || id === 'gpb' ? esc(a?.n || t) : esc(t) + (a?.n ? ', ' + esc(a.n) : '')}</p><p class="gpv">${txt(ult[1])}</p>
+<svg width="${W}" height="${A}" viewBox="0 0 ${W} ${A}" role="img" aria-label="${mo ? a.n : `Preço de ${esc(t)}`}: ${din(ini)} em ${dia(D[0][0])}, ${din(ult[1])} em ${dia(ult[0])}. Mínimo de ${din(mn)} e máximo de ${din(mx)}.">${forma === 'area' ? `<path class="ar" d="${linha}L${X(D.length - 1).toFixed(1)} ${A}L${X(0).toFixed(1)} ${A}Z"/>` : ''}<path class="li2" d="${linha}"/><line class="cur" y1="0" y2="${A}" hidden/><circle class="pt" r="5" cx="${X(D.length - 1)}" cy="${Y(ult[1])}"/></svg>
 <div class="gpd"><span>${dia(D[0][0])}</span><span>${dia(ult[0])}</span></div>
 <div class="gpp" role="group" aria-label="Período do gráfico">${P.map(([n, q]) => `<button type="button" data-pe="${q}" aria-pressed="${q === per}">${n}</button>`).join('')}</div>
 ${barraG(id, ['area', 'lin'], forma).replaceAll(`data-gd="${id}:`, 'data-gd="preco:')}
@@ -384,6 +389,9 @@ const grafC = () => {
   },
   grafB = () => {
     if (!$('bolsa').hidden) grafPreco('gpb', sel()?.t);
+  },
+  grafM = () => {
+    if (!$('moe').hidden) moTela();
   };
 document.addEventListener('click', e => {
   const p = e.target.dataset?.pe;
@@ -391,6 +399,7 @@ document.addEventListener('click', e => {
     perS = +p;
     grafC();
     grafB();
+    grafM();
   }
 });
 {
@@ -400,6 +409,7 @@ document.addEventListener('click', e => {
       w = innerWidth;
       grafC();
       grafB();
+      grafM();
     }
   });
 }
@@ -501,9 +511,13 @@ async function dividendos(pronto) {
   };
   aplica(); // primeiro o que este aparelho já tem; a consulta de todos os fundos pode demorar
   pronto();
-  await Promise.all(
-    ['api/dividendos', ...fora.map(m => 'api/dividendos?t=' + m.t)].map(u => pega(u).then(usa, () => {})),
-  );
+  // primeiro o fundo aberto e os que a pessoa tem; depois a lista, em grupos de 10 e poucos por vez
+  const um = new Set([sel()?.t, ...CART.keys(), ...fora.map(m => m.t)].filter(t => /^[A-Z]{4}11$/.test(t || ''))),
+    fila = [...[...um].slice(0, 15).map(t => 't=' + t), ...Array.from({ length: Math.ceil(BD.ativos.length / 10) }, (_, i) => 'g=' + i)],
+    leva = async () => {
+      while (fila.length) await pega('api/dividendos?' + fila.shift()).then(usa, () => {});
+    };
+  await Promise.all([leva(), leva(), leva()]);
   try {
     localStorage.setItem(K, JSON.stringify(g));
   } catch {}
@@ -541,12 +555,10 @@ function faixa() {
   if (!BD.ativos.length)
     return (b.textContent = 'Não foi possível carregar os preços. Adicione um fundo com o preço de hoje.');
   if (!e.length) return (b.textContent = `Preços de ${dia(BD.consultado)}. Se mudou, digite o valor de hoje.`);
-  const u = new Date(Math.max(...e)),
-    falta = BD.ativos.length - e.length;
+  const u = new Date(Math.max(...e));
   b.textContent =
     atz(u) +
-    (prox && prox > new Date() ? `, próxima ${diaDe(prox) === 'hoje' ? 'às' : diaDe(prox) + ' às'} ${hm(prox)}` : '') +
-    (falta ? `. ${falta} ${falta > 1 ? 'fundos ainda têm' : 'fundo ainda tem'} o preço de ${dia(BD.consultado)}` : '');
+    (prox && prox > new Date() ? `, próxima ${diaDe(prox) === 'hoje' ? 'às' : diaDe(prox) + ' às'} ${hm(prox)}` : '');
   // com a tela aberta, busca de novo um minuto depois da hora marcada
   if (prox)
     proxT = setTimeout(
@@ -583,6 +595,7 @@ async function cotacoes() {
   await dividendos(mostraFundos);
 }
 function mostraFundos() {
+  paginaDoApp();
   $('bfo').textContent = BD.ativos.length
     ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços da brapi.dev, de ${dia(BD.consultado)}`}; dividendos da B3, de ${dia(divEm || BD.consultado)}; P/VP: ${BD.fonte}, de ${dia(BD.consultado)}.`
     : '';

@@ -137,7 +137,8 @@
   font-size: 14px;
 }
 #gpb .seta,
-#gpc .seta {
+#gpc .seta,
+#gpm .seta {
   display: inline;
   cursor: auto;
   margin-right: 2px;

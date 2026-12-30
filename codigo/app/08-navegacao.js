@@ -96,6 +96,8 @@ function aba() {
     v =
       h === 'baixar' || h === 'sobre'
         ? h
+        : h === 'moedas'
+          ? 'moe'
         : h === 'primeiro-salario'
           ? 'trilha'
           : h === 'trabalhista'
@@ -115,6 +117,11 @@ function aba() {
   calLugar(v);
   $('sobre').hidden = v !== 'sobre';
   $('trilha').hidden = v !== 'trilha';
+  $('moe').hidden = v !== 'moe';
+  if (v === 'moe') {
+    moTela();
+    moNova();
+  }
   if (v === 'trilha') trilha();
   if (v === 'mper') {
     perfilParte(h);
@@ -142,6 +149,7 @@ function aba() {
     sobre: 'Sobre',
     trab: 'Trabalhista',
     trilha: 'Primeiro salário',
+    moe: 'Moedas',
     inicio: 'Rendário',
   }[v];
   if (v === 'bolsa' || v === 'carteira') $(v).querySelector('h1').textContent = $('tit').textContent;
@@ -265,7 +273,7 @@ $('olho').onclick = () => {
   bolsa();
 };
 poeOlho();
-$('phi').onclick = $('ppf').onclick = $('psb').onclick = $('pdo').onclick = () => abre(false);
+$('pmo').onclick = $('phi').onclick = $('ppf').onclick = $('psb').onclick = $('pdo').onclick = () => abre(false);
 addEventListener('hashchange', () => {
   if (location.hash === '#entrar') {
     history.replaceState(null, '', '#inicio');

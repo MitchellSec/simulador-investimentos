@@ -1,0 +1,53 @@
+/* ---------- moedas ---------- */
+#moe .cols {
+  margin-top: 16px;
+}
+#mow {
+  margin: 18px 0 2px;
+}
+#mor {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+h2.mol {
+  margin: 24px 0 6px;
+}
+.moi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 74px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moi:hover {
+  background: var(--tom);
+}
+.moi[aria-pressed="true"] {
+  background: var(--tom);
+  box-shadow: inset 3px 0 0 var(--act);
+}
+.moi small {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+}
+.moi b {
+  font-weight: 600;
+}
+.moi em {
+  font-style: normal;
+  font-size: 14px;
+  text-align: right;
+}
+#mof > #mot {
+  margin-top: 16px;
+}
