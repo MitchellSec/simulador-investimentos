@@ -19,6 +19,14 @@
  <p class="hint" id="dsp-t" hidden></p><p class="err" id="dsp-e" role="alert"></p>
  <div class="row"><button class="go" id="dsp-s">Salvar despesa</button><button type="button" class="lnk" id="dsp-x2" hidden>Cancelar</button></div>
 </form><button type="button" class="go abre" data-abre="dspf" data-t="Registrar despesa">Registrar despesa</button>
+<div id="rxc"><button type="button" class="lnk" id="rxb">Renda extra</button>
+ <form class="box" id="rxf" novalidate hidden><button type="button" class="vol" id="rxv"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+  <h2 id="rxh">Renda extra</h2><p class="hint">O que entrou além do salário. Soma no mês da data.</p>
+  <div class="two"><div><label class="t" for="rx-v">Valor</label><div class="f"><span>R$</span><input id="rx-v" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
+  <div><label class="t" for="rx-n">De onde veio (opcional)</label><div class="f"><input id="rx-n" maxlength="40" autocomplete="off" placeholder="Bico, venda"></div></div>
+  <div><label class="t" for="rx-d">Data</label><div class="f"><input type="date" id="rx-d"></div></div></div>
+  <p class="err" id="rxe" role="alert"></p><div class="row"><button class="go" id="rxs">Salvar renda extra</button></div></form>
+ <div id="rxl" hidden></div></div>
 <div id="dsp-res"></div></div></div>
 <div data-g="inv" id="inv"><p class="hint" id="cst" role="status" style="margin-bottom:14px">Carregando sua carteira…</p>
 <div class="tip6" id="tps" role="group" aria-label="Tipo de investimento"></div>
