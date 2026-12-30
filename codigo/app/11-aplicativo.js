@@ -1,7 +1,7 @@
 // Versão e ponte com o aplicativo Android
 
 /* app Android e atualização */
-const VERSAO = '1.38.2';
+const VERSAO = '1.38.3';
 window.VERSAO_APP = VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento
@@ -43,6 +43,6 @@ if (APP) {
 }
 let entCor = null;
 if (NAT) {
-  NAT('cor', { claro: claro() });
+  barraNat();
   if (APP > 6) NAT('protege', { ligado: privLe().print === true });
 }

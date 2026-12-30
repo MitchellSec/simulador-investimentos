@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.38.3
+- App Android 1.6.1: a barra da hora e da bateria tem a mesma cor do topo, em todos os layouts
+
 ## 1.38.2
 - Moedas fica só nos atalhos do Início. Saiu do menu do perfil
 

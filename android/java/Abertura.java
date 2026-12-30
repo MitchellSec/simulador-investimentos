@@ -11,6 +11,9 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.database.Cursor;
@@ -88,6 +91,8 @@ public class Abertura extends Activity {
     private FrameLayout raiz;
     private WebView web;
     private View capa, falha;
+    /** Cor da janela, cor atrás da barra de status e altura dessa barra. */
+    private int corJanela, corTopo, altoTopo;
     private CredentialManager contas;
     private ValueCallback<Uri[]> escolha;
     private byte[] conteudoSalvar;
@@ -136,7 +141,8 @@ public class Abertura extends Activity {
         protege(getPreferences(MODE_PRIVATE).getBoolean("protege", false));
         contas = CredentialManager.create(this);
         raiz = new FrameLayout(this);
-        raiz.setBackgroundColor(fundo());
+        corJanela = corTopo = fundo();
+        pinta();
         setContentView(raiz);
         margens();
         criaWeb();
@@ -220,6 +226,8 @@ public class Abertura extends Activity {
         raiz.setOnApplyWindowInsetsListener((v, i) -> {
             Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             v.setPadding(s.left, s.top, s.right, s.bottom);
+            altoTopo = s.top;
+            pinta();
             return WindowInsets.CONSUMED;
         });
     }
@@ -408,7 +416,7 @@ public class Abertura extends Activity {
                     Avisos.mostra(this, "Avisos ligados", "É assim que o Rendário vai avisar você.", "perfil");
                     p.responde(Avisos.permitido(this) ? "ok" : "negado", "1");
                     break;
-                case "cor": cor(o.optBoolean("claro")); p.responde("ok", "1"); break;
+                case "cor": cor(o.optBoolean("claro"), o.optString("topo")); p.responde("ok", "1"); break;
                 default: p.responde("erro", "pedido desconhecido");
             }
         } catch (JSONException | IllegalArgumentException invalido) {
@@ -518,17 +526,35 @@ public class Abertura extends Activity {
         return modo == android.content.res.Configuration.UI_MODE_NIGHT_YES ? Color.BLACK : Color.WHITE;
     }
 
-    private void cor(boolean claro) {
+    /** A faixa atrás da hora e da bateria tem a cor do topo da página; o resto da janela, a cor do tema. */
+    private void pinta() {
+        LayerDrawable d = new LayerDrawable(new Drawable[]{new ColorDrawable(corJanela), new ColorDrawable(corTopo)});
+        d.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
+        d.setLayerHeight(1, altoTopo);
+        raiz.setBackground(d);
+    }
+
+    /** topo: cor em #rrggbb, sempre escura, ou vazio quando a página não tem a faixa do topo. */
+    private void cor(boolean claro, String topo) {
+        boolean temTopo = topo.matches("#[0-9a-fA-F]{6}"), horaEscura = claro && !temTopo;
         int fundo = claro ? Color.WHITE : Color.BLACK;
-        raiz.setBackgroundColor(fundo);
+        corJanela = fundo;
+        corTopo = temTopo ? Color.parseColor(topo) : fundo;
+        pinta();
         web.setBackgroundColor(fundo);
         if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
             int barras = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            getWindow().getInsetsController().setSystemBarsAppearance(claro ? barras : 0, barras);
+            getWindow().getInsetsController().setSystemBarsAppearance((horaEscura ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0)
+                    | (claro ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0), barras);
             if (Build.VERSION.SDK_INT < 35) {
                 getWindow().setStatusBarColor(Color.TRANSPARENT);
                 getWindow().setNavigationBarColor(Color.TRANSPARENT);
             }
+        } else if (Build.VERSION.SDK_INT < 30) {
+            getWindow().setStatusBarColor(corTopo);
+            View v = getWindow().getDecorView();
+            int antes = v.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            v.setSystemUiVisibility(horaEscura ? antes | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : antes);
         }
     }
 

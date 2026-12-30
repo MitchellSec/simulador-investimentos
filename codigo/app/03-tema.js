@@ -46,7 +46,18 @@ function poeCor(c) {
   else delete document.documentElement.dataset.cor;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', TOPOS[layAtual()][+!!c]);
   gBotoes();
-  if (NAT) NAT('cor', { claro: c });
+  barraNat();
+}
+// No app Android, a barra da hora e da bateria continua a cor do topo. Nas telas de entrar e de bloqueio não há topo.
+let barraFoi = '';
+function barraNat() {
+  if (!NAT) return;
+  const semTopo = !$('ent').hidden || 'trava' in document.documentElement.dataset,
+    o = { claro: claro(), topo: semTopo ? '' : TOPOS[layAtual()][+claro()] },
+    s = JSON.stringify(o);
+  if (s === barraFoi) return;
+  barraFoi = s;
+  NAT('cor', o);
 }
 // Perfil > Temas. A escolha vale para este aparelho; "auto" não guarda nada e segue o aparelho.
 const TEMAS = { claro: 'Claro', escuro: 'Escuro', auto: 'Automático' },
@@ -88,6 +99,10 @@ function acertaCor() {
     c = t === 'auto' ? doAparelho.matches : t === 'claro';
   if (c !== claro()) poeCor(c);
 }
-new MutationObserver(acertaCor).observe($('ent'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => {
+  acertaCor();
+  barraNat();
+}).observe($('ent'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(barraNat).observe(document.documentElement, { attributes: true, attributeFilter: ['data-trava'] });
 // no automático, acompanha o aparelho inclusive quando ele troca sozinho à noite
 doAparelho.addEventListener('change', acertaCor);
