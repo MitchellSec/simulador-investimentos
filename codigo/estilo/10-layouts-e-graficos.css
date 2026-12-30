@@ -635,3 +635,16 @@
     max-width: 480px;
   }
 }
+/* no computador, o ícone fica no canto da barra e o nome continua alinhado onde estava */
+@media (min-width: 761px) {
+  .tabs a.mrc {
+    position: static;
+    padding-left: 37px;
+  }
+  .tabs .mrc svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    translate: 0 -50%;
+  }
+}

@@ -40,16 +40,18 @@ export default async function handler(req, res) {
   const t = req.query?.t;
   if (t !== undefined && (typeof t !== 'string' || !/^[A-Z]{4}11$/.test(t))) return res.status(400).json({ erro: 'Fundo inválido' });
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), pedidos = t ? [t] : LISTA;
-  // De 13 em 13, para não sobrecarregar a B3. Se o primeiro grupo inteiro falhar, ela está fora do ar: não insiste
+  // De 25 em 25, para não sobrecarregar a B3. Se o primeiro grupo inteiro falhar, ela está fora do ar: não insiste
   const r = [];
-  for (let i = 0; i < pedidos.length; i += 13) {
-    r.push(...await Promise.allSettled(pedidos.slice(i, i + 13).map(x => busca(x, hoje))));
+  for (let i = 0; i < pedidos.length; i += 25) {
+    r.push(...await Promise.allSettled(pedidos.slice(i, i + 25).map(x => busca(x, hoje))));
     if (r.every(x => x.status === 'rejected')) break;
   }
   r.filter(x => x.status === 'rejected').forEach(x => console.warn('B3', x.reason.message, x.reason.cause?.code || ''));
   const ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
+  // Fundo que parou de pagar não é falha: não adianta consultar de novo em seguida
+  const semDados = r.filter(x => /sem rendimentos/.test(x.reason?.message)).length;
   // Se a B3 falhar, a Vercel continua entregando a última resposta boa por até 30 dias
-  res.setHeader('Cache-Control', ok.length === pedidos.length ? 'public, max-age=0, s-maxage=43200, stale-while-revalidate=604800, stale-if-error=2592000' : 'public, max-age=0, s-maxage=900');
+  res.setHeader('Cache-Control', ok.length + semDados === pedidos.length ? 'public, max-age=0, s-maxage=43200, stale-while-revalidate=604800, stale-if-error=2592000' : 'public, max-age=0, s-maxage=900');
   if (!ok.length) return res.status(503).json({ erro: 'Rendimentos indisponíveis agora', motivo: motivo(r[0].reason) });
   return res.status(200).json({ fonte: 'B3', consultado: hoje, fundos: Object.fromEntries(ok) });
 }

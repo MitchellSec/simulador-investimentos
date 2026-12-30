@@ -29,7 +29,7 @@ test('B3 fora do ar: para depois do primeiro grupo', async t => {
   t.mock.method(console, 'warn', () => {});
   const f = t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 503 }));
   const r = await handler({ method: 'GET', query: {} }, resposta());
-  assert.equal(r.s, 503); assert.equal(f.mock.callCount(), 13); assert.ok(LISTA.length > 13);
+  assert.equal(r.s, 503); assert.equal(f.mock.callCount(), 25); assert.ok(LISTA.length > 25);
 });
 
 test('aceita a resposta da B3 como JSON direto ou como texto com JSON dentro', () => {

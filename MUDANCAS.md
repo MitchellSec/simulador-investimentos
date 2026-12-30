@@ -1,10 +1,12 @@
 # Mudanças
 
 ## 1.36.0
-- Fundos: catálogo de 7 para 52 fundos, com preço, gráfico e dividendos atualizados sozinhos
+- Fundos: catálogo de 7 para 150 fundos, com preço, gráfico e dividendos atualizados sozinhos
 - Escolher fundo: busca por código, nome ou tipo, e botões por tipo. Os que você já tem aparecem primeiro
-- Aviso quando o preço caiu 20% ou mais em 12 meses, porque a queda faz o rendimento parecer maior
-- Por dentro: o banco pega o preço de todos os fundos em uma lista só, com menos consultas do que antes
+- Aviso quando o preço caiu 20% ou mais no período, porque a queda faz o rendimento parecer maior
+- No computador, o ícone do Rendário fica no canto esquerdo da barra
+- Por dentro: o banco pega o preço de todos os fundos em uma lista só, com menos consultas do que antes, e calcula a variação com o histórico que ele mesmo guarda
+- A tela de fundos não espera mais os dividendos para aparecer
 
 ## 1.35.0
 - Temas: seis layouts novos, no claro e no escuro: Azul, Roxo, Oceano, Cobre, Rosa e Preto e branco. No Cobre e no Rosa o vermelho das despesas foi ajustado para não se confundir com a cor do tema

@@ -81,7 +81,7 @@ Cada mudança no ramo `main` gasta uma publicação da Vercel. Para juntar vári
 
 O catálogo fica em dois lugares, e um teste confere se os dois são iguais:
 
-1. `public/cotacoes.json`: código, nome, tipo, P/VP, variação em 12 meses e os valores iniciais.
+1. `public/cotacoes.json`: código, nome, tipo, P/VP e os valores iniciais.
 2. Tabela `precos` do banco, por uma nova migração em `supabase/migrations/`: `insert into public.precos (t) values ('ABCD11');`
 
-O preço, o histórico de 3 meses e os dividendos chegam sozinhos. P/VP e variação em 12 meses são digitados e somem da tela depois de 90 dias sem atualizar. O aviso de queda de preço usa essa variação, então some junto.
+O preço, o histórico de 3 meses e os dividendos chegam sozinhos. A variação do preço também: ela usa o histórico do banco, que cresce até cobrir 1 ano. Só o P/VP é digitado, e some da tela depois de 180 dias sem atualizar.

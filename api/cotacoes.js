@@ -19,9 +19,9 @@ export function proxima(agora) {
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).setHeader('Allow', 'GET').json({ erro: 'Use GET' });
   try {
-    const r = await fetch(`${url}/rest/v1/precos?select=t,p,em&em=not.is.null`, { headers: { apikey: chave }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(`${url}/rest/v1/precos?select=t,p,em,var,var_dias&em=not.is.null`, { headers: { apikey: chave }, signal: AbortSignal.timeout(6000) });
     if (!r.ok) throw new Error(`banco: ${r.status}`);
-    const precos = Object.fromEntries((await r.json()).map(x => [x.t, { p: Number(x.p), em: new Date(x.em).toISOString() }]));
+    const precos = Object.fromEntries((await r.json()).map(x => [x.t, { p: Number(x.p), em: new Date(x.em).toISOString(), ...(x.var != null && { v: Number(x.var), d: x.var_dias }) }]));
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400');
     return res.status(200).json({ fonte: 'brapi.dev', precos, proxima: proxima(new Date()).toISOString() });
   } catch (e) {

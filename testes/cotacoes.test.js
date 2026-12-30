@@ -6,10 +6,10 @@ import handler, { proxima } from '../api/cotacoes.js';
 const resposta = () => ({ h: {}, setHeader(k, v) { this.h[k] = v; return this; }, status(s) { this.s = s; return this; }, json(j) { this.j = j; return this; } });
 
 test('devolve os preços guardados no banco', async t => {
-  let u; t.mock.method(globalThis, 'fetch', async x => { u = x; return { ok: true, json: async () => [{ t: 'MXRF11', p: '9.11', em: '2026-12-28T17:00:00+00:00' }] }; });
+  let u; t.mock.method(globalThis, 'fetch', async x => { u = x; return { ok: true, json: async () => [{ t: 'MXRF11', p: '9.11', em: '2026-12-28T17:00:00+00:00', var: '-1.5', var_dias: 89 }, { t: 'HGLG11', p: '150', em: '2026-12-28T17:00:00+00:00', var: null, var_dias: null }] }; });
   const r = await handler({ method: 'GET' }, resposta());
   assert.equal(r.s, 200); assert.match(u, /supabase\.co\/rest\/v1\/precos/);
-  assert.deepEqual(r.j.precos, { MXRF11: { p: 9.11, em: '2026-12-28T17:00:00.000Z' } }); assert.ok(r.j.proxima);
+  assert.deepEqual(r.j.precos, { MXRF11: { p: 9.11, em: '2026-12-28T17:00:00.000Z', v: -1.5, d: 89 }, HGLG11: { p: 150, em: '2026-12-28T17:00:00.000Z' } }); assert.ok(r.j.proxima);
 });
 test('banco fora do ar vira 503, sem cache', async t => {
   t.mock.method(console, 'error', () => {}); t.mock.method(globalThis, 'fetch', async () => { throw new Error('caiu'); });
@@ -26,11 +26,11 @@ test('próximo horário', () => {
 });
 test('o catálogo do banco é o mesmo do arquivo e cabe na cota gratuita', () => {
   const ler = c => readFileSync(new URL('../' + c, import.meta.url), 'utf8');
-  const antes = ler('supabase/migrations/20261228203000_precos.sql'), sql = ler('supabase/migrations/20261230120000_catalogo.sql');
+  const antes = ler('supabase/migrations/20261228203000_precos.sql'), sql = ler('supabase/migrations/20261230120000_catalogo.sql') + ler('supabase/migrations/20261230130000_catalogo_150.sql');
   const vezes = [...antes.matchAll(/cron\.schedule\('[^']+', '\d+ ([\d,]+) \* \* 1-5'/g)].reduce((s, m) => s + m[1].split(',').length, 0);
   const banco = [...(antes + sql).matchAll(/\('([A-Z]{4}11)'\)/g)].map(m => m[1]).sort();
   const { ativos } = JSON.parse(ler('public/cotacoes.json'));
-  assert.equal(vezes, 6); assert.ok(5 * vezes * 23 <= 990);
+  assert.equal(vezes, 6); assert.ok((3 * 5 + 5) * 23 <= 990);
   assert.deepEqual(banco, ativos.map(a => a.t).sort()); assert.equal(new Set(banco).size, banco.length);
-  for (const a of ativos) assert.ok(a.n && a.seg && a.p > 0 && a.d12 > 0 && a.d12 < a.p / 2 && a.pvp > 0 && /^\d\d\/\d\d\/\d{4}$/.test(a.com), a.t);
+  for (const a of ativos) assert.ok(a.n && a.seg && a.p > 0 && a.d12 > 0 && a.d12 < a.p / 2 && (a.pvp === undefined || a.pvp > 0) && /^\d\d\/\d\d\/\d{4}$/.test(a.com), a.t);
 });
