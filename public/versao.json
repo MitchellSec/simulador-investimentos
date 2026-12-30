@@ -1,21 +1,21 @@
 {
  "site": "1.34.0",
  "novidades": [
-    "Segurança, no Perfil: bloqueie o app com PIN, senha, desenho ou biometria",
-    "Gráficos: escolha entre colunas, área, linhas ou rosca, e copie ou baixe a imagem do jeito que escolheu",
-    "Layout preto e amarelo, em Perfil, Temas, no claro e no escuro",
-    "Temas, no Perfil: claro, escuro ou automático, igual ao do seu aparelho",
-    "Fundos: some as cotas que você já tem à simulação, separado para cada fundo",
-    "Despesas em três páginas: Resumo, Lançamentos e Parcelas",
-    "Dividendos e a escolha do fundo ganharam páginas próprias",
-    "Perfil mais curto: Lembretes e avisos juntos, e Conta e dados também",
-    "Calendário, no Início e em Despesas: toque na data e veja o que saiu, entrou e vence em cada dia, e os dias que rendem",
-    "Ler holerite, em Perfil, Salário: envie o PDF ou o print e o app preenche o salário líquido",
-    "Renda extra, em Despesas: some ao salário o que você ganhou a mais no mês",
-    "Dívidas, em Juros: veja quanto custa não pagar, pagar aos poucos ou parcelar, com as taxas do Banco Central",
-    "Início: quanto sobra do salário, quanto está disponível e as próximas parcelas",
-    "Histórico, no Perfil: tudo que você registrou, mês a mês",
-    "Arraste para o lado para dispensar o aviso de Desfazer",
+  "Segurança, no Perfil: bloqueie o app com PIN, senha, desenho ou biometria",
+  "Gráficos: escolha entre colunas, área, linhas ou rosca, e copie ou baixe a imagem do jeito que escolheu",
+  "Layout preto e amarelo, em Perfil, Temas, no claro e no escuro",
+  "Temas, no Perfil: claro, escuro ou automático, igual ao do seu aparelho",
+  "Fundos: some as cotas que você já tem à simulação, separado para cada fundo",
+  "Despesas em três páginas: Resumo, Lançamentos e Parcelas",
+  "Dividendos e a escolha do fundo ganharam páginas próprias",
+  "Perfil mais curto: Lembretes e avisos juntos, e Conta e dados também",
+  "Calendário, no Início e em Despesas: toque na data e veja o que saiu, entrou e vence em cada dia, e os dias que rendem",
+  "Ler holerite, em Perfil, Salário: envie o PDF ou o print e o app preenche o salário líquido",
+  "Renda extra, em Despesas: some ao salário o que você ganhou a mais no mês",
+  "Dívidas, em Juros: veja quanto custa não pagar, pagar aos poucos ou parcelar, com as taxas do Banco Central",
+  "Início: quanto sobra do salário, quanto está disponível e as próximas parcelas",
+  "Histórico, no Perfil: tudo que você registrou, mês a mês",
+  "Arraste para o lado para dispensar o aviso de Desfazer",
   "No app, puxe a tela para baixo para atualizar",
   "Avisos no celular para contas, vencimentos, imposto e depósitos, no app Android 1.4",
   "Abra o extrato ou o comprovante direto no Rendário, pelo \"Abrir com\" do Android",
@@ -45,12 +45,12 @@
   "Política de privacidade e termos de uso revisados"
  ],
  "apk": {
-  "codigo": 6,
-  "versao": "1.4.1",
+  "codigo": 7,
+  "versao": "1.5.0",
   "arquivo": "rendario.apk",
   "tamanho": "0,8 MB",
-  "data": "2026-12-29",
+  "data": "2026-12-30",
   "android": "8",
-  "sha256": "fd543a527c7d1b48561c2695531963e72f38e2a83681b8c265b6621bfbd3779f"
+  "sha256": "2ef3e42ca1e9263b8b6da193249c32b00cf4f64cc0f37ed718eb58ca4a59382e"
  }
 }
