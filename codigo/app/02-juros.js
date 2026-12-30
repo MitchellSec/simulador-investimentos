@@ -19,9 +19,12 @@ function avaliar(c) {
     ja = jaDe(c.hist),
     ini = n('ini', 1e9) + ja,
     tx = n('tx', c.txu === 'c' ? 300 : c.txu === 'a' ? 200 : 20, 1, 1),
-    rj = n('rj', 100, 1),
+    porMes = M !== 'prazo' && c.pzu === 'm', // prazo em meses: o reajuste também é por mês
+    passo = porMes ? 1 : 12,
+    rj = n(porMes ? 'rjm' : 'rj', porMes ? 20 : 100, 1),
     inf = n('inf', 100, 1);
   const meta = M === 'total' ? 0 : n('meta', 1e12, 0, 1);
+  if (bad.rjm) bad.rj = 1;
   if (M !== 'total' && !meta) bad.meta = 1;
   let ap = M === 'aporte' ? 0 : n('ap', 1e8),
     meses = MAX;
@@ -31,12 +34,13 @@ function avaliar(c) {
     if (meses < 1) bad.pz = 1;
   }
   let anos = bad.pz ? 0 : Math.ceil(meses / 12);
-  const lim = anos,
+  const lim = porMes && anos ? meses : anos,
+    V = porMes ? c.men : c.anos,
     por = {};
   let badY = 0;
-  for (const a in c.anos)
-    if (+a < anos) {
-      const v = ler(c.anos[a]);
+  for (const a in V)
+    if (+a < lim) {
+      const v = ler(V[a]);
       if (v == null) continue;
       if (isNaN(v) || v > 1e8) badY = +a + 1;
       else por[a] = v;
@@ -50,7 +54,7 @@ function avaliar(c) {
         : Object.keys(bad).length
           ? 'Confira o campo marcado: use só números, como 1.500,00.'
           : badY
-            ? `Confira o reajuste do ano ${badY}: use só números, como 800,00.`
+            ? `Confira o reajuste do ${porMes ? 'mês' : 'ano'} ${badY}: use só números, como 800,00.`
             : '';
   if (!erro && c.txu === 'c' && !TX)
     erro = 'Ainda não consegui buscar o CDI. Informe a taxa ao ano ou recarregue a página.';
@@ -64,11 +68,11 @@ function avaliar(c) {
       meses: m,
       inflacao: inf / 100,
       ir: imp,
-      aportes: aportesPorAno(p, por, rj / 100, Math.ceil(m / 12)),
+      aportes: aportesPorAno(p, por, rj / 100, Math.ceil(m / passo), passo),
     });
   const fim = p => {
     const u = roda(p, meses, false).at(-1);
-    return u.saldo - (ir ? imposto(ini, aportesPorAno(p, por, rj / 100, anos), i, meses) : 0);
+    return u.saldo - (ir ? imposto(ini, aportesPorAno(p, por, rj / 100, Math.ceil(meses / passo), passo), i, meses) : 0);
   };
   let sobra = false,
     L;
@@ -100,13 +104,14 @@ function avaliar(c) {
     L = L.slice(0, meses);
     anos = Math.ceil(meses / 12);
   } else L = roda(ap, meses);
-  const aportes = aportesPorAno(ap, por, rj / 100, anos),
+  const aportes = aportesPorAno(ap, por, rj / 100, Math.ceil(meses / passo), passo),
     flat = simular({ inicial: ini, taxaMes: i, meses, inflacao: 0, ir, aportes: Array(anos).fill(ap) }).at(-1).liq;
   return {
     R: {
       ja,
       L,
       aportes,
+      porMes,
       anos,
       meses,
       i,
@@ -135,7 +140,10 @@ const chavesDe = o =>
       .filter(a => /^\d+$/.test(a) && +a > 0)
       .map(Number)
       .sort((a, b) => a - b),
-  chaves = () => chavesDe(C.anos);
+  // juros: com o prazo em meses, a lista e a porcentagem são as de meses
+  jMes = () => C.modo !== 'prazo' && C.pzu === 'm',
+  jLista = () => (jMes() ? C.men : C.anos),
+  chaves = () => chavesDe(jLista());
 function livre(o, anos) {
   const k = chavesDe(o),
     d = k.length ? k.at(-1) + 1 : 1;
@@ -143,13 +151,30 @@ function livre(o, anos) {
   for (let a = 1; a < anos; a++) if (!k.includes(a)) return a;
   return 0;
 }
+// textos do reajuste, por ano ou por mês
+function textosRj(p, mes) {
+  const d = $('add' + p).closest('details'),
+    u = mes ? 'mês' : 'ano',
+    dica = `Ou escolha o ${u} e o novo valor por mês. `;
+  if (p) {
+    d.querySelector('summary').firstChild.data = mes ? 'Reajuste mensal' : 'Reajuste anual';
+    d.querySelector('label').textContent = `Aumentar todo ${u}`;
+    d.querySelector('p.hint').textContent = dica + 'Depois dele, a porcentagem continua valendo.';
+  } else {
+    $('rj').nextElementSibling.textContent = `% ao ${u}`;
+    $('rjh').textContent = `O reajuste aumenta o aporte todo ${u}. A inflação mostra quanto o total valeria em dinheiro de hoje.`;
+    $('yh').textContent = dica + `Nos outros ${mes ? 'meses' : 'anos'} vale o reajuste em %.`;
+  }
+}
 // linhas "A partir do ano X, investir Y". p: '' em Juros, '-r' em CDB e '-b' em Fundos
 const sig = {};
 let nAnos = 0;
-function years(p, V, anos) {
+function years(p, V, anos, mes) {
+  textosRj(p, mes);
   if (!anos) return;
   const k = chavesDe(V),
-    s = anos + '|' + k;
+    un = mes ? 'Mês' : 'Ano',
+    s = un + anos + '|' + k;
   if (s !== sig[p]) {
     sig[p] = s;
     $('yrs' + p).innerHTML = k
@@ -157,14 +182,27 @@ function years(p, V, anos) {
         let o = '';
         for (let y = 1; y < Math.max(anos, a + 1); y++)
           if (y === a || (y < anos && !k.includes(y)))
-            o += `<option value="${y}"${y === a ? ' selected' : ''}>Ano ${y + 1}</option>`;
-        return `<div class="yr"><div><label for="s${p}${a}">A partir do</label><div class="f"><select id="s${p}${a}" data-y="${a}">${o}</select></div></div><div><label for="y${p}${a}">Investir por mês</label><div class="f"><span>R$</span><input id="y${p}${a}" data-a="${a}" inputmode="decimal" autocomplete="off" placeholder="800,00"></div></div><button type="button" class="lnk" data-x="${a}" aria-label="Remover reajuste do ano ${a + 1}">×</button>${a >= anos ? '<p class="hint">Fora do prazo escolhido, não entra na conta.</p>' : ''}</div>`;
+            o += `<option value="${y}"${y === a ? ' selected' : ''}>${un} ${y + 1}</option>`;
+        return `<div class="yr"><div><label for="s${p}${a}">A partir do</label><div class="f"><select id="s${p}${a}" data-y="${a}">${o}</select></div></div><div><label for="y${p}${a}">Investir por mês</label><div class="f"><span>R$</span><input id="y${p}${a}" data-a="${a}" inputmode="decimal" autocomplete="off" placeholder="800,00"></div></div><button type="button" class="lnk" data-x="${a}" aria-label="Remover reajuste do ${un.toLowerCase()} ${a + 1}">×</button>${a >= anos ? '<p class="hint">Fora do prazo escolhido, não entra na conta.</p>' : ''}</div>`;
       })
       .join('');
     k.forEach(a => ($('y' + p + a).value = V[a]));
   }
   k.forEach(a => $('y' + p + a).parentNode.classList.toggle('bad', Number.isNaN(ler(V[a]))));
-  $('add' + p).disabled = !livre(V, anos);
+  // o reajuste começa no 2º ano: com prazo de até 1 ano, explica em vez de só apagar o botão
+  const cheio = !livre(V, anos),
+    e = $('add' + p),
+    d = e.closest('details');
+  let av = d.querySelector('.rjc');
+  if (!av) {
+    av = document.createElement('p');
+    av.className = 'warn rjc';
+    av.setAttribute('role', 'status');
+    d.querySelector('summary').after(av);
+  }
+  av.textContent = anos > 1 ? '' : mes ? 'O reajuste começa no 2º mês. Aumente o prazo para usar.' : `O reajuste anual começa no 2º ano. Aumente o prazo${p === '-h' ? '' : ' ou troque para meses'}.`;
+  av.hidden = !av.textContent;
+  e.hidden = cheio;
   $('add' + p).textContent = k.length ? '+ Adicionar outro reajuste' : 'Adicionar reajuste';
 }
 // reajuste anual de CDB (r), Fundos (b), meta (o) e projeção da carteira (h): fica em S.b.aj
@@ -177,7 +215,7 @@ const AJ = {
 // quanto viram os depósitos do fim de cada mês (A: valor por ano)
 const futuro = (A, i, m) => {
   let t = 0;
-  for (let k = 0; k < m; k++) t = t * (1 + i) + A[Math.floor(k / 12)];
+  for (let k = 1; k <= m; k++) t = t * (1 + i) + doMes(A, k);
   return t;
 };
 function ajE(k) {
@@ -185,41 +223,50 @@ function ajE(k) {
   let o = j[k];
   if (!o || typeof o !== 'object') o = j[k] = {};
   if (typeof o.rj !== 'string') o.rj = '';
-  if (!o.anos || typeof o.anos !== 'object') o.anos = {};
+  if (typeof o.rjm !== 'string') o.rjm = '';
+  for (const c of ['anos', 'men']) if (!o[c] || typeof o[c] !== 'object') o[c] = {};
   return o;
 }
-function ajuste(k, ap, anos) {
+// onde ficam a porcentagem e a lista de cada unidade
+const ajR = k => (AJ[k].passo === 1 ? 'rjm' : 'rj'),
+  ajL = k => (AJ[k].passo === 1 ? 'men' : 'anos');
+// anos: quantos períodos tem o prazo, em anos ou, com passo 1, em meses
+function ajuste(k, ap, anos, passo = 12) {
   // mostra o bloco e devolve o aporte de cada ano, ou o erro
+  AJ[k].passo = passo;
   const o = ajE(k),
-    rj = ler(o.rj, 1) ?? 0,
-    ruim = isNaN(rj) || rj > 100,
+    mes = passo === 1,
+    V = o[ajL(k)],
+    max = mes ? 20 : 100,
+    rj = ler(o[ajR(k)], 1) ?? 0,
+    ruim = isNaN(rj) || rj > max,
     por = {};
   let badY = 0;
   AJ[k].anos = anos;
-  years('-' + k, o.anos, anos);
-  for (const a of chavesDe(o.anos))
+  years('-' + k, V, anos, mes);
+  for (const a of chavesDe(V))
     if (a < anos) {
-      const v = ler(o.anos[a]);
+      const v = ler(V[a]);
       if (v == null) continue;
       if (isNaN(v) || v > 1e8) badY = a + 1;
       else por[a] = v;
     }
   const p = $('ajp-' + k);
-  if (document.activeElement !== p) p.value = o.rj;
+  if (document.activeElement !== p) p.value = o[ajR(k)];
   p.closest('.f').classList.toggle('bad', ruim);
   p.setAttribute('aria-invalid', ruim);
   const n = Object.keys(por).length,
     erro = ruim
-      ? 'Informe um reajuste de até 100% ao ano.'
+      ? `Informe um reajuste de até ${max}% ao ${mes ? 'mês' : 'ano'}.`
       : badY
-        ? `Confira o reajuste do ano ${badY}: use só números, como 800,00.`
+        ? `Confira o reajuste do ${mes ? 'mês' : 'ano'} ${badY}: use só números, como 800,00.`
         : '';
   $('aje-' + k).textContent = erro;
   if (erro) $('aj-' + k).open = true;
   $('ajo-' + k).textContent = erro
     ? ''
-    : [rj > 0 ? pct(rj) + ' ao ano' : '', n ? n + (n > 1 ? ' valores' : ' valor') : ''].filter(Boolean).join(' · ');
-  const A = erro ? [] : aportesPorAno(ap, por, rj / 100, Math.max(1, anos));
+    : [rj > 0 ? pct(rj) + (mes ? ' ao mês' : ' ao ano') : '', n ? n + (n > 1 ? ' valores' : ' valor') : ''].filter(Boolean).join(' · ');
+  const A = erro ? [] : aportesPorAno(ap, por, rj / 100, Math.max(1, anos), passo);
   return { erro, A, muda: A.some(v => v !== ap) };
 }
 Object.keys(AJ).forEach(k => {
@@ -235,42 +282,44 @@ Object.keys(AJ).forEach(k => {
       y = t.dataset.y,
       a = t.dataset.a;
     if (y) {
-      const v = o.anos[y];
-      delete o.anos[y];
-      o.anos[t.value] = v;
+      const V = o[ajL(k)],
+        v = V[y];
+      delete V[y];
+      V[t.value] = v;
       vai();
       $(`s-${k}${t.value}`).focus();
       return;
     }
-    if (a) o.anos[a] = t.value;
-    else o.rj = t.value;
+    if (a) o[ajL(k)][a] = t.value;
+    else o[ajR(k)] = t.value;
     vai();
   });
   D.addEventListener('focusout', e => {
     const a = e.target.dataset?.a,
-      o = ajE(k);
-    if (a == null || !(a in o.anos)) return;
+      V = ajE(k)[ajL(k)];
+    if (a == null || !(a in V)) return;
     const v = ler(e.target.value);
     if (v == null || isNaN(v)) return;
-    o.anos[a] = e.target.value = num(v);
+    V[a] = e.target.value = num(v);
     save();
   });
   D.addEventListener('click', e => {
     const x = e.target.dataset?.x,
-      o = ajE(k);
+      L = ajL(k),
+      V = ajE(k)[L];
     if (e.target.id === 'add-' + k) {
-      const a = livre(o.anos, AJ[k].anos);
+      const a = livre(V, AJ[k].anos);
       if (!a) return;
-      o.anos[a] = '';
+      V[a] = '';
       vai();
       $(`y-${k}${a}`).focus();
     } else if (x) {
-      const v = o.anos[x];
-      delete o.anos[x];
+      const v = V[x];
+      delete V[x];
       vai();
       $('add-' + k).focus();
       avisa('Reajuste removido.', () => {
-        ajE(k).anos[x] = v;
+        ajE(k)[L][x] = v;
         sig['-' + k] = '';
         vai();
       });
@@ -318,7 +367,7 @@ function results() {
       : Object.keys(R.por).length
         ? 'Esse é o valor do começo. Depois valem os reajustes que você definiu.'
         : R.rj
-          ? `Esse é o valor do primeiro ano, que sobe ${pct(R.rj)} a cada ano.`
+          ? `Esse é o valor do ${R.porMes ? 'primeiro mês, que sobe ' + pct(R.rj) + ' a cada mês' : 'primeiro ano, que sobe ' + pct(R.rj) + ' a cada ano'}.`
           : '';
   } else {
     $('when').textContent = `Prazo para juntar ${brl(R.meta)}`;
@@ -355,39 +404,42 @@ function results() {
     .join('');
 }
 function porAno() {
-  return R.aportes.map((ap, a) => {
+  return Array.from({ length: R.anos }, (_, a) => {
     const s = R.L.slice(a * 12, a * 12 + 12),
-      e = s.at(-1);
+      e = s.at(-1),
+      ap = R.porMes ? e.aporte : R.aportes[a]; // com reajuste por mês, o último do ano
     return {
       ...e,
       a: a + 1,
       aporte: ap,
       juros: s.reduce((t, x) => t + x.juros, 0),
-      chg: a > 0 && ap !== R.aportes[a - 1],
+      chg: a > 0 && ap !== R.L[a * 12 - 1].aporte,
     };
   });
 }
+const porMeses = () => R.L.map((d, k) => ({ ...d, chg: k > 0 && d.aporte !== R.L[k - 1].aporte }));
 function draw() {
   if (!R) return;
+  const mm = R.porMes && R.meses <= 24; // prazo curto em meses: uma barra por mês
   pilha(
     'svg',
     'tip',
-    porAno().map((d, i) => ({
+    (mm ? porMeses() : porAno()).map((d, i) => ({
       n: String(i + 1),
-      t: d.m % 12 ? `Mês ${d.m}` : `Fim do ano ${d.a}`,
+      t: mm || d.m % 12 ? `Mês ${d.m}` : `Fim do ano ${d.a}`,
       ja: R.ja,
       novo: d.investido - R.ja,
       jur: d.ganho,
       ap: d.aporte,
       liq: d.liq,
-      muda: i === 0 || (d.chg && R.por[i] != null),
+      muda: i === 0 || (d.chg && (R.porMes && !mm ? true : R.por[i] != null)),
     })),
     [
       ['ja', 'Já tinha', '--ja'],
       ['novo', R.ja ? 'Dinheiro novo' : 'Investido', '--mint'],
       ['jur', 'Juros', '--lime'],
     ],
-    'Ano',
+    mm ? 'Mês' : 'Ano',
     {
       acum: true,
       ...(R.muda ? { rod: ['Por mês', d => (d.muda ? 'R$ ' + short(d.ap) : '')] } : {}),
@@ -409,12 +461,12 @@ function draw() {
 function table() {
   if (!R) return;
   const an = S.view === 'a',
-    D = an ? porAno() : R.L.map((d, k) => ({ ...d, chg: k > 0 && d.aporte !== R.L[k - 1].aporte }));
+    D = an ? porAno() : porMeses();
   $('va').setAttribute('aria-pressed', an);
   $('vm').setAttribute('aria-pressed', !an);
   const K = [
     [an ? 'Ano' : 'Mês', d => String(an ? d.a : d.m)],
-    [an ? 'Aporte por mês' : 'Aporte', d => brl(d.aporte)],
+    [an ? (R.porMes && R.muda ? 'Último aporte' : 'Aporte por mês') : 'Aporte', d => brl(d.aporte)],
     [an ? 'Juros do ano' : 'Juros do mês', d => brl(d.juros)],
     ['Total investido', d => brl(d.investido)],
     ['Total em juros', d => brl(d.ganho)],
@@ -511,10 +563,11 @@ function render() {
   C = S.cen[S.cur];
   controles();
   jaTenho();
-  const nr = chaves().filter(a => ler(C.anos[a]) != null).length;
+  const nr = chaves().filter(a => ler(jLista()[a]) != null).length,
+    rj = ler(jMes() ? C.rjm : C.rj, 1);
   $('ob1').textContent = TEM.ok && jaDe(C.hist) ? brl(jaDe(C.hist)) : '';
   $('ob2').textContent = [
-    ler(C.rj, 1) > 0 ? pct(ler(C.rj, 1)) : '',
+    rj > 0 ? pct(rj) + (jMes() ? ' ao mês' : '') : '',
     nr ? nr + (nr > 1 ? ' reajustes' : ' reajuste') : '',
     ler(C.inf, 1) > 0 ? 'inflação ' + pct(ler(C.inf, 1)) : '',
   ]
@@ -530,7 +583,8 @@ function render() {
   });
   $('err').textContent = v.erro;
   nAnos = v.lim || nAnos;
-  years('', C.anos, v.lim);
+  if (document.activeElement !== $('rj')) $('rj').value = jMes() ? C.rjm : C.rj;
+  years('', jLista(), v.lim, jMes());
   if (!v.erro) {
     R = v.R;
     results();

@@ -100,11 +100,13 @@ function compara() {
 function limpar(c, k) {
   const o = { ...structuredClone(NOVO), nome: 'Cenário ' + 'AB'[k] };
   for (const i of [...IDS, 'modo', 'hist']) if (typeof c?.[i] === 'string') o[i] = c[i];
-  o.anos = Object.fromEntries(
-    Object.entries(c?.anos || {})
-      .filter(([a, v]) => +a > 0 && v)
-      .map(([a, v]) => [a, String(v)]),
-  );
+  if (typeof c?.rjm === 'string') o.rjm = c.rjm;
+  for (const l of ['anos', 'men'])
+    o[l] = Object.fromEntries(
+      Object.entries(c?.[l] || {})
+        .filter(([a, v]) => +a > 0 && v)
+        .map(([a, v]) => [a, String(v)]),
+    );
   return o;
 }
 if (/^#(access_token|error)=|[&#]error_code=/.test(location.hash)) history.replaceState(null, '', '#inicio');

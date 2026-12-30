@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.39.0
+- Reajuste por mês: com o prazo em meses, o reajuste também é em meses, com % ao mês e valor novo a partir do mês escolhido. Vale em Juros, CDB, Fundos e na projeção de 1 ano. Com o prazo em anos, continua por ano
+- Fundos: o prazo também pode ser em meses
+- Juros: até 24 meses, o gráfico mostra mês a mês
+- Quando o prazo é curto demais para o reajuste, a tela explica em vez de só apagar o botão
+
 ## 1.38.3
 - App Android 1.6.1: a barra da hora e da bateria tem a mesma cor do topo, em todos os layouts
 

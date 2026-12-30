@@ -13,12 +13,14 @@ const NOVO = {
   pz: '10',
   pzu: 'a',
   rj: '',
+  rjm: '',
   inf: '',
   meta: '50.000,00',
   ir: '0',
   hist: '0',
   nome: 'Cenário A',
   anos: {},
+  men: {}, // reajustes por mês, quando o prazo está em meses
 };
 const zero = () => ({
   cen: [structuredClone(NOVO)],

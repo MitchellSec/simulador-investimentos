@@ -62,3 +62,14 @@ test('idade completa só depois do aniversário', () => {
   const idade = new Function(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';return idadeEm')();
   assert.deepEqual([idade('2000-05-10', '2026-05-09'), idade('2000-05-10', '2026-05-10'), idade('2000-02-29', '2026-02-28'), idade('2000-02-29', '2026-03-01')], [25, 26, 25, 26]);
 });
+test('reajuste por mês: um valor para cada mês, com % ao mês e valor digitado', () => {
+  const A = c.aportesPorAno(100, { 2: 200 }, 0.1, 4, 1);
+  assert.deepEqual([...A].map(x => Math.round(x * 100) / 100), [100, 110, 200, 220]);
+  const l = c.simular({ inicial: 0, aportes: A, taxaMes: 0, meses: 4, inflacao: 0, ir: false });
+  assert.deepEqual([...l].map(x => Math.round(x.aporte)), [100, 110, 200, 220]);
+  perto(l.at(-1).saldo, 630);
+});
+test('por mês sem reajuste dá o mesmo que por ano, com imposto', () => {
+  const f = aportes => c.simular({ inicial: 1000, aportes, taxaMes: 0.01, meses: 18, inflacao: 0, ir: true }).at(-1).liq;
+  perto(f(c.aportesPorAno(300, {}, 0, 18, 1)), f(c.aportesPorAno(300, {}, 0, 2)));
+});
