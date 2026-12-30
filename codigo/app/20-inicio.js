@@ -1,4 +1,4 @@
-// Tela Início: o resumo de tudo que a pessoa registrou
+// Tela Início
 
 /* início: o resumo de tudo que a pessoa registrou */
 // verde quando sobra, vermelho quando as despesas passam do salário

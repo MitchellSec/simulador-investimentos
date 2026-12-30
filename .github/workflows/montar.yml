@@ -23,7 +23,8 @@ jobs:
       - name: Guardar o site montado
         run: |
           if git diff --quiet; then echo "Já estava montado"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # em nome de quem fez a mudança, para a hospedagem reconhecer o autor
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
           git commit -am "Site montado a partir de codigo/"
           git push

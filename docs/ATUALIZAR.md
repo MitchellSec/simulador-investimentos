@@ -17,7 +17,7 @@ O app não depende de nenhuma assinatura. O código está neste repositório, e 
 
 ## À mão, só quando uma lei mudar
 
-Dá para fazer pelo celular: abra o arquivo no GitHub, toque no lápis, mude o número e salve em **Commit changes**. O GitHub monta o site (**Actions > Montar o site**), confere com os testes e publica. Leva uns dois minutos. Se o teste falhar, o site continua como estava.
+Dá para fazer pelo celular: abra o arquivo no GitHub, toque no lápis, mude o número e salve em **Commit changes**. O GitHub monta o site (**Actions > Montar o site**), confere com os testes e publica. Leva uns dois minutos. Se **Montar o site** falhar, o site continua como estava. É normal a tarefa **Testes** ficar vermelha na primeira mudança: ela roda antes da montagem.
 
 ### Tabela do imposto de renda
 
