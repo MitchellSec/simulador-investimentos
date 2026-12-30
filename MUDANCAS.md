@@ -1,7 +1,7 @@
 # Mudanças
 
 ## 1.28.2
-- Início: mostra a data do preço de mercado usado nos fundos
+- Início: Total investido agora é o que a pessoa colocou. Quanto vale hoje fica na Carteira, com a data do preço dos fundos
 - Busca de dividendos aceita os dois formatos de resposta da B3
 
 ## 1.28.1

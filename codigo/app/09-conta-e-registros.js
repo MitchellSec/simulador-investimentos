@@ -386,6 +386,14 @@ const ops = () => [
   ...STO.compras.values(),
 ];
 // Percorre as operações em ordem; venda não muda o preço médio
+/* Quanto a pessoa colocou e ainda está investido, por tipo. Resgate sai do que foi colocado; o que já rendeu não conta.
+   É diferente de quanto vale hoje, que usa o preço de mercado e os juros. */
+function investido(fundos, G) {
+  const c2 = x => Math.round(x * 100) / 100,
+    por = { f: c2(fundos) };
+  for (const g of G) if (valeHoje(g) >= 0.005) por[g.tp] = c2((por[g.tp] || 0) + Math.max(0, g.v - resgatado(g)));
+  return { por, total: c2(soma(Object.values(por), x => x)) };
+}
 function posicoes(l) {
   const m = new Map();
   let falta = null;
@@ -537,6 +545,7 @@ function carteira() {
     ac: por.a,
     vale: c2(c2(vale) + c2(gv)),
     pago,
+    inv: investido(pago, G),
     dep: soma(GJ, x => x.v),
     resg: soma(GJ, resgatado),
     cotas: soma(H, h => h.q),
@@ -551,9 +560,17 @@ function carteira() {
   }
   if (H.length) {
     $('ctot').textContent = brl(renda);
+    // data do preço mais antigo entre os fundos que a pessoa tem: mostra se ele parou de se atualizar
+    const dPreco = H.map(h => {
+      const o = S.b.pr[h.t],
+        x = achar(h.t);
+      return ler(o?.bp) > 0 ? o.em : x?.em ? iso(x.em) : BD.ativos.includes(x) ? BD.consultado : '';
+    })
+      .filter(Boolean)
+      .sort()[0];
     $('cg').textContent = `São ${brl(renda * 12)} por ano.`;
     $('cfig').innerHTML =
-      `<div><span>Vale hoje</span><b>${brl(vale)}</b></div><div><span>Você pagou</span><b>${brl(pago)}</b></div><div><span>Resultado</span><b class="${cl(r)}">${sinal(r)}${pago ? ` <span style="white-space:nowrap">(${pct(Math.round((r / pago) * 1e4) / 100).replace('-', '−')})</span>` : ''}</b></div><div><span>Já recebeu</span><b>${brl(rec)}</b></div><div><span>Rende ao ano</span><b>${vale ? pct(Math.round(((renda * 12) / vale) * 1e4) / 100) : '0%'}</b></div>`;
+      `<div><span>Vale hoje${dPreco ? `, preço de ${dia2(dPreco)}` : ''}</span><b>${brl(vale)}</b></div><div><span>Você pagou</span><b>${brl(pago)}</b></div><div><span>Resultado</span><b class="${cl(r)}">${sinal(r)}${pago ? ` <span style="white-space:nowrap">(${pct(Math.round((r / pago) * 1e4) / 100).replace('-', '−')})</span>` : ''}</b></div><div><span>Já recebeu</span><b>${brl(rec)}</b></div><div><span>Rende ao ano</span><b>${vale ? pct(Math.round(((renda * 12) / vale) * 1e4) / 100) : '0%'}</b></div>`;
   }
   $('cl').innerHTML = H.map(h => {
     const f = vale ? (h.vale / vale) * 100 : 0,
