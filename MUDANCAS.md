@@ -5,6 +5,7 @@
 - Escolher fundo: busca por código, nome ou tipo, e botões por tipo. Os que você já tem aparecem primeiro
 - Aviso quando o preço caiu 20% ou mais no período, porque a queda faz o rendimento parecer maior
 - No computador, o ícone do Rendário fica no canto esquerdo da barra
+- Corrigido: no celular, a linha amarela do layout Preto e amarelo cortava a faixa do Início
 - Por dentro: o banco pega o preço de todos os fundos em uma lista só, com menos consultas do que antes, e calcula a variação com o histórico que ele mesmo guarda
 - A tela de fundos não espera mais os dividendos para aparecer
 

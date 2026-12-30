@@ -648,3 +648,12 @@
     translate: 0 -50%;
   }
 }
+/* no celular, a saudação do Início continua a faixa do topo: a linha amarela vai para baixo dela */
+@media (max-width: 600px) {
+  [data-lay="amarelo"][data-tela="inicio"] .tabs {
+    box-shadow: none;
+  }
+  [data-lay="amarelo"] .b .ini .ola {
+    box-shadow: inset 0 -2px 0 #ffcc00;
+  }
+}
