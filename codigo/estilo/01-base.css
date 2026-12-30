@@ -27,6 +27,9 @@
   --onact: #0d1f16;
   --err: #f0877a;
   --av: #e0a83c;
+  --ent: #6fbf97;
+  --nobt: #fff;
+  --marca: #fff;
 }
 :root[data-cor="claro"] {
   color-scheme: light;
@@ -50,6 +53,7 @@
   --onact: #fff;
   --err: #b3261e;
   --av: #8a5300;
+  --ent: #0c6b45;
 }
 * {
   box-sizing: border-box;
@@ -1107,7 +1111,7 @@ td.chg {
   cursor: crosshair;
 }
 .gpr {
-  --gc: var(--lime);
+  --gc: var(--ent);
 }
 .gpr.cai {
   --gc: var(--err);
@@ -1879,7 +1883,7 @@ a.la {
   margin-top: 4px;
 }
 .up {
-  color: var(--lime) !important;
+  color: var(--ent) !important;
 }
 .dn {
   color: var(--err) !important;

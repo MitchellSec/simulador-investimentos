@@ -299,10 +299,27 @@ async function grafPreco(id, t) {
   const foco = el.contains(document.activeElement) && document.activeElement.dataset.pe;
   el.hidden = false;
   el.classList.toggle('cai', !sobe);
+  const forma = formaDe('preco', ['area', 'lin']);
+  // na imagem: a mesma variação, com o preço no eixo
+  PG[id] = {
+    f: forma,
+    refaz: () => (grafC(), grafB()),
+    tit: () => [`Preço de ${t}`, brl(ult[1])],
+    arg: [
+      id,
+      '',
+      D.map((x, i) => ({ n: x[0].slice(8, 10) + '/' + x[0].slice(5, 7) + (per > 200 ? '/' + x[0].slice(2, 4) : ''), t: dia(x[0]), v: x[1] })),
+      [['v', `De ${dia(D[0][0])} a ${dia(ult[0])}`, sobe ? '--ent' : '--err']],
+      '',
+      { solto: true, faixa: true },
+    ],
+  };
+  PG.preco = PG[id];
   el.innerHTML = `<p class="gpn">${id === 'gpb' ? esc(a?.n || t) : esc(t) + (a?.n ? ', ' + esc(a.n) : '')}</p><p class="gpv">${txt(ult[1])}</p>
-<svg width="${W}" height="${A}" viewBox="0 0 ${W} ${A}" role="img" aria-label="Preço de ${esc(t)}: ${brl(ini)} em ${dia(D[0][0])}, ${brl(ult[1])} em ${dia(ult[0])}. Mínimo de ${brl(mn)} e máximo de ${brl(mx)}."><path class="ar" d="${linha}L${X(D.length - 1).toFixed(1)} ${A}L${X(0).toFixed(1)} ${A}Z"/><path class="li2" d="${linha}"/><line class="cur" y1="0" y2="${A}" hidden/><circle class="pt" r="5" cx="${X(D.length - 1)}" cy="${Y(ult[1])}"/></svg>
+<svg width="${W}" height="${A}" viewBox="0 0 ${W} ${A}" role="img" aria-label="Preço de ${esc(t)}: ${brl(ini)} em ${dia(D[0][0])}, ${brl(ult[1])} em ${dia(ult[0])}. Mínimo de ${brl(mn)} e máximo de ${brl(mx)}.">${forma === 'area' ? `<path class="ar" d="${linha}L${X(D.length - 1).toFixed(1)} ${A}L${X(0).toFixed(1)} ${A}Z"/>` : ''}<path class="li2" d="${linha}"/><line class="cur" y1="0" y2="${A}" hidden/><circle class="pt" r="5" cx="${X(D.length - 1)}" cy="${Y(ult[1])}"/></svg>
 <div class="gpd"><span>${dia(D[0][0])}</span><span>${dia(ult[0])}</span></div>
 <div class="gpp" role="group" aria-label="Período do gráfico">${P.map(([n, q]) => `<button type="button" data-pe="${q}" aria-pressed="${q === per}">${n}</button>`).join('')}</div>
+${barraG(id, ['area', 'lin'], forma).replaceAll(`data-gd="${id}:`, 'data-gd="preco:')}
 ${a?.em ? `<p class="atz">${atz(a.em)}</p>` : ''}`;
   if (foco) el.querySelector(`[data-pe="${foco}"]`)?.focus();
   const g = el.querySelector('svg:not(.seta)'),

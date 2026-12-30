@@ -1,7 +1,7 @@
 /* ---------- visual: faixa verde no topo, listas separadas por linhas, sem caixas ---------- */
 ::selection {
   background: var(--bt);
-  color: #fff;
+  color: var(--nobt);
 }
 html {
   scrollbar-color: var(--rule) transparent;
@@ -86,7 +86,7 @@ h3,
   display: none;
 }
 .up {
-  color: var(--lime);
+  color: var(--ent);
   font-weight: 500;
 }
 .big2 {
@@ -123,8 +123,8 @@ h3,
   color: #fff;
 }
 .tabs a[aria-current] {
-  color: #fff;
-  border-color: #fff;
+  color: var(--marca);
+  border-color: var(--marca);
   font-weight: 600;
 }
 .tabs a.mrc {
@@ -171,7 +171,7 @@ h3,
   color: var(--ink);
 }
 #pm a.go {
-  color: #fff;
+  color: var(--nobt);
   font-weight: 600;
 }
 .av {
@@ -180,7 +180,7 @@ h3,
   font-size: 20px;
   font-weight: 600;
   background: var(--bt);
-  color: #fff;
+  color: var(--nobt);
 }
 /* listas de campos */
 form,
@@ -423,7 +423,7 @@ details summary {
 }
 .go {
   background: var(--bt);
-  color: #fff;
+  color: var(--nobt);
   min-height: 48px;
 }
 .go:hover {
@@ -442,7 +442,7 @@ details summary {
 .lnk[aria-pressed="true"]:hover {
   background: var(--bt);
   border-color: var(--bt);
-  color: #fff;
+  color: var(--nobt);
 }
 .lnk.add {
   border: 0;
@@ -475,7 +475,7 @@ form > .row:has(#cmp) {
   width: 100%;
   text-align: center;
   background: var(--bt);
-  color: #fff;
+  color: var(--nobt);
   min-height: 48px;
   font-weight: 600;
 }
@@ -702,7 +702,7 @@ td.chg,
   }
 }
 .mrc svg > rect {
-  fill: #fff;
+  fill: var(--marca);
 }
 #rff .seg.rt {
   display: flex !important;

@@ -65,7 +65,7 @@ flowchart TB
 
 | Caminho | O que faz |
 |---|---|
-| `codigo/app/` | O app em 40 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
+| `codigo/app/` | O app em 42 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
 | `codigo/telas/` | As telas, uma por arquivo |
 | `codigo/estilo/` | Aparência, temas e tamanhos de tela |
 | `codigo/nucleo/calculo.js` | Só as contas, sem nada de tela |
@@ -218,6 +218,7 @@ O lado Java atende uma lista fixa de pedidos: login, agenda, salvar, imprimir, c
 | APK falso | Todo APK é assinado, e o site mostra o SHA-256 |
 | Banco lotado por uma pessoa | Até 5.000 registros por conta e tamanho máximo por registro |
 | Perda de dados | Cópia diária, guardada por 14 dias |
+| Alguém com o celular destravado | Bloqueio do app, em Perfil, Segurança: PIN, senha ou desenho guardados como resumo (PBKDF2 com sal), espera depois de 5 erros e biometria conferida pelo aparelho. É uma barreira para quem pega o aparelho, não para quem tem ferramentas de desenvolvedor |
 | Arquivo malicioso no Compartilhar | Até 15 MB, só de outros apps, lido na memória e sem guardar |
 
 A regra que separa as contas é do banco:

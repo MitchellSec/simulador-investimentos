@@ -46,6 +46,7 @@ const PERFIL = {
   metas: 'Metas',
   lembrete: 'Lembretes e avisos',
   historico: 'Histórico',
+  seguranca: 'Segurança',
   temas: 'Temas',
   conta: 'Conta e dados',
 };
@@ -79,7 +80,8 @@ function perfilMenu() {
         'Dia de guardar e avisos no celular',
     ],
     ['historico', histResumo()],
-    ['temas', TEMAS[temaAtual()] + (temaAtual() === 'auto' ? ', igual ao do aparelho' : '')],
+    ['seguranca', sgTexto()],
+    ['temas', `${LAYS[layAtual()]}. ${TEMAS[temaAtual()]}${temaAtual() === 'auto' ? ', igual ao do aparelho' : ''}`],
     ['conta', 'Cópia dos seus dados, ajuda e contato'],
   ];
   const h = L.map(([k, t]) => `<a class="bl" href="#perfil-${k}"><h2>${PERFIL[k]}</h2><span>${esc(t)}</span></a>`).join('');
@@ -118,6 +120,7 @@ function aba() {
     perfilParte(h);
     avTela();
     temaTela();
+    sgTela();
   }
   $('trab').hidden = v !== 'trab';
   if (v === 'trab') trab();
@@ -187,6 +190,20 @@ let olho = false;
 try {
   olho = localStorage.getItem('rendario-olho') === '1';
 } catch {}
+// Segurança: abrir com os valores escondidos e, no Android, impedir prints
+const privLe = () => {
+  try {
+    return JSON.parse(localStorage.getItem('juros-privado')) || {};
+  } catch {
+    return {};
+  }
+};
+const privPoe = m => {
+  try {
+    localStorage.setItem('juros-privado', JSON.stringify({ ...privLe(), ...m }));
+  } catch {}
+};
+if (privLe().olho === true) olho = true;
 const ORIG = new WeakMap(),
   PESSOAL = ['trilha', 'inicio', 'carteira', 'mper', 'wr', 'jtb', 'rjb', 'ob1', 'ob4', 'bjb', 'ob5'];
 const cobre = t =>

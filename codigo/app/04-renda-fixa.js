@@ -40,82 +40,6 @@ async function taxas() {
 const taxaTxt = (v, c) => v.toLocaleString('pt-BR', { maximumFractionDigits: c }) + '%';
 // 110% do CDI: a porcentagem vale sobre a taxa de cada dia útil, depois acumula no ano (252 dias)
 const cdiAno = q => (Math.pow(1 + ((Math.pow(1 + TX.cdi / 100, 1 / 252) - 1) * q) / 100, 252) - 1) * 100;
-// gráfico de barras empilhadas com dica ao tocar: usado na aba CDB e no histórico
-const PG = {};
-function pilha(id, tid, D, K, eixo) {
-  const svg = $(id),
-    W = svg.clientWidth,
-    H = svg.clientHeight;
-  if (!W || !D.length) return;
-  const l = 64,
-    b = 30,
-    t = 10,
-    w = W - l,
-    h = H - b - t,
-    tot = d => K.reduce((a, [k]) => a + Math.max(0, d[k]), 0),
-    max = Math.max(...D.map(tot), 0.01);
-  const raw = max / 4,
-    p = 10 ** Math.floor(Math.log10(raw)),
-    st = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw * (1 - 1e-9)),
-    top = Math.ceil(max / st - 1e-9) * st,
-    y = v => t + h - (v / top) * h,
-    sl = w / D.length,
-    bw = Math.min(sl * 0.72, 56),
-    larg = Math.max(...D.map(d => d.n.length)) * 7 + 10,
-    ev = Math.max(1, Math.ceil(larg / sl));
-  let o = '';
-  for (let v = 0; v <= top + st / 2; v += st)
-    o += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${v < 100 && st % 1 ? num(v) : short(v)}</text>`;
-  D.forEach((d, i) => {
-    const cx = l + sl * (i + 0.5),
-      x = cx - bw / 2;
-    let a = 0;
-    const vis = K.filter(([k]) => d[k] > 0 && y(0) - y(d[k]) >= 0.5),
-      ult = vis.at(-1);
-    o += '<g>';
-    vis.forEach(q => {
-      const y0 = y(a) - (a ? 2 : 0),
-        y1 = y(a + d[q[0]]),
-        alt = Math.max(1, y0 - y1),
-        r = q === ult ? 0 : 0;
-      a += d[q[0]];
-      o += `<path fill="var(${q[2]})" d="M${x} ${y0}V${y0 - alt + r}q0 ${-r} ${r} ${-r}H${x + bw - r}q${r} 0 ${r} ${r}V${y0}Z"/>`;
-    });
-    o += '</g>';
-    if ((D.length - 1 - i) % ev === 0) o += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${d.n}</text>`;
-  });
-  o += `<text x="0" y="${H - 6}">${eixo}</text>`;
-  const novo = !PG[id],
-    igual = PG[id]?.o === o;
-  PG[id] = { l, sl, D, K, W, tot, o };
-  // desenho igual ao que já está na tela: não mexe, para não fechar as informações que a pessoa está lendo
-  if (igual) return;
-  svg.innerHTML = o;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  $(tid).hidden = true;
-  if (!novo) return;
-  const some = () => {
-      $(tid).hidden = true;
-      svg.querySelectorAll('g').forEach(g => (g.style.opacity = 1));
-    },
-    mostra = e => {
-      const g = PG[id],
-        i = Math.floor((e.clientX - svg.getBoundingClientRect().left - g.l) / g.sl),
-        d = g.D[i],
-        T = $(tid);
-      if (!d) return some();
-      svg.querySelectorAll('g').forEach((q, k) => (q.style.opacity = k === i ? 1 : 0.55));
-      T.innerHTML =
-        `<b>${d.t}</b>` +
-        [...g.K.filter(([k]) => d[k] > 0).map(([k, n]) => [n, d[k]]), ['Total', g.tot(d)]]
-          .map(([a, v]) => `<div><span>${a}</span><b>${brl(v)}</b></div>`)
-          .join('');
-      T.hidden = false;
-      const cx = g.l + g.sl * (i + 0.5);
-      T.style.left = Math.max(0, Math.min(g.W - T.offsetWidth, cx > g.W / 2 ? cx - g.sl / 2 - T.offsetWidth - 8 : cx + g.sl / 2 + 8)) + 'px';
-    };
-  sonda(svg, mostra, some);
-}
 // aba CDB: estado em S.b.rf
 const RF0 = { h: '0', t: 'cdb', cdb: '110', lci: '90', ri: '1.000,00', ra: '300,00', rp: '5', rpu: 'a' },
   rfE = () => (S.b.rf = { ...RF0, ...(S.b.rf || {}) }),
@@ -276,6 +200,7 @@ function rendaFixa() {
       ['jur', 'Juros', '--lime'],
     ],
     por === 1 ? 'Mês' : 'Ano',
+    { acum: true },
   );
   rfTab = () => tabRf(e.t, ini, x, S2);
   rfTab();

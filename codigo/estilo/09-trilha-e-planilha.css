@@ -609,7 +609,7 @@
   text-decoration: none;
 }
 .sub2 a[aria-current] {
-  background: var(--verde, var(--tom));
+  background: var(--tom);
   border-color: var(--act);
   font-weight: 600;
 }

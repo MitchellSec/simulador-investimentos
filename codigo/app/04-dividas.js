@@ -227,6 +227,7 @@ function dvGraf(d, x, L, acaba) {
       ['j', 'Juros', '--err'],
     ],
     ano ? 'Ano' : 'Mês',
+    { acum: sem },
   );
 }
 function dvTabela(d, L, acaba) {

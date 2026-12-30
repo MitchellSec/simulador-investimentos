@@ -1,6 +1,9 @@
 {
- "site": "1.33.0",
+ "site": "1.34.0",
  "novidades": [
+    "Segurança, no Perfil: bloqueie o app com PIN, senha, desenho ou biometria",
+    "Gráficos: escolha entre colunas, área, linhas ou rosca, e copie ou baixe a imagem do jeito que escolheu",
+    "Layout preto e amarelo, em Perfil, Temas, no claro e no escuro",
     "Temas, no Perfil: claro, escuro ou automático, igual ao do seu aparelho",
     "Fundos: some as cotas que você já tem à simulação, separado para cada fundo",
     "Despesas em três páginas: Resumo, Lançamentos e Parcelas",

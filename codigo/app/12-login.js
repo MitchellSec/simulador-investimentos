@@ -760,6 +760,7 @@ const semVisita = () => {
   } catch {}
 };
 function sair(msg) {
+  travaTira();
   semVisita();
   const x = ses;
   perfil = null;
