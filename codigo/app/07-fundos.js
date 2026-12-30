@@ -34,7 +34,7 @@ function simularBolsa({ preco, d12, inicial, aportes, meses, valorizacao, reinve
     const r = cotas * p * dy;
     recebido += r;
     if (reinvestir) caixa += r;
-    const aporte = aportes[Math.floor((m - 1) / 12)];
+    const aporte = doMes(aportes, m);
     caixa += aporte;
     investido += aporte;
     const c = Math.floor(caixa / p + 1e-9);
@@ -149,7 +149,9 @@ function bolsa() {
     neg = /^[-−]/.test(val),
     ini = n('bini', 1e9),
     ap = n('bapo', 1e8),
-    an = Math.round(n('banos', 40, 1, 1)),
+    bm = S.b.bpu === 'm', // prazo em meses
+    an = Math.round(n('banos', bm ? 480 : 40, 1, 1)),
+    meses = bm ? an : an * 12,
     vz = n('bval', neg ? 90 : 100, 0, 1, { bval: val.replace(/^[-−]/, '') }) * (neg ? -1 : 1);
   const p = ov.bp != null ? n('bp', 1e6, 1, 0, ov) : a.p,
     d = ov.bd != null ? n('bd', 1e6, 0, 0, ov) : a.d12;
@@ -162,9 +164,9 @@ function bolsa() {
     $(i).closest('.f').classList.toggle('bad', !!bad[i]);
     $(i).setAttribute('aria-invalid', !!bad[i]);
   }
-  const J = ajuste('b', ap, an >= 1 && an <= 40 && !bad.banos ? an : 0);
+  const J = ajuste('b', ap, bad.banos ? 0 : an, bm ? 1 : 12);
   $('be').textContent = bad.banos
-    ? 'Informe um prazo de 1 a 40 anos.'
+    ? `Informe um prazo de 1 a ${bm ? '480 meses' : '40 anos'}.`
     : Object.keys(bad).length
       ? 'Confira o campo marcado: use só números, como 1.500,00.'
       : '';
@@ -174,7 +176,7 @@ function bolsa() {
       d12: d,
       inicial: ini,
       aportes: J.A,
-      meses: an * 12,
+      meses,
       valorizacao: vz / 100,
       reinvestir: S.b.bre,
       tenho,
@@ -190,7 +192,7 @@ function bolsa() {
   } else
     $('bqr').textContent =
       cu > 0 ? 'Informe um valor para ver quantas cotas precisa ter.' : 'Este fundo não pagou nada em 12 meses.';
-  $('bw').textContent = `Renda mensal em ${prazo(an * 12)}`;
+  $('bw').textContent = `Renda mensal em ${prazo(meses)}`;
   $('btot').textContent = brl(f.renda);
   $('bg').textContent = tenho
     ? `Hoje, as que você tem${z.cotas > tenho ? ` e mais ${nc(z.cotas - tenho)} compradas com ${brl(ini)}` : ''} renderiam cerca de ${olho ? 'R$ ••••' : brl(z.renda)} por mês.`
@@ -219,10 +221,11 @@ function bolsa() {
   if (vr) dt.push([`Preço em ${vr.em}`, (vr.v > 0 ? '+' : '') + pct(vr.v)]);
   if (a.seg) dt.push([a.tipo === 'Ação' ? 'Setor' : 'Tipo de fundo', a.seg]);
   $('bind').innerHTML = dt.map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`).join('');
-  const mes = S.b.bv === 'm',
-    Y = L.filter(x => x.m && (mes || x.m % 12 === 0)),
+  // sem escolha da pessoa, prazo curto em meses começa mês a mês
+  const mes = S.b.bv ? S.b.bv === 'm' : bm && meses <= 24,
+    Y = L.filter(x => x.m && (mes || x.m % 12 === 0 || x.m === meses)),
     un = mes ? 'Mês' : 'Ano',
-    num1 = y => (mes ? y.m : y.m / 12);
+    num1 = y => (mes ? y.m : y.m % 12 ? `Mês ${y.m}` : y.m / 12);
   document.querySelectorAll('[data-bv]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.bv === 'm') === mes));
   // no gráfico cabem até 120 barras: prazos longos mostram um mês a cada 2, 3 ou 4
   const salto = Math.ceil(Y.length / 120),
@@ -254,6 +257,7 @@ function campos() {
   const a = sel();
   if (!a) return;
   BID.forEach(i => ($(i).value = S.b[i] || ''));
+  $('bpu').value = S.b.bpu === 'm' ? 'm' : 'a';
   $('bre').checked = S.b.bre;
   const o = S.b.pr[a.t] || {};
   $('bp').value = o.bp ?? num(a.p);

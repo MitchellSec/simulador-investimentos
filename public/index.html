@@ -93,7 +93,7 @@
       <div><label class="t" for="rj">Reajuste</label><div class="f"><input id="rj" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
       <div><label class="t" for="inf">Inflação</label><div class="f"><input id="inf" inputmode="decimal" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
     </div>
-    <p class="hint">O reajuste aumenta o aporte todo ano. A inflação mostra quanto o total valeria em dinheiro de hoje.</p>
+    <p class="hint" id="rjh">O reajuste aumenta o aporte todo ano. A inflação mostra quanto o total valeria em dinheiro de hoje.</p>
     <p class="hint" id="yh" style="margin-top:12px">Ou escolha o ano e o novo valor por mês. Nos outros anos vale o reajuste em %.</p>
     <div class="yrs" id="yrs"></div>
     <button type="button" class="lnk add" id="add">Adicionar reajuste</button>
@@ -190,7 +190,7 @@
    <div class="two">
     <div><label class="t" for="bini">Valor inicial</label><div class="f"><span>R$</span><input id="bini" inputmode="decimal" autocomplete="off"></div></div>
     <div><label class="t" for="bapo">Aporte mensal</label><div class="f"><span>R$</span><input id="bapo" inputmode="decimal" autocomplete="off"></div></div>
-    <div><label class="t" for="banos">Prazo</label><div class="f"><input id="banos" inputmode="numeric" autocomplete="off"><span>anos</span></div></div>
+    <div><label class="t" for="banos">Prazo</label><div class="f"><input id="banos" inputmode="numeric" autocomplete="off"><select id="bpu" aria-label="Unidade do prazo do fundo"><option value="a">anos</option><option value="m">meses</option></select></div></div>
     <div><label class="t" for="bval">Valorização</label><div class="f"><input id="bval" inputmode="text" autocomplete="off" placeholder="0"><span>% ao ano</span></div></div>
    </div>
    <p class="hint bs" data-bs="bapo"></p>

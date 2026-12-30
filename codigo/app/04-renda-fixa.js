@@ -134,7 +134,7 @@ function rendaFixa() {
     a = ler(e.cdb, 1),
     b = ler(e.lci, 1),
     ruim = x => !(x > 0) || x > 300;
-  const J = ajuste('r', isNaN(ap) ? 0 : ap, meses >= 1 && meses <= 720 ? Math.ceil(meses / 12) : 0);
+  const J = ajuste('r', isNaN(ap) ? 0 : ap, meses >= 1 && meses <= 720 ? (e.rpu === 'm' ? meses : Math.ceil(meses / 12)) : 0, e.rpu === 'm' ? 1 : 12);
   const erro = !TX
     ? 'Não consegui buscar as taxas. Recarregue a página.'
     : isNaN(ini) || isNaN(ap) || ini0 > 1e9 || ap > 1e8

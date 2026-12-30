@@ -172,7 +172,7 @@ function projecao() {
   if (document.activeElement !== hi) hi.value = S.b.hap || '';
   const hl = ler(S.b.hap),
     hr = Number.isNaN(hl) || hl > 1e8,
-    J = ajuste('h', hr ? 0 : hl || 0, Z),
+    J = Z === 1 ? ajuste('h', hr ? 0 : hl || 0, 12, 1) : ajuste('h', hr ? 0 : hl || 0, Z), // 1 ano aparece mês a mês
     Ap = J.erro ? Array(Z).fill(0) : J.A,
     nv = Ap.some(x => x > 0),
     TI = nv ? taxasMinhas().i : 0;

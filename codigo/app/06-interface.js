@@ -6,27 +6,27 @@ $('form').addEventListener('input', e => {
   const t = e.target,
     a = t.dataset.a;
   if (t.dataset.y) {
-    const v = C.anos[t.dataset.y];
-    delete C.anos[t.dataset.y];
-    C.anos[t.value] = v;
+    const v = jLista()[t.dataset.y];
+    delete jLista()[t.dataset.y];
+    jLista()[t.value] = v;
     render();
     $('s' + t.value).focus();
     return;
   }
   if (t.dataset.jx) C.hist = liga(C.hist, t.dataset.jx, t.checked);
-  else if (a) C.anos[a] = t.value;
-  else C[t.id] = t.value;
+  else if (a) jLista()[a] = t.value;
+  else C[t.id === 'rj' && jMes() ? 'rjm' : t.id] = t.value;
   render();
 });
 $('form').addEventListener('focusout', e => {
   const t = e.target,
     a = t.dataset?.a;
   if (!['ini', 'ap', 'meta'].includes(t.id) && a == null) return;
-  if (a != null && !(a in C.anos)) return;
+  if (a != null && !(a in jLista())) return;
   const v = ler(t.value);
   if (v == null || isNaN(v)) return;
   t.value = num(v);
-  if (a) C.anos[a] = t.value;
+  if (a) jLista()[a] = t.value;
   else C[t.id] = t.value;
   save();
 });
@@ -41,9 +41,9 @@ document.querySelectorAll('[data-m]').forEach(
     }),
 );
 $('add').onclick = () => {
-  const a = livre(C.anos, nAnos);
+  const a = livre(jLista(), nAnos);
   if (!a) return;
-  C.anos[a] = '';
+  jLista()[a] = '';
   render();
   $('y' + a).focus();
 };
@@ -51,7 +51,7 @@ $('yrs').addEventListener('click', e => {
   const x = e.target.dataset.x;
   if (x) {
     const v = guardaSim();
-    delete C.anos[x];
+    delete jLista()[x];
     render();
     $('add').focus();
     avisa('Reajuste removido.', v);

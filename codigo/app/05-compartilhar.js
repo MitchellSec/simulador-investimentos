@@ -28,11 +28,11 @@ addEventListener('beforeprint', () => {
         Object.keys(R.por).length
           ? ' Reajustes: ' +
             Object.entries(R.por)
-              .map(([a, v]) => `${brl(v)} a partir do ano ${+a + 1}`)
+              .map(([a, v]) => `${brl(v)} a partir do ${R.porMes ? 'mês' : 'ano'} ${+a + 1}`)
               .join(', ') +
             '.'
           : ''
-      }${R.rj ? ` Reajuste do aporte de ${pct(R.rj)} ao ano.` : ''}${R.inf ? ` Inflação de ${pct(R.inf)} ao ano.` : ''}</p><p>Feita em ${dia(hoje())}. Simulação para estudo, não é recomendação de investimento.</p>`;
+      }${R.rj ? ` Reajuste do aporte de ${pct(R.rj)} ao ${R.porMes ? 'mês' : 'ano'}.` : ''}${R.inf ? ` Inflação de ${pct(R.inf)} ao ano.` : ''}</p><p>Feita em ${dia(hoje())}. Simulação para estudo, não é recomendação de investimento.</p>`;
   draw();
 });
 addEventListener('afterprint', () => {
@@ -43,9 +43,9 @@ addEventListener('afterprint', () => {
   draw();
 });
 // O link leva só os campos da calculadora. O que a pessoa tem guardado nunca entra.
-const CAMPOS = ['modo', 'ini', 'ap', 'tx', 'txu', 'pz', 'pzu', 'rj', 'inf', 'meta', 'ir'];
+const CAMPOS = ['modo', 'ini', 'ap', 'tx', 'txu', 'pz', 'pzu', 'rj', 'rjm', 'inf', 'meta', 'ir'];
 const linkSim = () => {
-  const o = { anos: C.anos };
+  const o = { anos: C.anos, ...(jMes() ? { men: C.men } : {}) };
   CAMPOS.forEach(k => (o[k] = C[k]));
   return (
     location.origin +
@@ -68,6 +68,8 @@ function abreLink() {
     c.ir = o.ir === '1' ? '1' : '0';
     for (const [a, v] of Object.entries(o.anos || {}))
       if (/^\d{1,2}$/.test(a) && +a > 0 && +a < 60 && /^[\d.,]{1,20}$/.test(v)) c.anos[a] = v;
+    for (const [a, v] of Object.entries(o.men || {}))
+      if (/^\d{1,3}$/.test(a) && +a > 0 && +a < 720 && /^[\d.,]{1,20}$/.test(v)) c.men[a] = v;
     S.antes ??= { cen: S.cen, cur: S.cur };
     S.cen = [c];
     S.cur = 0;

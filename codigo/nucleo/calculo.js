@@ -6,17 +6,21 @@ const aliquota = m => {
   return d <= 180 ? 0.225 : d <= 360 ? 0.2 : d <= 720 ? 0.175 : 0.15;
 };
 // Ano preenchido usa o valor digitado; em branco repete o anterior + reajuste %.
-function aportesPorAno(base, porAno, reajuste, anos) {
+// passo 1: a lista tem um valor por mês, e o reajuste também é por mês. Sem passo, um valor por ano.
+function aportesPorAno(base, porAno, reajuste, anos, passo) {
   const r = [base];
   for (let a = 1; a < anos; a++) r.push(porAno[a] != null ? porAno[a] : r[a - 1] * (1 + reajuste));
+  if (passo === 1) r.passo = 1;
   return r;
 }
+// aporte do mês m (o primeiro é 1), com a lista por ano ou por mês
+const doMes = (A, m) => A[Math.floor((m - 1) / (A.passo || 12))];
 // Imposto se resgatar tudo no fim do mês m: cada depósito paga conforme o próprio prazo
 function imposto(inicial, aportes, taxaMes, m) {
   let t = inicial * (Math.pow(1 + taxaMes, m) - 1) * aliquota(m),
     p = 1;
   for (let k = m; k >= 1; k--) {
-    t += aportes[Math.floor((k - 1) / 12)] * (p - 1) * aliquota(m - k);
+    t += doMes(aportes, k) * (p - 1) * aliquota(m - k);
     p *= 1 + taxaMes;
   }
   return t;
@@ -29,7 +33,7 @@ function custodia(inicial, aportes, taxaMes, meses) {
     s += s * taxaMes;
     const x = (Math.max(0, s - 1e4) * 0.002) / 12;
     c += x;
-    s += aportes[Math.floor((m - 1) / 12)] - x;
+    s += doMes(aportes, m) - x;
   }
   const semCusto = simular({ inicial, aportes, taxaMes, meses, inflacao: 0, ir: false }).at(-1).saldo;
   return semCusto - s; // o que deixou de ter, já com os juros perdidos
@@ -39,7 +43,7 @@ function simular({ inicial, aportes, taxaMes, meses, inflacao, ir }) {
     investido = inicial;
   const linhas = [];
   for (let m = 1; m <= meses; m++) {
-    const aporte = aportes[Math.floor((m - 1) / 12)],
+    const aporte = doMes(aportes, m),
       juros = saldo * taxaMes;
     saldo += juros + aporte;
     investido += aporte;
@@ -69,7 +73,7 @@ function impostoLci(inicial, aportes, taxaMes, m, hoje) {
   let t = h >= d ? inicial * (Math.pow(1 + taxaMes, m) - 1) : 0,
     p = 1;
   for (let k = m; k >= 1 && maisMeses(h, k) >= d; k--) {
-    t += aportes[Math.floor((k - 1) / 12)] * (p - 1);
+    t += doMes(aportes, k) * (p - 1);
     p *= 1 + taxaMes;
   }
   return t * LCI_IR;
