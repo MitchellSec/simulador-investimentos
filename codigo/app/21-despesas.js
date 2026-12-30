@@ -132,7 +132,7 @@ function despesas() {
   }).join('');
   $('dsp-top').innerHTML = [...l]
     .sort((x, y) => y.v - x.v)
-    .slice(0, 5)
+    .slice(0, 3)
     .map(
       d =>
         `<div class="li"><b>${esc(nomeD(d))}</b><b class="dn">${brl(d.v)}</b><span>${CATS[d.c]}</span><span style="text-align:right">${s ? pct(Math.round((d.v / s.v) * 1000) / 10) + ' ' + daRenda(s) : pct(Math.round((d.v / t) * 100)) + ' dos gastos'}</span></div>`,
@@ -143,14 +143,20 @@ function despesas() {
     x.quando < y.quando ? 1 : x.quando > y.quando ? -1 : y.v - x.v,
   );
   $('dsp-l').hidden = !l.length;
+  $('dsp-lv').hidden = l.length > 0;
+  $('dsp-lv').textContent = pronto ? `Nenhuma despesa em ${nm}.` : 'Carregando seus registros…';
   $('dsp-lh').textContent = dCat ? CATS[dCat] : 'Todas as despesas';
   $('dsp-lt').hidden = !dCat;
   $('dsp-li').innerHTML = F.map(linhaD).join('');
   // compras parceladas em aberto, sempre a partir de hoje
   {
     const Q = parcelasAbertas([...STO.despesas.values()], hoje().slice(0, 7));
-    $('dsp-pa').hidden = !Q.length;
-    $('dsp-pt').textContent = Q.length ? `Faltam ${brl(soma(Q, x => x.resta))} em ${Q.length > 1 ? Q.length + ' compras' : '1 compra'}` : '';
+    $('dsp-px').hidden = !Q.length;
+    $('dsp-pv').hidden = Q.length > 0;
+    $('dsp-pn').textContent = Q.length ? brl(soma(Q, x => x.resta)) : '';
+    $('dsp-pt').textContent = Q.length
+      ? `${Q.length > 1 ? Q.length + ' compras' : '1 compra'}, até ${nomeMes(Q.at(-1).fim, true)}.`
+      : '';
     $('dsp-pl').innerHTML = Q.map(linhaP).join('');
   }
   // mês a mês: do primeiro registro (no máximo 12) até o mês atual
@@ -290,7 +296,7 @@ $('dsp-cat').onclick = async e => {
   if (!b) return;
   dCat = dCat === b.dataset.dc ? '' : b.dataset.dc;
   despesas();
-  if (dCat) $('dsp-l').scrollIntoView({ block: 'start' });
+  if (dCat) location.hash = 'lancamentos';
   else document.querySelector(`[data-dc=${b.dataset.dc}]`)?.focus({ preventScroll: true });
 };
 function ajeitaD() {

@@ -63,7 +63,7 @@
  </form></div>
 </div></section>
 <section class="band pf" data-pf="lembrete"><div class="in"><div style="max-width:620px"> <form class="box" id="lf" novalidate>
-  <div class="bcab" style="margin:0"><h2 class="rep">Lembrete de depósito</h2><details class="op" id="lop" hidden><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="lx">Excluir</button></div></details></div>
+  <div class="bcab" style="margin:0"><h2>Lembrete de depósito</h2><details class="op" id="lop" hidden><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="lx">Excluir</button></div></details></div>
   <div id="lr" class="vl" hidden><p class="big2" id="lp"></p><p id="lt" style="margin-top:6px"></p><div class="row" style="margin-top:12px"><button type="button" class="lnk" id="lok">Já depositei</button></div></div>
   <div class="two">
    <div><label class="t" for="ldia">Dia do mês</label><div class="f"><select id="ldia" class="w"></select></div></div>
@@ -76,20 +76,21 @@
   <div id="goo" hidden><p class="hint" id="gst" role="status"></p><button type="button" class="lnk" id="gout" style="margin-top:10px" hidden>Remover da Agenda</button></div>
   <p class="hint" id="lhi">A Agenda abre com o lembrete mensal preenchido: é só salvar. Para receber também no Gmail, troque "Notificação" por "E-mail" antes de salvar.</p>
  </form></div></div></section>
-<section class="band pf" data-pf="avisos" id="avs"><div class="in"><h2 class="rep">Avisos no celular</h2><p class="hint" id="avn" style="max-width:62ch"></p>
+<section class="band pf" data-pf="lembrete" id="avs"><div class="in"><h2>Avisos no celular</h2><p class="hint" id="avn" style="max-width:62ch"></p>
  <form class="box" id="avf" novalidate style="max-width:620px;margin-top:0" hidden><p style="margin:0">Escolha o que quer receber. Os avisos não mostram valores.</p><div class="esc" id="av-l"></div>
-  <p class="hint" id="av-dl" hidden>Para este aviso, escolha o dia em <a href="#perfil-lembrete">Lembrete de depósito</a>.</p>
+  <p class="hint" id="av-dl" hidden>Para este aviso, escolha o dia no lembrete, no começo desta tela.</p>
   <div class="two"><div><label class="t" for="av-h">Horário</label><div class="f"><input type="time" id="av-h"></div></div><div id="av-sw"><label class="t" for="av-sd">Dia da semana</label><div class="f"><select id="av-sd" class="w"></select></div></div></div>
   <div class="row"><button class="go" id="av-b">Salvar avisos</button><button type="button" class="lnk" id="av-t" hidden>Ver um exemplo</button></div><p class="hint" id="av-m" role="status"></p>
   <p class="hint">Valem para este aparelho e podem chegar alguns minutos depois do horário. Depósito usa o horário do lembrete, e o semanal chega às 19:00.</p></form></div></section>
 <section class="band pf" data-pf="historico"><div class="in"><h2 class="rep">Histórico</h2>
-<p class="hint">Depósitos, compras, vendas e dividendos, do mais novo para o mais antigo. Os gastos ficam em <a href="#despesas">Despesas</a>.</p>
+<p class="hint">Depósitos, compras, vendas e dividendos, do mais novo para o mais antigo. Os gastos ficam em <a href="#lancamentos">Despesas</a>.</p>
+<div class="row" id="mfl" role="group" aria-label="Filtrar o histórico"></div>
 <p class="err" id="hpe" role="alert"></p><div id="hpl"></div><button type="button" class="lnk" id="hpm" hidden>Mostrar mais</button></div></section>
-<section class="band pf" data-pf="dados" id="sd" hidden><div class="in"><h2 class="rep">Seus dados</h2>
+<section class="band pf" data-pf="conta" id="sd" hidden><div class="in"><h2>Seus dados</h2>
 <p class="hint" style="max-width:62ch;margin-bottom:14px">Baixe uma cópia de tudo que você registrou ou traga de volta uma cópia baixada antes.</p>
 <div class="row"><button type="button" class="lnk" id="dx">Baixar meus dados</button><button type="button" class="lnk" id="di">Trazer uma cópia</button></div><input type="file" id="df" accept="application/json,.json" hidden aria-label="Arquivo com a cópia dos dados">
 <p class="hint" id="dm" role="status" style="margin-top:10px"></p></div></section>
-<section class="band pf" data-pf="conta"><div class="in"><h2 class="rep">Ajuda e conta</h2>
+<section class="band pf" data-pf="conta" id="ajc"><div class="in"><h2>Ajuda e conta</h2>
 <div class="row"><button type="button" class="lnk" id="pgu">Primeiros passos</button><button type="button" class="lnk" id="ptr">Primeiro salário</button><a class="lnk la" href="mailto:mayckmitoficial@gmail.com">Falar por e-mail</a></div>
 <div style="margin-top:18px;max-width:420px"><p style="margin:0 0 6px"><button type="button" class="ap" id="pse" hidden>Trocar ou criar senha</button></p><button type="button" class="ap" id="pdel" hidden>Apagar minha conta</button><div id="pdz" hidden><p>Isso apaga sua conta aqui e tudo que você registrou. Não dá para desfazer.</p><div class="row" style="margin-top:10px"><button type="button" class="lnk" id="pdn">Cancelar</button><button type="button" class="lnk" id="pds" style="color:var(--err);border-color:var(--err)">Apagar tudo</button></div></div><p class="err" id="pde" role="alert"></p></div></div></section>
 </main>

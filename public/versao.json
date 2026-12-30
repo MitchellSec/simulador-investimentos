@@ -1,6 +1,9 @@
 {
- "site": "1.30.1",
+ "site": "1.31.0",
  "novidades": [
+    "Despesas em três páginas: Resumo, Lançamentos e Parcelas",
+    "Dividendos e a escolha do fundo ganharam páginas próprias",
+    "Perfil mais curto: Lembretes e avisos juntos, e Conta e dados também",
     "Calendário, no Início e em Despesas: toque na data e veja o que saiu, entrou e vence em cada dia, e os dias que rendem",
     "Ler holerite, em Perfil, Salário: envie o PDF ou o print e o app preenche o salário líquido",
     "Renda extra, em Despesas: some ao salário o que você ganhou a mais no mês",

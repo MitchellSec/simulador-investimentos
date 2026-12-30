@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.31.0
+- Despesas em três páginas: Resumo, Lançamentos e Parcelas. A sobra do mês aparece primeiro, e Ler comprovante e Importar extrato viraram botões menores
+- Dividendos e Escolher fundo têm página própria
+- Perfil: Lembretes e avisos em uma tela só, e Conta e dados em outra. Os endereços antigos continuam funcionando
+- As movimentações ficam só no Histórico, com os filtros. A aba Extrato virou Anual, com o resumo do ano e o imposto
+- Juros compostos: reajuste e inflação no mesmo lugar
+- Menos repetição em Investimentos e Fundos, espaços corrigidos e o aviso de visitante igual em todas as telas
+- Novidades mostra as 5 últimas, com Ver todas
+
 ## 1.30.1
 - Início: calendário no começo da tela, pequeno e com o dia de hoje. Abre ao tocar
 

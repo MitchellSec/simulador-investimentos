@@ -75,7 +75,7 @@ function inicio() {
       p = ir[0];
     if (p)
       av.push(
-        `<a class="bl" href="#extrato"><h2>Imposto da venda de fundos</h2><b>${brl(t)}</b><span>${irTarde(p.m) ? 'O prazo já passou. Veja no Extrato' : `Pague ${irPrazo(p.m)}`}</span></a>`,
+        `<a class="bl" href="#resumo-do-ano"><h2>Imposto da venda de fundos</h2><b>${brl(t)}</b><span>${irTarde(p.m) ? 'O prazo já passou. Veja no resumo anual' : `Pague ${irPrazo(p.m)}`}</span></a>`,
       );
     $('iav').hidden = !av.length;
     const corta = !avTudo && av.length > NO_INICIO.avisos + 1;
@@ -142,28 +142,24 @@ $('inicio').addEventListener('click', e => {
     inicio();
     return;
   }
-  if (e.target.closest('[data-pa]')) setTimeout(() => $('dsp-pa').scrollIntoView({ block: 'start' }), 60);
   const ti = e.target.closest('[data-ti]')?.dataset.ti;
   if (ti) {
     trocaTipo(ti);
     return;
   }
   if (e.target.closest('[data-ex]')) {
-    location.hash = 'extrato';
+    location.hash = 'perfil-historico';
     return;
   }
   const f = e.target.closest('[data-ia]')?.dataset.ia;
   if (!f) return;
   if (f === 'cf' || f === 'pf') trocaTipo('f');
   if (f === 'jf' && 'fa'.includes(tpA())) trocaTipo('c');
-  vaiPara(FORM_PERFIL[f] || 'inv', () => {
+  vaiPara(FORM_PERFIL[f] || (f === 'pf' ? 'div' : 'inv'), () => {
     if (f === 'jf') modoJ(null);
     if (f === 'cf') modo(null);
     aberto.add(f);
-    if (f === 'pf') {
-      $('prs').hidden = false;
-      if (ped) modoP(null);
-    }
+    if (f === 'pf' && ped) modoP(null);
     foca(f, { jf: 'jv', cf: 'cq', pf: 'pva', of: 'ov' }[f]);
   });
 });
