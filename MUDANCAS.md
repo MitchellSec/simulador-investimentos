@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.28.4
+- Início mais limpo: parcelas em uma linha, com o próximo valor e o mês em que acabam. Investimentos, avisos e lançamentos mostram só os principais
+
 ## 1.28.3
 - Início: as despesas mostram quanto do salário já foi, quanto sobra, quanto está disponível e as parcelas, com o mês em que acabam
 - Juros compostos: aba Dívidas, com cartão, cheque especial, empréstimos e consignados, taxas médias do Banco Central e o limite legal dos juros do cartão
