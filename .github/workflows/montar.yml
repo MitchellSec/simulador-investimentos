@@ -1,0 +1,29 @@
+# Monta o site quando alguém muda codigo/ sem rodar "npm run juntar", por exemplo pelo celular, no próprio GitHub.
+# Se já estiver montado, não faz nada.
+name: Montar o site
+on:
+  push:
+    paths: ['codigo/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: montar-${{ github.ref }}
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run juntar
+      - run: npm test
+      - name: Guardar o site montado
+        run: |
+          if git diff --quiet; then echo "Já estava montado"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Site montado a partir de codigo/"
+          git push
