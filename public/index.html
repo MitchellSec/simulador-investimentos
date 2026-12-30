@@ -455,6 +455,14 @@
  <div class="row"><button class="go" id="eds">Salvar nome e idade</button></div>
 </form></div></section>
 <section class="band pf" data-pf="salario"><div class="in"><div class="bcab" style="max-width:620px;margin-top:0"><h2 class="rep">Salário</h2><details class="op" id="sop" hidden><summary aria-label="Opções de salário"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="slf:sv">Editar</button><button type="button" class="exc" id="sx">Excluir</button></div></details></div>
+<div class="cpl" style="max-width:620px"><button type="button" id="hoa"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h8"/></svg><span><b>Ler holerite</b><small>Envie o PDF, a foto ou o print, do Wiipo ou de outro app. O salário é preenchido para você.</small></span></button><input type="file" id="hof" accept="application/pdf,image/*" hidden aria-label="Arquivo do holerite"></div>
+<p class="hint" id="hom" role="status" hidden></p>
+<section id="hop" aria-labelledby="hoh" hidden><h2 id="hoh" tabindex="-1">Conferir holerite</h2><p class="hint" id="hoi"></p>
+ <div class="figs" id="hoq"></div>
+ <form id="hov" novalidate><div class="two"><div><label class="t" for="hol">Valor líquido</label><div class="f"><span>R$</span><input id="hol" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div></div>
+ <p class="err" id="hoe" role="alert"></p>
+ <div class="row"><button class="go" id="hos"></button><button type="button" class="lnk" id="hox"></button><button type="button" class="lnk" id="hoc">Cancelar</button></div></form>
+ <p class="hint">O arquivo é lido no seu aparelho e não é enviado nem guardado. Só o valor que você salvar fica na conta.</p></section>
 <form class="box" id="slf" novalidate style="max-width:620px;margin-top:0"><button type="button" class="vol" data-vol="slf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
  <div class="two"><div><label class="t" for="sv">Salário</label><div class="f"><span>R$</span><input id="sv" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
  <div><label class="t" for="sq">Guardar</label><div class="f"><input id="sq" inputmode="decimal" autocomplete="off" placeholder="10"><select id="su" aria-label="Como guardar"><option value="p">% do salário</option><option value="r">R$ por mês</option></select></div></div></div>
@@ -549,6 +557,7 @@
 <script src="config.js"></script>
 <script src="comprovante.js"></script>
 <script src="extrato.js"></script>
+<script src="holerite.js"></script>
 <script src="b3.js"></script>
 <script src="calculo.js"></script>
 <script src="app.js"></script>

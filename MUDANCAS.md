@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.29.0
+- Ler holerite: envie o PDF, a foto ou o print (do Wiipo ou de outro app) e o salário líquido é preenchido. 13º e férias entram como renda extra. A leitura é feita no aparelho
+
 ## 1.28.6
 - Despesas e Início: o que entra aparece em verde e o que sai, em vermelho, também nas barras e no gráfico
 

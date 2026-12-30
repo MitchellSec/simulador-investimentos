@@ -65,11 +65,12 @@ flowchart TB
 
 | Caminho | O que faz |
 |---|---|
-| `codigo/app/` | O app em 37 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
+| `codigo/app/` | O app em 38 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
 | `codigo/telas/` | As telas, uma por arquivo |
 | `codigo/estilo/` | Aparência, temas e tamanhos de tela |
 | `codigo/nucleo/calculo.js` | Só as contas, sem nada de tela |
 | `codigo/nucleo/comprovante.js` | Transforma o texto do comprovante em valor, data e recebedor |
+| `codigo/nucleo/holerite.js` | Lê holerite: mês, recebido, descontos e líquido, sem guardar dados pessoais |
 | `codigo/nucleo/extrato.js` | Lê extrato em OFX e CSV e separa o que é gasto |
 | `codigo/nucleo/b3.js` | Abre o Excel da B3 e separa compras, vendas e dividendos |
 | `codigo/nucleo/tema.js` e `erros.js` | Tema antes de a página aparecer e aviso de defeito sem dados pessoais |

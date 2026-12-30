@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ESBUILD = 'esbuild@0.25.12';
 const raiz = fileURLToPath(new URL('..', import.meta.url));
-const NUCLEO = ['calculo', 'comprovante', 'extrato', 'b3', 'tema', 'erros'];
+const NUCLEO = ['calculo', 'comprovante', 'extrato', 'holerite', 'b3', 'tema', 'erros'];
 const lista = pasta => readdirSync(`${raiz}codigo/${pasta}`).sort().map(n => `codigo/${pasta}/${n}`);
 const texto = caminhos => caminhos.map(c => readFileSync(raiz + c, 'utf8'));
 const FONTES = [...lista('app'), ...lista('estilo'), ...lista('telas'), ...lista('nucleo'), 'codigo/juntar.mjs'];

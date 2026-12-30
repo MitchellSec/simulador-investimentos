@@ -354,3 +354,24 @@
   background: var(--err);
   border-radius: 0;
 }
+
+/* ler holerite */
+#hop {
+  max-width: 620px;
+  margin: 0 0 28px;
+}
+#hop h2:focus {
+  outline: 0;
+}
+#hop .figs {
+  margin: 14px 0 8px;
+}
+#hom {
+  margin: 0 0 16px;
+}
+#hop:not([hidden]) ~ * {
+  display: none !important;
+}
+#hop > .hint:last-child {
+  margin-top: 14px;
+}
