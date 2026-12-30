@@ -14,7 +14,7 @@ Site para simular juros compostos com aportes que mudam a cada ano, acompanhar f
 
 - **Juros compostos:** reajuste do aporte por ano, inflação, imposto de renda regressivo e comparação de dois cenários. Também calcula quanto investir ou quanto tempo falta para uma meta.
 - **Fundos imobiliários:** preço, rendimento, simulação com cotas inteiras e comparação de até três fundos. A data do preço fica à vista, e a pessoa pode digitar o atual.
-- **Carteira:** investimentos separados por tipo, evolução e extrato com compras, vendas, dividendos, depósitos e resgates. Um botão esconde os valores na tela.
+- **Carteira:** investimentos separados por tipo, evolução, dividendos e resumo do ano. O histórico, no Perfil, junta compras, vendas, depósitos e resgates. Um botão esconde os valores na tela.
 - **Perfil:** salário como base dos aportes, com uma estimativa de quanto guardar, metas e lembrete de depósito.
 - **Taxas do dia:** CDI, Selic e poupança do Banco Central, com CDB em % do CDI e comparação entre investimentos.
 - **Trabalhista:** 13º, FGTS, férias e rescisão para jovem aprendiz e CLT, e quanto separar trabalhando como PJ, com as tabelas de 2026.

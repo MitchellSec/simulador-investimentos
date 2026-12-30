@@ -107,6 +107,21 @@ function calDetalhe(E, F) {
       : `<p class="vz">${calDia > hoje() ? 'Nada previsto para este dia.' : 'Nada registrado neste dia.'}</p>`) +
     '<div class="row"><button type="button" class="lnk" data-cn="d">Registrar despesa</button><button type="button" class="lnk" data-cn="r">Renda extra</button></div>';
 }
+// O calendário é um só e muda de lugar: começo do Início ou topo de Despesas. No Início ele fica pequeno, com o dia de hoje.
+function calTitulo() {
+  const ini = $('cal-tudo').parentNode.id === 'cal-inicio',
+    h = hoje();
+  $('dsp-m').textContent = (ini && dM === h.slice(0, 7) ? +h.slice(8) + ' de ' : '') + nomeMes(dM, true);
+}
+function calLugar(tela) {
+  const lugar = $(tela === 'inicio' ? 'cal-inicio' : 'cal-lugar');
+  if ((tela !== 'inicio' && tela !== 'carteira') || $('cal-tudo').parentNode === lugar) return;
+  if (!$('cal').hidden) calFecha();
+  lugar.append($('cal-tudo'));
+  // o Início fala sempre do mês atual
+  if (tela === 'inicio' && dM !== hoje().slice(0, 7)) andaM(mesNum(hoje()) - mesNum(dM));
+  else calTitulo();
+}
 const calFecha = () => {
   $('cal').hidden = true;
   $('cal-b').setAttribute('aria-expanded', false);
@@ -132,17 +147,22 @@ $('cal').onclick = e => {
   } else if (cn) {
     const d = calDia;
     calFecha();
-    // fechar volta um passo no histórico; o formulário abre depois disso
-    setTimeout(() => {
-      if (cn === 'r') {
-        rxAbre();
-        $('rx-d').value = d;
-        return;
-      }
-      modoD(null);
-      $('dsp-dt').value = d;
-      ajeitaD();
-      foca('dspf', 'dsp-n');
-    }, 120);
+    // fechar volta um passo no histórico; o formulário abre depois disso, em Despesas
+    setTimeout(
+      () =>
+        vaiPara('desp', () => {
+          if (d.slice(0, 7) !== dM) andaM(mesNum(d) - mesNum(dM));
+          if (cn === 'r') {
+            rxAbre();
+            $('rx-d').value = d;
+            return;
+          }
+          modoD(null);
+          $('dsp-dt').value = d;
+          ajeitaD();
+          foca('dspf', 'dsp-n');
+        }),
+      120,
+    );
   }
 };

@@ -231,6 +231,11 @@ function agenda() {
       .filter(Boolean)
       .sort((a, b) => (a.d < b.d ? -1 : 1));
   $('agd').hidden = !L.length;
+  $('dvlt').textContent = L.length
+    ? `Próximo: cerca de ${brl(L[0].v)}, em ${dia2(L[0].d)}`
+    : STO.proventos.size
+      ? 'O que você já recebeu'
+      : 'Registre o que os fundos pagaram';
   if (!L.length) return;
   const s = L.filter(x => x.d <= lim);
   $('agt').innerHTML =

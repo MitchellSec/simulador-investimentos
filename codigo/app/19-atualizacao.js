@@ -36,7 +36,13 @@ async function versoes() {
   }
   if (Array.isArray(j.novidades)) {
     $('dnn').textContent = j.site;
-    $('dnl').innerHTML = j.novidades.map(x => `<li>${esc(x)}</li>`).join('');
+    const li = l => l.map(x => `<li>${esc(x)}</li>`).join('');
+    $('dnl').innerHTML = li(j.novidades.slice(0, 5));
+    $('dnm').hidden = j.novidades.length <= 5;
+    $('dnm').onclick = () => {
+      $('dnl').innerHTML = li(j.novidades);
+      $('dnm').hidden = true;
+    };
     $('dnv').hidden = !j.novidades.length;
   }
   if (j.site && j.site !== VERSAO && !visto('up-' + j.site)) {

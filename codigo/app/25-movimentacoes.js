@@ -1,4 +1,4 @@
-// Extrato da carteira, resumo do ano, imposto e rendimentos
+// Histórico, resumo do ano, imposto e rendimentos
 
 const btn = (a, i, t) =>
   `<button type="button"${t === 'Excluir' ? ' class="exc"' : ''} data-${a}="${esc(i)}">${t}</button>`;
@@ -19,7 +19,20 @@ const histResumo = () => {
     : 'Depósitos, compras, vendas e dividendos';
 };
 function histTela() {
-  const l = pronto ? movs('tudo', btn) : [],
+  const F = [
+      ['tudo', 'Tudo'],
+      ...(ops().length ? [['fundos', 'Fundos']] : []),
+      ...(STO.proventos.size ? [['rend', 'Dividendos']] : []),
+      ...Object.entries(NOMES).filter(([k]) => k !== 'f' && [...STO.guardado.values()].some(g => g.tp === k)),
+    ],
+    f = F.some(([k]) => k === S.b.mf) ? S.b.mf : 'tudo';
+  $('mfl').innerHTML =
+    F.length > 2
+      ? F.map(
+          ([k, n]) => `<button type="button" class="lnk" data-mf="${k}" aria-pressed="${k === f}">${n}</button>`,
+        ).join('')
+      : '';
+  const l = pronto ? movs(f, btn) : [],
     mesDeX = x => (x.data ? x.data.slice(0, 7) : '');
   $('hpl').innerHTML = !pronto
     ? '<p class="vz">Carregando seus registros…</p>'
@@ -122,6 +135,7 @@ function resumoAno() {
     at = hoje().slice(0, 4),
     tem = ops().length + STO.proventos.size + STO.guardado.size > 0;
   $('ran').hidden = !tem;
+  $('rvz').textContent = tem ? '' : pronto ? 'Registre seus investimentos para ver o resumo de cada ano.' : 'Carregando seus registros…';
   if (!tem) return;
   const de = A.length ? A.reduce((a, b) => (a < b ? a : b)) : at,
     anos = [];
@@ -277,45 +291,20 @@ function historico() {
   despesas();
   poeFoto();
   rendeu();
-  const F = [
-      ['tudo', 'Tudo'],
-      ...(ops().length ? [['fundos', 'Fundos']] : []),
-      ...(STO.proventos.size ? [['rend', 'Dividendos']] : []),
-      ...Object.entries(NOMES).filter(([k]) => k !== 'f' && [...STO.guardado.values()].some(g => g.tp === k)),
-    ],
-    f = F.some(([k]) => k === S.b.mf) ? S.b.mf : 'tudo';
-  $('mfl').innerHTML =
-    F.length > 2
-      ? F.map(
-          ([k, n]) => `<button type="button" class="lnk" data-mf="${k}" aria-pressed="${k === f}">${n}</button>`,
-        ).join('')
-      : '';
-  const l = movs(f, btn),
-    n = tudo ? l.length : 12;
-  $('hl').innerHTML = l.length
-    ? l.slice(0, n).map(linhaMov).join('')
-    : pronto
-      ? '<p class="vz">Nada registrado aqui ainda. O que você registrar aparece da data mais nova para a mais antiga.</p>'
-      : '';
   dobra();
   inicio();
   resumoAno();
   impostoTela();
   cpVez();
-  $('hm').hidden = l.length <= 12;
-  $('hm').textContent = tudo ? 'Mostrar menos' : 'Mostrar tudo';
 }
-$('hm').onclick = () => {
-  tudo = !tudo;
-  carteira();
-};
 $('mfl').onclick = e => {
   const f = e.target.dataset.mf;
   if (f) {
     S.b.mf = f;
-    tudo = false;
+    histN = HIST_PAG;
     save();
-    historico();
+    histTela();
+    $('mfl').querySelector(`[data-mf=${f}]`)?.focus();
   }
 };
 // rendimento de cada mês: dividendos registrados e juros de cada depósito
@@ -436,10 +425,9 @@ const irForm = () => {
   trocaTipo('f');
   vaiPara('inv', () => foca('cf', 'cq'));
 };
-$('fxb').onclick = () => {
+$('fex').onclick = () => {
   S.b.mf = 'fundos';
   save();
-  vaiPara('ext');
 };
 // Editar e Excluir de qualquer lançamento. diz: mostra o erro; ok: confirma com a opção de desfazer.
 const mexe = (diz, ok) => async e => {
@@ -467,10 +455,8 @@ const mexe = (diz, ok) => async e => {
     vaiPara('inv', () => foca('jf', 'jv'));
   }
   if (de) {
-    trocaTipo('f');
-    vaiPara('inv', () => {
+    vaiPara('div', () => {
       modoP(de);
-      $('prs').hidden = false;
       foca('pf', 'pva');
     });
   }
@@ -545,12 +531,6 @@ const mexe = (diz, ok) => async e => {
     );
   }
 };
-$('hl').onclick = mexe(
-  t => {
-    $('he').textContent = t;
-  },
-  (t, v) => desfazer('hundo', t, v),
-);
 $('fl').onclick = mexe(
   t => {
     $('fe').textContent = t;

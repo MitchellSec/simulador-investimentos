@@ -329,9 +329,15 @@
   .cols:has(> #rxc) > #rxc {
     grid-column: 1;
   }
-  .cols:has(> #rxc) > #dsp-res {
+  #dsp-cols > [data-dp="res"] {
+    grid-column: 1;
+  }
+  #dsp-cols {
+    grid-template-rows: auto auto 1fr;
+  }
+  #dsp-dir {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
   }
 }
 @media (max-width: 899px) {
@@ -555,4 +561,183 @@
 }
 #cal-d .row {
   margin-top: 14px;
+}
+
+/* calendário no Início: pequeno até a pessoa tocar */
+#cal-inicio .mnav {
+  justify-content: center;
+  margin: 0 0 4px;
+}
+#cal-inicio .mnav:has([aria-expanded="false"]) > button {
+  display: none;
+}
+#cal-inicio .mnav h2 {
+  min-width: 0;
+  font-size: 16px !important;
+}
+#cal-inicio #cal-b svg {
+  width: 18px;
+  height: 18px;
+}
+#cal-inicio #cal {
+  margin: 8px auto 6px;
+}
+#cal-inicio #cal-b {
+  white-space: nowrap;
+}
+#cal-inicio #cal-b[aria-expanded="true"] svg {
+  display: none;
+}
+
+/* páginas dentro de Despesas: Resumo, Lançamentos e Parcelas */
+.sub2 {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.sub2 a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sub2 a[aria-current] {
+  background: var(--verde, var(--tom));
+  border-color: var(--act);
+  font-weight: 600;
+}
+.lead2 {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+/* ler comprovante e importar extrato, lado a lado */
+.cp2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cp2 button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.cp2 button:hover {
+  background: var(--tom);
+}
+.cp2 button:disabled {
+  opacity: 0.6;
+}
+.cp2 b {
+  font-weight: 600;
+}
+.cp2 svg {
+  flex: none;
+  color: var(--act);
+}
+.cp2 .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+/* linha que leva a outra página, com o detalhe embaixo do nome */
+.bl.fina {
+  padding: 13px 30px 13px 0;
+}
+.bl.fina::after {
+  top: calc(50% - 5px);
+}
+.bl.fina > span:not(.num) {
+  font-size: 14px;
+}
+.lks {
+  margin: 14px 0 0;
+}
+#cl:empty + .lks > .bl:first-of-type {
+  border-top: 1px solid var(--rule);
+}
+#prh[hidden] + .cols {
+  margin-top: 0;
+}
+#mfl:not(:empty) {
+  margin: 14px 0 0;
+}
+#dnm {
+  margin-top: 14px;
+}
+@media (max-width: 899px) {
+  #dsp-cols {
+    gap: 18px;
+  }
+  #dsp-cols.lis > #dsp-dir {
+    order: 0;
+  }
+  #tf .lks {
+    margin: 0;
+  }
+  #tf .b3p {
+    margin: 4px 0 0;
+  }
+  /* primeira faixa da página: já vem logo abaixo do Voltar */
+  [data-g="div"] > .band:first-child,
+  [data-g="div"] > #agd[hidden] + .band {
+    border-top: 0;
+    padding-top: 0;
+  }
+  #mper #avs,
+  #mper #sd:not([hidden]) + #ajc {
+    border-top: 10px solid var(--faixa);
+    padding-top: 20px;
+    margin-top: 12px;
+  }
+}
+@media (min-width: 900px) {
+  #mper #avs,
+  #mper #sd:not([hidden]) + #ajc {
+    padding-top: 28px;
+  }
+}
+@media (max-width: 360px) {
+  .sub2 a {
+    padding: 0 11px;
+  }
+  .cp2 button {
+    font-size: 14px;
+    padding: 8px 6px;
+  }
+}
+/* aviso de visitante: a mesma faixa em todas as telas */
+@media (max-width: 600px) {
+  :is(#sub, #trt) + .slg {
+    margin: -8px -20px 20px;
+    border-radius: 0;
+    padding-inline: 20px;
+  }
+  #sub + .slg {
+    margin-top: -18px;
+  }
+}
+@media (min-width: 900px) {
+  #dsp-cols {
+    row-gap: 20px;
+  }
+  #bolsa [data-f="esc"] {
+    max-width: 820px;
+  }
 }

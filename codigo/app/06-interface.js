@@ -103,10 +103,11 @@ document.querySelectorAll('[data-pag]').forEach(
   b =>
     (b.onclick = () => {
       if (telaAntes != null && telaAntes !== location.hash && !history.state?.cam) history.back();
-      else if (/^#perfil-/.test(location.hash)) {
-        // aberta direto, por um aviso ou link: sobe para o menu do perfil sem criar um passo a mais no voltar
+      else if (/^#(perfil-|dividendos|escolher-fundo)/.test(location.hash)) {
+        // aberta direto, por um aviso ou link: sobe para a tela de cima sem criar um passo a mais no voltar
+        const sobe = { '#dividendos': '#carteira', '#escolher-fundo': '#fundos' }[location.hash] || '#perfil';
         telaAtual = null;
-        location.replace('#perfil');
+        location.replace(sobe);
       } else location.hash = 'inicio';
     }),
 );

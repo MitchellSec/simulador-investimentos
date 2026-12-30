@@ -35,8 +35,7 @@ function investimentos() {
         `<button type="button" data-tp="${i}" aria-pressed="${i === k}">${n}<small>${TEM.por[i] > 0 ? brl(TEM.por[i]) : 'Nada ainda'}</small></button>`,
     )
     .join('');
-  $('ivf').hidden = k !== 'f' || parte !== 'inv';
-  $('prs').hidden = !ops().length && !STO.proventos.size && !aberto.has('pf');
+  $('prh').hidden = !STO.proventos.size;
   $('tf').hidden = k !== 'f';
   $('ta2').hidden = k !== 'a';
   $('tj').hidden = k === 'f' || k === 'a';
@@ -57,6 +56,7 @@ $('tps').onclick = e => {
 function compras() {
   const l = movs('fundos', btn);
   $('fex').hidden = !l.length;
+  $('fext').textContent = `${l.length} ${l.length === 1 ? 'registro' : 'registros'} no Histórico`;
   $('fnt').hidden = !CART.size;
   $('fl').hidden = l.length > 0;
   $('fl').innerHTML =

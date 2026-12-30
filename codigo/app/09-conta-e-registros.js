@@ -203,7 +203,6 @@ let COLS = null,
   CART = new Map(),
   pronto = false,
   edit = null,
-  tudo = false,
   tudoP = false,
   dataMexida = false;
 const valida = t => /^[A-Z]{4}\d{1,2}$/.test(t),
@@ -575,10 +574,11 @@ function carteira() {
   $('cl').innerHTML = H.map(h => {
     const f = vale ? (h.vale / vale) * 100 : 0,
       x = h.vale - h.pago,
-      t = esc(h.t);
-    return `<div class="h"><b>${t}</b><b>${brl(h.vale)}</b><div class="bar"><i style="width:${f}%"></i></div>
+      t = esc(h.t),
+      so = H.length === 1; // com um fundo só, o total acima já diz o resto
+    return `<div class="h"><b>${t}</b><b>${brl(h.vale)}</b>${so ? '' : `<div class="bar"><i style="width:${f}%"></i></div>`}
 <div class="un"><span>1 cota hoje<b>${brl(h.p)}</b></span><span>Preço médio pago<b>${brl(h.pm)}</b></span><span>Quantidade<b>${cotas(h.q)}</b></span></div>
-<p>${pct(Math.round(f * 10) / 10)} da carteira. Rende <strong>${brl(h.renda)}</strong> por mês${h.rec ? `, já pagou <strong>${brl(h.rec)}</strong>` : ''}</p><p>Resultado <strong class="${cl(x)}">${sinal(x)}</strong></p>
+${so ? '' : `<p>${pct(Math.round(f * 10) / 10)} da carteira. Rende <strong>${brl(h.renda)}</strong> por mês${h.rec ? `, já pagou <strong>${brl(h.rec)}</strong>` : ''}</p><p>Resultado <strong class="${cl(x)}">${sinal(x)}</strong></p>`}
 <div class="row"><button type="button" class="lnk" data-e="${t}">Comprar mais</button><button type="button" class="lnk" data-pr="${t}">Atualizar preço</button></div></div>`;
   }).join('');
   avCuida();

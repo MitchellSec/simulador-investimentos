@@ -1,7 +1,7 @@
 // Versão e ponte com o aplicativo Android
 
 /* app Android e atualização */
-const VERSAO = '1.30.0';
+const VERSAO = '1.31.0';
 window.VERSAO_APP = VERSAO;
 // O APK abre o site com ?app=<número da versão do aplicativo>. Vale só para aquela janela.
 // Dentro do aplicativo, o Android responde por login, agenda, arquivos, impressão e compartilhamento

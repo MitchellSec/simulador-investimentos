@@ -567,9 +567,9 @@ function render() {
   jaTenho();
   const nr = chaves().filter(a => ler(C.anos[a]) != null).length;
   $('ob1').textContent = TEM.ok && jaDe(C.hist) ? brl(jaDe(C.hist)) : '';
-  $('ob2').textContent = nr ? nr + (nr > 1 ? ' reajustes' : ' reajuste') : '';
-  $('ob3').textContent = [
+  $('ob2').textContent = [
     ler(C.rj, 1) > 0 ? pct(ler(C.rj, 1)) : '',
+    nr ? nr + (nr > 1 ? ' reajustes' : ' reajuste') : '',
     ler(C.inf, 1) > 0 ? 'inflação ' + pct(ler(C.inf, 1)) : '',
   ]
     .filter(Boolean)

@@ -63,8 +63,10 @@ function bolsa() {
   const base = BD.ativos.some(x => x.t === a.t);
   $('bem').textContent = ov.em
     ? `Você atualizou em ${dia(ov.em)}. O valor original era ${brl(a.p)}.`
-    : (base ? `Preço de ${a.em ? quando(a.em) : dia(BD.consultado)}. ` : 'Preço que você cadastrou. ') +
-      'Se estiver desatualizado, digite o valor de hoje.';
+    : base
+      ? '' // a data do preço já está no começo da tela
+      : 'Preço que você cadastrou. Se estiver desatualizado, digite o valor de hoje.';
+  $('bem').hidden = !$('bem').textContent;
   $('bor').hidden = !ov.em;
   grafB();
   $('bt').textContent = 'Simular ' + a.t;
@@ -141,7 +143,6 @@ function bolsa() {
       ? `${brl(ini)} ainda não compram uma ${uni(a, 1)}, que custa ${brl(p)}.`
       : `Cada ${uni(a, 1)} custa ${brl(p)} e renderia cerca de ${brl(cu)} por mês.`;
   $('bfig').innerHTML = [
-    ['Preço de 1 cota', brl(p)],
     ['1 cota rende por mês', '≈ ' + brl3(Math.round(cu * 1e4) / 1e4)],
     ['Patrimônio no fim', brl(f.total)],
     ['Você investiu', brl(f.investido)],
@@ -507,18 +508,16 @@ $('lista').onclick = e => {
   const b = e.target.closest('[data-t]');
   if (b) {
     escolher(b.dataset.t);
-    desliza('bf');
+    voltaSimular();
   }
 };
-function desliza(id) {
-  $(id).scrollIntoView({
-    behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
-    block: 'start',
-  });
+// depois de escolher, volta para o simulador sem deixar a lista no caminho do botão Voltar
+function voltaSimular() {
+  if (/^#(fundos|bolsa)$/.test(telaAntes || '')) history.back();
+  else location.replace('#fundos');
 }
 $('btr').onclick = () => {
-  $('bflt').focus({ preventScroll: true });
-  desliza('bfl');
+  location.hash = 'escolher-fundo';
 };
 $('bf').addEventListener('submit', e => e.preventDefault());
 $('bf').addEventListener('input', e => {
@@ -565,7 +564,7 @@ $('novo').addEventListener('submit', e => {
   S.b.meus.push({ t, p, d12: d, tipo: 'FII' });
   fecha();
   escolher(t);
-  setTimeout(() => desliza('bf'), 150);
+  setTimeout(voltaSimular, 150);
 });
 $('bor').onclick = () => {
   delete S.b.pr[sel().t];
