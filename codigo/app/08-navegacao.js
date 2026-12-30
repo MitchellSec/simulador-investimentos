@@ -118,7 +118,10 @@ function aba() {
   $('sobre').hidden = v !== 'sobre';
   $('trilha').hidden = v !== 'trilha';
   $('moe').hidden = v !== 'moe';
-  if (v === 'moe') moTela();
+  if (v === 'moe') {
+    moTela();
+    moNova();
+  }
   if (v === 'trilha') trilha();
   if (v === 'mper') {
     perfilParte(h);

@@ -26,7 +26,9 @@ const moLimpo = j =>
       ([k, x]) => k !== 'BRL' && MOE[k] && x?.v > 0 && !isNaN(new Date(x.em)) && Array.isArray(x.h) && x.h.every(([d, v]) => /^\d{4}-\d\d-\d\d$/.test(d) && v > 0),
     ),
   );
+let moEm = 0; // hora da última busca
 async function moedas() {
+  moEm = Date.now();
   try {
     if (!MO.USD) MO = moLimpo(await (await fetch('moedas.json', { cache: 'no-store' })).json());
   } catch {}
@@ -37,6 +39,12 @@ async function moedas() {
   } catch {}
   moTela();
 }
+// com o app aberto há mais de 10 minutos, busca de novo ao entrar em Moedas, ao voltar para o app e com a tela parada nela
+const moNova = () => {
+  if (moEm && !document.hidden && Date.now() - moEm > 6e5) moedas();
+};
+document.addEventListener('visibilitychange', moNova);
+setInterval(() => $('moe').hidden || moNova(), 6e4);
 // quanto a moeda andou desde o dia útil anterior
 const moVar = x => (x.h.length > 1 ? (x.v / x.h.at(-2)[1] - 1) * 100 : 0),
   moSobe = v => (Math.abs(v) < 0.005 ? '' : v > 0 ? 'up' : 'dn'),
