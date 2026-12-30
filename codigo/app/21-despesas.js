@@ -57,6 +57,9 @@ const LIM = () =>
   );
 const linhaD = d =>
   `<div class="li"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${dia2(d.quando)}, ${d.n ? CATS[d.c] : 'sem nome'}${d.rep === 'p' ? `, parcela ${d.k} de ${d.x}` : d.rep === 'm' ? ', todo mês' : ''}${temPg(d) ? (aPagar(d) ? ', <span style="color:var(--av);white-space:nowrap">falta pagar</span>' : ', paga') : ''}</span>${opc(btn('xe', d.id, 'Editar') + (temPg(d) ? btn('xp', d.id, aPagar(d) ? 'Marcar como paga' : 'Marcar como não paga') : '') + btn('xd', d.id, 'Excluir'), esc(nomeD(d)))}</div>`;
+// compra parcelada: em que parcela está, até quando vai e quanto falta (usada no Início e em Despesas)
+const linhaP = d =>
+  `<div class="pcl"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${d.k ? `Parcela ${d.k} de ${d.x}` : `${d.x} parcelas, a partir de ${nomeMes(d.data.slice(0, 7), true)}`}</span><span>${d.falta > 1 ? 'Faltam' : 'Falta'} ${d.falta}</span><span class="bar"><i style="width:${((d.x - d.falta) / d.x) * 100}%"></i></span><small>Termina em ${nomeMes(d.fim, true)}. ${d.falta > 1 ? 'Restam' : 'Resta'} ${brl(d.resta)}</small></div>`;
 function resumoD(m) {
   const l = deM(m),
     t = totM(l),
@@ -127,6 +130,13 @@ function despesas() {
   $('dsp-lh').textContent = dCat ? CATS[dCat] : 'Todas as despesas';
   $('dsp-lt').hidden = !dCat;
   $('dsp-li').innerHTML = F.map(linhaD).join('');
+  // compras parceladas em aberto, sempre a partir de hoje
+  {
+    const Q = parcelasAbertas([...STO.despesas.values()], hoje().slice(0, 7));
+    $('dsp-pa').hidden = !Q.length;
+    $('dsp-pt').textContent = Q.length ? `Faltam ${brl(soma(Q, x => x.resta))} em ${Q.length > 1 ? Q.length + ' compras' : '1 compra'}` : '';
+    $('dsp-pl').innerHTML = Q.map(linhaP).join('');
+  }
   // mês a mês: do primeiro registro (no máximo 12) até o mês atual
   const todas = [...STO.despesas.values()],
     at = hoje().slice(0, 7),

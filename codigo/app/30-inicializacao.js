@@ -55,6 +55,7 @@ function start(d) {
   }
   const ro = new ResizeObserver(draw);
   ro.observe($('svg'));
+  new ResizeObserver(() => dvTela()).observe($('dv-sv'));
   new ResizeObserver(projecao).observe($('hsv'));
   new ResizeObserver(evolucao).observe($('esv'));
   new ResizeObserver(() => rendeu()).observe($('gsv'));

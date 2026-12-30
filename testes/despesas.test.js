@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const c = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({despesaNoMes, despesasDoMes, porCategoria, mesMais})');
+const c = vm.runInNewContext(readFileSync(new URL('../codigo/nucleo/calculo.js', import.meta.url), 'utf8') + ';({despesaNoMes, despesasDoMes, porCategoria, mesMais, parcelasAbertas})');
 const d = (x) => ({ id: 'a', n: 'x', v: 10, c: 'out', rep: 'n', pg: [], ...x });
 
 test('despesa avulsa cai só no próprio mês', () => {
@@ -29,4 +29,15 @@ test('soma por categoria, da maior para a menor', () => {
   assert.equal(JSON.stringify(c.porCategoria(l)), '[{"c":"mer","v":5},{"c":"out","v":0.3}]');
   assert.equal(c.mesMais('2026-12', 1), '2027-01');
   assert.equal(c.mesMais('2026-01', -1), '2025-12');
+});
+
+test('parcelas em aberto: parcela atual, quantas faltam, quanto e até quando', () => {
+  const f = (x, m) => { const [r] = c.parcelasAbertas([d({ rep: 'p', v: 50, ...x })], m); return r && [r.k, r.falta, r.resta, r.fim]; };
+  const x = { data: '2026-11-10', x: 10 };
+  assert.deepEqual(f(x, '2026-12'), [2, 9, 450, '2027-08']);
+  assert.deepEqual(f({ ...x, pg: ['2026-12'] }, '2026-12'), [2, 8, 400, '2027-08']);
+  assert.deepEqual(f(x, '2027-08'), [10, 1, 50, '2027-08']);
+  assert.equal(f({ ...x, pg: ['2027-08'] }, '2027-08'), undefined);
+  assert.equal(f(x, '2027-09'), undefined);
+  assert.deepEqual(f(x, '2026-10'), [0, 10, 500, '2027-08']);
 });

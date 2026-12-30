@@ -150,3 +150,130 @@
     display: none;
   }
 }
+
+/* aviso que some ao arrastar para o lado */
+.arrastavel {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 0.18s,
+    opacity 0.18s;
+}
+.arrastavel.arrasta {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrastavel {
+    transition: none;
+  }
+}
+
+/* aba Dívidas: esconde a parte de investimento da tela de juros */
+#juros.dv #form > :not(.jm, #dvf),
+#juros.dv .cols > .res:not(#dvr),
+#juros.dv #comp,
+#juros.dv .evo:not(#dvs) {
+  display: none !important;
+}
+#dvf {
+  display: grid;
+  gap: inherit;
+}
+#dv-tt {
+  color: var(--ink);
+}
+#dvs .hint {
+  margin: 8px 0 16px;
+}
+#dvs .note p {
+  margin: 0 0 12px;
+}
+#dv-md {
+  justify-self: start;
+}
+#dvf .hint {
+  margin-top: 12px;
+}
+#dvf > div:first-child {
+  margin: 10px 0 6px;
+}
+
+/* Início: resumo das despesas e parcelas */
+#idp {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+}
+#idp .bl {
+  border: 0;
+  padding-bottom: 12px;
+}
+#idv:not(:empty) {
+  font-size: 26px;
+  font-weight: 600;
+}
+#idr > div:not(.bar) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+#idr span {
+  color: var(--mut);
+}
+#idr small {
+  display: block;
+  font-size: 13px;
+}
+#idr b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+#idr .bar {
+  margin: 0 0 6px;
+}
+#idq h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  margin: 14px 0 0;
+}
+#idq h3 b {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mut);
+}
+#idq .ap {
+  display: inline-block;
+  padding: 10px 0;
+}
+.pcl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 14px 0;
+}
+.pcl + .pcl {
+  border-top: 1px solid var(--rule);
+}
+.pcl > b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pcl > span:not(.bar),
+.pcl > small {
+  color: var(--mut);
+  font-size: 14px;
+}
+.pcl > .bar {
+  margin: 6px 0 4px;
+  height: 6px;
+}
+.pcl > small {
+  grid-column: 1/-1;
+}
+.pcl > span:nth-of-type(2) {
+  text-align: right;
+}

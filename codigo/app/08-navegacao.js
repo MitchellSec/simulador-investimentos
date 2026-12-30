@@ -125,7 +125,10 @@ function aba() {
       .forEach(a => a.toggleAttribute('aria-current', (a.hash === '#comparar-fundos') === c));
   }
   miniVe();
-  if (v === 'juros') draw();
+  if (v === 'juros') {
+    draw();
+    if (dvE().on) dvTaxas();
+  }
   if (v === 'bolsa') grafB();
   if (v === 'carteira' || v === 'inicio' || v === 'mper') carteira();
 }
