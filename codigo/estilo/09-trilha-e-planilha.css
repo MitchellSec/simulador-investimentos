@@ -463,9 +463,11 @@
   line-height: 24px;
   border-radius: 12px;
 }
-#cal-t button.fer b {
-  color: var(--act);
-  font-weight: 700;
+#cal-t button.ren {
+  background: color-mix(in srgb, var(--lime) 17%, transparent);
+}
+#cal-t button.nao b {
+  color: var(--mut);
 }
 #cal-t button.hj b {
   background: var(--act);
@@ -474,7 +476,6 @@
 }
 #cal-t button[aria-pressed="true"] {
   border-color: var(--act);
-  background: var(--tom);
 }
 #cal-t small {
   font-size: 11px;
@@ -482,7 +483,7 @@
   color: var(--err);
   white-space: nowrap;
 }
-#cal-t button > span {
+#cal-t button > .pts {
   display: flex;
   gap: 3px;
 }
@@ -501,6 +502,32 @@
 }
 #cal i.p {
   background: var(--av);
+}
+#cal i.q {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: none;
+  border: 1px solid var(--rule);
+}
+#cal i.q.ren {
+  background: color-mix(in srgb, var(--lime) 30%, transparent);
+  border: 0;
+}
+#cal-r {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+.lido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#cal-t button {
+  position: relative;
 }
 #cal i.ff {
   background: none;

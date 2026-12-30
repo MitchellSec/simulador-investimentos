@@ -479,3 +479,18 @@ function feriados(a) {
   for (const k in F) r[k] = { n: F[k], f: true };
   return r;
 }
+// Dia em que o CDI conta: segunda a sexta, fora os feriados bancários (nacionais, Carnaval e Corpus Christi)
+function rendeNoDia(d) {
+  const s = new Date(dUTC(d)).getUTCDay();
+  return s > 0 && s < 6 && !feriados(+d.slice(0, 4))[d];
+}
+// Quanto um depósito rende em um dia útil: a taxa do ano dividida em 252 dias
+const rendeDia = (x, d) =>
+  d > x.data && (!x.ven || d <= x.ven) && rendeNoDia(d) ? Math.max(0, saldoDe(x, d)) * (Math.pow(1 + x.tx, 1 / 252) - 1) : 0;
+// Poupança rende uma vez por mês, no dia do depósito. Depósito de 29, 30 ou 31 conta a partir do dia 1º
+function poupancaRende(data, m) {
+  const q = +data.slice(8),
+    d = `${m}-${q > 28 ? '01' : data.slice(8)}`,
+    primeiro = mesMais(data.slice(0, 7), q > 28 ? 2 : 1);
+  return m >= primeiro ? d : null;
+}

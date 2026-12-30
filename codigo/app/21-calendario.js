@@ -1,6 +1,8 @@
 // Calendário do mês, aberto pelo nome do mês em Despesas
 
 let calDia = ''; // dia escolhido
+// renda fixa que rende todo dia útil; a poupança só rende no aniversário
+const calRende = d => soma([...STO.guardado.values()].filter(g => 'cltj'.includes(g.tp)), g => rendeDia(g, d));
 const diaTxt = d => `${dM}-${String(d).padStart(2, '0')}`,
   calNome = (d, o) => new Date(d + 'T12:00').toLocaleDateString('pt-BR', o);
 // tudo que aconteceu ou vence em cada dia do mês. t: s saiu, e entrou, p falta pagar, v investimento
@@ -16,6 +18,10 @@ function calEventos() {
     poe(g.data, 'v', g.tp === 'a' ? 'Ações ' + n : 'Depósito ' + n, g.v, nomeTp(g));
     for (const r of g.rs) poe(r.data, 'v', 'Resgate ' + n, r.v, nomeTp(g));
     if (g.ven) poe(g.ven, 'v', n + ' vence', valeHoje(g), 'Vencimento');
+    if (g.tp === 'p') {
+      const a = poupancaRende(g.data, dM);
+      if (a && saldoEm(g, a) >= 0.005) poe(a, 'v', g.n ? `${g.n}: poupança rende` : 'Poupança rende', 0, 'Aniversário do depósito');
+    }
   }
   const l = STO.config.get('lembrete');
   if (+l?.dia && dM >= hoje().slice(0, 7)) poe(+l.dia < 0 ? fimMes(dM) : diaTxt(+l.dia), 'v', 'Dia de depositar', +l.valor || 0, 'Lembrete');
@@ -40,6 +46,13 @@ function calTela() {
     (h.slice(0, 7) !== dM
       ? '<button type="button" class="ap" data-ch="1">Ir para hoje</button>'
       : `<span>${resta === 1 ? 'Último dia do mês.' : `Faltam ${resta - 1} ${resta === 2 ? 'dia' : 'dias'} para o mês acabar.`}${pronto && livre > 0 ? ` Dá para gastar até ${brl(Math.floor((livre / resta) * 100) / 100)} por dia.` : ''}</span>`);
+  const U = Array.from({ length: n }, (_, i) => diaTxt(i + 1)).filter(rendeNoDia),
+    vem = U.filter(d => d >= h).length,
+    mesR = pronto ? cent(soma(U, calRende)) : 0;
+  $('cal-r').innerHTML =
+    `<b>${U.length} dias rendem</b> e ${n - U.length} não rendem em ${nomeMes(dM)}.` +
+    (h.slice(0, 7) === dM ? ` ${vem ? `Ainda ${vem === 1 ? 'falta 1 dia que rende' : `faltam ${vem} dias que rendem`}, contando ${rendeNoDia(h) ? 'hoje' : 'os próximos'}.` : 'Os dias que rendem deste mês já passaram.'}` : '') +
+    (mesR ? ` Sua renda fixa rende cerca de ${brl(mesR)} no mês, antes do imposto.` : '');
   let o = '<tr>' + '<td></td>'.repeat(ini);
   for (let d = 1; d <= n; d++) {
     const k = diaTxt(d),
@@ -47,9 +60,11 @@ function calTela() {
       sai = cent(soma(L.filter(x => x.t === 's' || x.t === 'p'), x => x.v)),
       T = ['s', 'e', 'p', 'v'].filter(t => L.some(x => x.t === t)),
       f = F[k],
+      rende = rendeNoDia(k),
       diz = [
         calNome(k, { weekday: 'long', day: 'numeric', month: 'long' }),
         k === h ? 'hoje' : '',
+        rende ? 'rende' : 'não rende',
         f ? f.n : '',
         sai ? (olho ? 'com gastos' : `gastos de ${brl(sai)}`) : '',
         T.includes('e') ? 'com entrada' : '',
@@ -58,8 +73,8 @@ function calTela() {
       ];
     if (d > 1 && (ini + d - 1) % 7 === 0) o += '</tr><tr>';
     o +=
-      `<td><button type="button" data-cd="${k}" class="${[k === h && 'hj', f?.f && 'fer', k < h && 'pas'].filter(Boolean).join(' ')}" aria-pressed="${k === calDia}"${k === h ? ' aria-current="date"' : ''} aria-label="${esc(diz.filter(Boolean).join(', '))}">` +
-      `<b>${d}</b><small aria-hidden="true">${sai ? (olho ? '••' : sai < 1000 ? Math.round(sai) || '<1' : short(sai)) : ''}</small><span>${T.map(t => `<i class="${t}"></i>`).join('')}${f ? '<i class="ff"></i>' : ''}</span></button></td>`;
+      `<td><button type="button" data-cd="${k}" class="${[k === h && 'hj', rende ? 'ren' : 'nao'].filter(Boolean).join(' ')}" aria-pressed="${k === calDia}"${k === h ? ' aria-current="date"' : ''}>` +
+      `<span class="lido">${esc(diz.filter(Boolean).join(', '))}</span><b aria-hidden="true">${d}</b><small aria-hidden="true">${sai ? (olho ? '••' : sai < 1000 ? Math.round(sai) || '<1' : short(sai)) : ''}</small><span class="pts" aria-hidden="true">${T.map(t => `<i class="${t}"></i>`).join('')}${f ? '<i class="ff"></i>' : ''}</span></button></td>`;
   }
   $('cal-g').innerHTML = o + '<td></td>'.repeat((7 - ((ini + n) % 7)) % 7) + '</tr>';
   calDetalhe(E, F);
@@ -78,6 +93,11 @@ function calDetalhe(E, F) {
   $('cal-d').innerHTML =
     `<h3>${nm[0].toUpperCase() + nm.slice(1)}</h3>` +
     (f ? `<p class="hint">${f.n}${f.f ? ', feriado nacional' : f.n === 'Páscoa' ? '' : ', ponto facultativo'}</p>` : '') +
+    `<p class="hint">${
+      rendeNoDia(calDia)
+        ? `<b class="up">Rende.</b> Dia útil: CDB, caixinha, LCI, LCA e Tesouro ${calDia < hoje() ? 'renderam' : 'rendem'}.${calRende(calDia) >= 0.005 ? ` Os seus, cerca de ${brl(calRende(calDia))}.` : ''}`
+        : `<b>Não rende.</b> ${f && !/^Páscoa$/.test(f.n) ? 'Feriado bancário' : 'Fim de semana'}: o rendimento continua no próximo dia útil.`
+    }</p>` +
     (sai && ent ? `<p class="hint">Saiu ${brl(sai)} e entrou ${brl(ent)}.</p>` : '') +
     (L.length
       ? L.map(
