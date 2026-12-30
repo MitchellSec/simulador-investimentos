@@ -19,7 +19,7 @@
     oceano: ['#063a52', '#07465f'],
     cobre: ['#3f2a18', '#55391f'],
     rosa: ['#4d1450', '#6e1f70'],
-    preto: ['#000', '#111'],
+    preto: ['#000000', '#111111'],
   };
   window.TOPOS = topos;
   if (!Object.hasOwn(topos, y)) y = 'amarelo';
