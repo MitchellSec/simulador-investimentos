@@ -51,7 +51,7 @@ function compara() {
   ids.forEach((i, n) => {
     const h =
       (n === 2 ? '<option value="">Nenhum</option>' : '') +
-      l.map(a => `<option value="${esc(a.t)}">${esc(a.t)}</option>`).join('');
+      [...l].sort((a, b) => a.t.localeCompare(b.t)).map(a => `<option value="${esc(a.t)}">${esc(a.t)}</option>`).join('');
     if ($(i).dataset.h !== h) {
       $(i).innerHTML = h;
       $(i).dataset.h = h;

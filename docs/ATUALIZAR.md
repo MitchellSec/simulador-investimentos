@@ -76,3 +76,12 @@ Cada mudança no ramo `main` gasta uma publicação da Vercel. Para juntar vári
 ## Continuar o projeto sem quem começou
 
 [CODIGO.md](CODIGO.md) explica cada parte. Qualquer pessoa que programe em JavaScript, ou qualquer assistente de programação, consegue continuar a partir dele. O caminho é: mudar em `codigo/`, rodar `npm run juntar` e `npm test`, e enviar.
+
+## Incluir ou tirar um fundo do catálogo
+
+O catálogo fica em dois lugares, e um teste confere se os dois são iguais:
+
+1. `public/cotacoes.json`: código, nome, tipo, P/VP, variação em 12 meses e os valores iniciais.
+2. Tabela `precos` do banco, por uma nova migração em `supabase/migrations/`: `insert into public.precos (t) values ('ABCD11');`
+
+O preço, o histórico de 3 meses e os dividendos chegam sozinhos. P/VP e variação em 12 meses são digitados e somem da tela depois de 90 dias sem atualizar. O aviso de queda de preço usa essa variação, então some junto.

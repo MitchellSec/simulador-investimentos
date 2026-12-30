@@ -64,12 +64,30 @@ function jaTenhoFundo(a, p) {
 }
 const nc = v => v.toLocaleString('pt-BR'),
   uni = (a, n) => (a.tipo === 'Ação' ? (n === 1 ? 'ação' : 'ações') : n === 1 ? 'cota' : 'cotas');
+// Busca e filtro da lista. Os tipos parecidos ficam no mesmo botão
+const GRUPOS = [
+  ['', 'Todos'],
+  ['papel', 'Papel', /papel/i],
+  ['log', 'Logística', /log[ií]stica/i],
+  ['shop', 'Shoppings', /shopping/i],
+  ['esc', 'Escritórios', /escrit[óo]rio|ag[êe]ncia/i],
+  ['tij', 'Tijolo misto', /tijolo/i],
+  ['out', 'Outros'],
+];
+const FL = { q: '', g: '' },
+  grupoDe = a => GRUPOS.find(g => g[2]?.test(a.seg || ''))?.[0] || 'out';
 function lista() {
-  $('lista').innerHTML = ativos()
+  const q = semAc(FL.q).trim(),
+    l = ativos()
+      .filter(a => (!FL.g || grupoDe(a) === FL.g) && (!q || q.split(/\s+/).every(x => semAc(`${a.t} ${a.n || ''} ${a.seg || ''}`).includes(x))))
+      .sort((a, b) => !!temDe(b.t) - !!temDe(a.t)); // os que a pessoa já tem vêm primeiro
+  $('lft').innerHTML = GRUPOS.map(([k, n]) => `<button type="button" data-fg="${k}" aria-pressed="${FL.g === k}">${n}</button>`).join('');
+  $('lqt').textContent = l.length ? `${l.length} ${l.length === 1 ? 'fundo' : 'fundos'}` : 'Nenhum fundo encontrado. Se ele existe na bolsa, toque em Adicionar fundo.';
+  $('lista').innerHTML = l
     .map(a => {
       const p = meuP(a) ?? a.p,
         d = meuD(a) ?? a.d12;
-      return `<button type="button" class="at" data-t="${esc(a.t)}" aria-pressed="${a.t === sel().t}"><span><b style="color:var(--ink)">${esc(a.t)}</b><span>${esc(a.n || 'Adicionado por você')}</span></span><span><b style="color:var(--ink)">${brl(p)}</b><span>${meuP(a) != null ? '<span class="meu">seu preço</span>, ' : ''}${a.dv && meuD(a) == null ? '≈ ' : ''}${((d / p) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ao ano</span></span></button>`;
+      return `<button type="button" class="at" data-t="${esc(a.t)}" aria-pressed="${a.t === sel().t}"><span><b style="color:var(--ink)">${esc(a.t)}</b><span>${esc(a.n || 'Adicionado por você')}</span>${a.seg || temDe(a.t) ? `<span>${esc(a.seg || '')}${temDe(a.t) ? (a.seg ? ', ' : '') + '<span class="meu">você tem</span>' : ''}</span>` : ''}</span><span><b style="color:var(--ink)">${brl(p)}</b><span>${meuP(a) != null ? '<span class="meu">seu preço</span>, ' : ''}${a.dv && meuD(a) == null ? '≈ ' : ''}${((d / p) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ao ano</span></span></button>`;
     })
     .join('');
 }
@@ -93,10 +111,14 @@ function bolsa() {
   {
     const md = a.d12 / 12,
       baixo = a.ult > 0 && a.ult < md * 0.9 && ov.bd == null;
-    $('bdv').hidden = !baixo;
-    if (baixo)
-      $('bdv').textContent =
-        `O último pagamento (${brl3(a.ult)}) foi menor que a média de 12 meses (${brl3(md)}). A renda pode ficar abaixo da simulação: no ritmo atual, seriam ${brl(a.ult * 12)} por ano. Você pode usar esse valor em "Pagou em 12 meses".`;
+    // preço em queda forte aumenta a porcentagem de rendimento sem o fundo pagar mais
+    const caiu = a.v12 != null && a.v12 <= -20;
+    $('bdv').hidden = !baixo && !caiu;
+    $('bdv').textContent =
+      (caiu
+        ? `O preço caiu ${pct(Math.abs(a.v12))} em 12 meses. Isso faz o rendimento parecer maior do que é: veja o motivo da queda antes de contar com essa renda. `
+        : '') +
+      (!baixo ? '' : `O último pagamento (${brl3(a.ult)}) foi menor que a média de 12 meses (${brl3(md)}). A renda pode ficar abaixo da simulação: no ritmo atual, seriam ${brl(a.ult * 12)} por ano. Você pode usar esse valor em "Pagou em 12 meses".`);
   }
   const inteiro = a.tipo === 'Ação';
   document.querySelector('label[for=bp]').textContent = inteiro ? 'Preço da ação' : 'Preço da cota';
@@ -541,12 +563,27 @@ async function cotacoes() {
   });
   faixa();
   $('bfo').textContent = BD.ativos.length
-    ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços do ${BD.fonte}, de ${dia(BD.consultado)}`}; dividendos ${divEm ? `da B3, de ${dia(divEm)}` : `do ${BD.fonte}, de ${dia(BD.consultado)}`}.`
+    ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços da brapi.dev, de ${dia(BD.consultado)}`}; dividendos da B3, de ${dia(divEm || BD.consultado)}; P/VP e preço em 12 meses do ${BD.fonte}, de ${dia(BD.consultado)}.`
     : '';
   campos();
   bolsa();
   carteira();
 }
+$('lbu').oninput = () => {
+  FL.q = $('lbu').value;
+  lista();
+};
+$('lft').onclick = e => {
+  const b = e.target.closest('[data-fg]');
+  if (!b) return;
+  FL.g = b.dataset.fg;
+  lista();
+  $('lft').querySelector(`[data-fg="${FL.g}"]`)?.focus();
+};
+$('lbf').onsubmit = e => {
+  e.preventDefault();
+  $('lbu').blur(); // fecha o teclado do celular
+};
 $('lista').onclick = e => {
   const b = e.target.closest('[data-t]');
   if (b) {
@@ -560,6 +597,8 @@ function voltaSimular() {
   else location.replace('#fundos');
 }
 $('btr').onclick = () => {
+  FL.q = FL.g = $('lbu').value = '';
+  lista();
   location.hash = 'escolher-fundo';
 };
 $('bf').addEventListener('submit', e => e.preventDefault());

@@ -424,7 +424,8 @@ function fundos(sel, extra) {
       l.push({ t, p: a?.p || 0, d12: a?.d12 || 0 });
     }
   });
-  if (extra) l.sort((a, b) => CART.has(b.t) - CART.has(a.t));
+  // os que a pessoa tem primeiro, depois em ordem alfabética
+  l.sort((a, b) => CART.has(b.t) - CART.has(a.t) || a.t.localeCompare(b.t));
   const s = $(sel),
     v = s.value,
     h = l

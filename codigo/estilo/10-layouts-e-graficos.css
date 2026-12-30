@@ -593,3 +593,45 @@
     max-width: 820px;
   }
 }
+/* busca e tipos na escolha do fundo */
+#lft {
+  display: flex;
+  gap: 8px;
+  margin: 14px -16px 0;
+  padding: 2px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#lft button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+#lft button[aria-pressed="true"] {
+  background: var(--bt);
+  border-color: var(--bt);
+  color: var(--nobt, #fff);
+  font-weight: 600;
+}
+#lbf {
+  margin-top: 14px;
+}
+#lqt {
+  margin: 12px 0 4px;
+}
+@media (min-width: 700px) {
+  #lft {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  #lbf {
+    max-width: 480px;
+  }
+}
