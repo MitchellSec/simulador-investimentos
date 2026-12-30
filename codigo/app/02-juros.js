@@ -288,7 +288,7 @@ function prazo(m) {
 function controles() {
   const dois = S.cen.length > 1,
     M = C.modo;
-  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === M));
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', !dvE().on && b.dataset.m === M));
   $('bmeta').hidden = M === 'total';
   $('bap').hidden = M === 'aporte';
   $('bpz').hidden = M === 'prazo';
@@ -599,5 +599,6 @@ function fill() {
   sig[''] = '';
   IDS.forEach(i => ($(i).value = C[i]));
   render();
+  dvTela();
   dizBase();
 }

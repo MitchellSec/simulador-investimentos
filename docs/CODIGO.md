@@ -65,7 +65,7 @@ flowchart TB
 
 | Caminho | O que faz |
 |---|---|
-| `codigo/app/` | O app em 34 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
+| `codigo/app/` | O app em 36 partes, uma por assunto: juros, fundos, login, despesas, avisos e outras. O número dá a ordem |
 | `codigo/telas/` | As telas, uma por arquivo |
 | `codigo/estilo/` | Aparência, temas e tamanhos de tela |
 | `codigo/nucleo/calculo.js` | Só as contas, sem nada de tela |
@@ -79,6 +79,7 @@ flowchart TB
 | `public/sw.js` | Abre sem internet e recebe arquivos compartilhados |
 | `public/versao.json` | Versão, novidades e dados do APK |
 | `api/taxas.js` | Taxas do Banco Central |
+| `api/credito.js` | Juros médios de cada tipo de dívida, do Banco Central |
 | `api/dividendos.js` | Rendimentos publicados pela B3 |
 | `api/cotacoes.js` e `api/historico.js` | Último preço e preço por dia, lidos do banco |
 | `api/vivo.js` | Visita diária que mantém o banco ativo e confere a cópia de segurança |

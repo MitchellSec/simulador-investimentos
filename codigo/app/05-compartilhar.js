@@ -71,6 +71,7 @@ function abreLink() {
     S.antes ??= { cen: S.cen, cur: S.cur };
     S.cen = [c];
     S.cur = 0;
+    dvE().on = false;
     return true;
   } catch {
     return false;

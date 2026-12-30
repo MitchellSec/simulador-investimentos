@@ -150,3 +150,51 @@
     display: none;
   }
 }
+
+/* aviso que some ao arrastar para o lado */
+.arrastavel {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 0.18s,
+    opacity 0.18s;
+}
+.arrastavel.arrasta {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrastavel {
+    transition: none;
+  }
+}
+
+/* aba Dívidas: esconde a parte de investimento da tela de juros */
+#juros.dv #form > :not(.jm, #dvf),
+#juros.dv .cols > .res:not(#dvr),
+#juros.dv #comp,
+#juros.dv .evo:not(#dvs) {
+  display: none !important;
+}
+#dvf {
+  display: grid;
+  gap: inherit;
+}
+#dv-tt {
+  color: var(--ink);
+}
+#dvs .hint {
+  margin: 8px 0 16px;
+}
+#dvs .note p {
+  margin: 0 0 12px;
+}
+#dv-md {
+  justify-self: start;
+}
+#dvf .hint {
+  margin-top: 12px;
+}
+#dvf > div:first-child {
+  margin: 10px 0 6px;
+}

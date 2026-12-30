@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.28.3
+- Juros compostos: aba Dívidas, com cartão, cheque especial, empréstimos e consignados, taxas médias do Banco Central e o limite legal dos juros do cartão
+- O aviso de Desfazer some ao ser arrastado para o lado
+
 ## 1.28.2
 - Início: Total investido agora é o que a pessoa colocou. Quanto vale hoje fica na Carteira, com a data do preço dos fundos
 - Busca de dividendos aceita os dois formatos de resposta da B3

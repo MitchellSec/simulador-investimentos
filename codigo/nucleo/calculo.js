@@ -405,3 +405,30 @@ function listaAvisos({ agora, hora = '09:00', contas = [], venc = [], ir = [], d
 
 // Idade completa em uma data. Datas no formato AAAA-MM-DD
 const idadeEm = (nasc, d) => +d.slice(0, 4) - +nasc.slice(0, 4) - (d.slice(5) < nasc.slice(5) ? 1 : 0);
+
+/* ---------- dívidas ---------- */
+// taxa1 vale no 1º mês e taxa2 nos seguintes (no cartão: rotativo e depois parcelamento). teto: máximo de juros somados.
+// Cada mês cobra os juros sobre o que falta e só depois desconta o pagamento.
+function divida({ valor, taxa1, taxa2 = taxa1, meses, paga = 0, teto = Infinity }) {
+  const L = [];
+  let saldo = valor,
+    jurosTot = 0,
+    pagoTot = 0;
+  for (let m = 1; m <= meses && saldo >= 0.005; m++) {
+    const juros = Math.min(saldo * (m === 1 ? taxa1 : taxa2), teto - jurosTot);
+    saldo += juros;
+    const pago = Math.min(paga, saldo);
+    saldo -= pago;
+    jurosTot += juros;
+    pagoTot += pago;
+    L.push({ m, juros, pago, saldo: saldo < 0.005 ? 0 : saldo, jurosTot, pagoTot });
+  }
+  return L;
+}
+// parcela fixa que quita a dívida em n meses, arredondada para cima no centavo
+function parcelaDivida({ valor, taxa1, taxa2 = taxa1, meses, teto = Infinity }) {
+  let f = 1 / (1 + taxa1),
+    s = f;
+  for (let m = 2; m <= meses; m++) s += f /= 1 + taxa2;
+  return Math.ceil(Math.min(valor / s, (valor + teto) / meses) * 100 - 1e-6) / 100;
+}

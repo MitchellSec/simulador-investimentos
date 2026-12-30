@@ -34,6 +34,8 @@ document.querySelectorAll('[data-m]').forEach(
   b =>
     (b.onclick = () => {
       C.modo = b.dataset.m;
+      dvE().on = false;
+      dvTela();
       render();
       dizBase();
     }),

@@ -57,8 +57,23 @@
     <div class="seg full"><button type="button" id="c0"></button><button type="button" id="c1"></button></div>
     <div class="ln"><label class="t" for="nome">Nome</label><div class="f"><input id="nome" maxlength="24" autocomplete="off"></div></div>
   </div>
-  <div><span class="t so" id="ml">O que você quer descobrir?</span>
-    <div class="seg full" role="group" aria-labelledby="ml"><button type="button" data-m="total">Valor final</button><button type="button" data-m="aporte">Aporte</button><button type="button" data-m="prazo">Prazo</button></div></div>
+  <div class="jm"><span class="t so" id="ml">O que você quer descobrir?</span>
+    <div class="seg full" role="group" aria-labelledby="ml"><button type="button" data-m="total">Valor final</button><button type="button" data-m="aporte">Aporte</button><button type="button" data-m="prazo">Prazo</button><button type="button" id="dvb" aria-pressed="false">Dívidas</button></div></div>
+  <div id="dvf" hidden>
+    <div><label class="t" for="dv-t">Tipo de dívida</label><div class="f"><select id="dv-t" class="w"><option value="rot">Cartão: não paguei a fatura toda</option><option value="par">Cartão: parcelei a fatura</option><option value="che">Cheque especial</option><option value="pes">Empréstimo pessoal</option><option value="clt">Consignado CLT</option><option value="ins">Consignado do INSS</option><option value="ser">Consignado de servidor</option><option value="vei">Financiamento de veículo</option><option value="out">Outra dívida</option></select></div></div>
+    <div><span class="t so" id="dv-ml">O que você quer ver?</span>
+      <div class="seg full" role="group" aria-labelledby="dv-ml"><button type="button" data-dm="sem">Se eu não pagar</button><button type="button" data-dm="pag">Pagar por mês</button><button type="button" data-dm="par">Parcelar</button></div></div>
+    <div class="two">
+      <div><label class="t" for="dv-v">Quanto você deve</label><div class="f"><span>R$</span><input id="dv-v" inputmode="decimal" autocomplete="off"></div></div>
+      <div id="dv-pb"><label class="t" for="dv-p">Consigo pagar por mês</label><div class="f"><span>R$</span><input id="dv-p" inputmode="decimal" autocomplete="off"></div></div>
+      <div id="dv-nb"><label class="t" for="dv-n" id="dv-nl">Meses sem pagar</label><div class="f"><input id="dv-n" inputmode="numeric" autocomplete="off"></div></div>
+      <div><label class="t" for="dv-x" id="dv-xl">Taxa</label><div class="f"><input id="dv-x" inputmode="decimal" autocomplete="off"><select id="dv-u" aria-label="Unidade da taxa"><option value="m">% ao mês</option><option value="a">% ao ano</option></select></div></div>
+      <div id="dv-yb"><label class="t" for="dv-y">Taxa depois do 1º mês</label><div class="f"><input id="dv-y" inputmode="decimal" autocomplete="off"><span id="dv-yu">% ao mês</span></div></div>
+    </div>
+    <p class="hint" id="dv-h"></p>
+    <button type="button" class="lnk" id="dv-md" hidden>Usar a taxa média</button>
+    <p class="err" id="dv-e" role="alert"></p>
+  </div>
   <div id="bmeta"><label class="t" for="meta">Meta</label><div class="f"><span>R$</span><input id="meta" inputmode="decimal" autocomplete="off" placeholder="0,00"></div></div>
   <div class="two">
     <div><label class="t" for="ini">Valor inicial</label><div class="f"><span>R$</span><input id="ini" inputmode="decimal" autocomplete="off"></div></div>
@@ -93,7 +108,23 @@
   <div class="figs" id="figs"></div>
   <div class="ch"><svg id="svg" role="img" aria-label="Patrimônio ao fim de cada ano, dividido em valor investido e juros. Os mesmos números estão na tabela abaixo."></svg><div id="tip" hidden></div></div>
 </div>
+<div class="res" id="dvr" hidden>
+  <p id="dv-w"></p>
+  <p class="num big" id="dv-tt"></p>
+  <p class="gain" id="dv-g" aria-live="polite"></p>
+  <div class="figs" id="dv-q"></div>
+  <div class="ch"><p class="t" id="dv-sl"></p><svg id="dv-sv" role="img" aria-label="Dívida e juros ao longo do tempo. Os mesmos números estão na tabela abaixo."></svg><div id="dv-tp" class="tip" style="width:230px" hidden></div></div>
+  <details class="mais tab" id="dv-tab"><summary>Ver mês a mês</summary><div class="scroll" tabindex="0" aria-label="Tabela da dívida mês a mês"><table id="dv-tb"></table></div></details>
+</div>
 </div></div></section>
+
+<section class="band evo" id="dvs" hidden><div class="in">
+  <h2>Juros de cada tipo de dívida</h2>
+  <p class="hint" id="dv-ch"></p>
+  <div id="dv-cl"></div>
+  <details class="mais nt"><summary>Como sair da dívida</summary><div class="note"><p>Comece pela dívida com a maior taxa, porque é a que cresce mais rápido.</p><p>Trocar por uma dívida mais barata pode ajudar. Compare o CET (Custo Efetivo Total), que inclui juros, impostos e tarifas, e só troque se a parcela couber no mês. No consignado, a parcela sai direto do salário ou do benefício.</p><p>Peça ao banco uma proposta de renegociação. Se não resolver, reclame de graça no <a href="https://www.consumidor.gov.br" target="_blank" rel="noopener">consumidor.gov.br</a>. Para ver as dívidas que estão no seu nome, use o <a href="https://www.bcb.gov.br/meubc/registrato" target="_blank" rel="noopener">Registrato</a>, do Banco Central.</p></div></details>
+  <details class="mais nt"><summary>Como calculamos</summary><div class="note"><p>Os juros de cada mês entram na dívida e, no mês seguinte, também rendem juros. O pagamento é descontado depois dos juros do mês.</p><p>Na fatura não paga, o banco só pode usar o rotativo até a fatura seguinte. Depois, a dívida passa para o parcelamento, com outra taxa. Desde janeiro de 2024, a Lei 14.690 limita os juros e encargos do cartão ao valor da dívida: R$ 1.000 podem virar no máximo R$ 2.000, sem contar o IOF. No cheque especial, o limite é de 8% ao mês.</p><p>Multa, juros por atraso, novas compras e tarifas não entram na conta. As taxas são médias do Banco Central para contratos novos. O seu banco pode cobrar mais ou menos. É uma simulação, não uma proposta de crédito.</p></div></details>
+</div></section>
 
 <section class="band cmpb" id="comp" hidden><div class="in">
   <h2>Comparação</h2><p id="cw"></p>
