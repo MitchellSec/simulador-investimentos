@@ -302,8 +302,7 @@ ${a?.em ? `<p class="atz">${atz(a.em)}</p>` : ''}`;
     pt.setAttribute('cy', Y(ult[1]));
     tx.innerHTML = txt(ult[1]);
   };
-  g.onpointermove = g.onpointerdown = vai;
-  g.onpointerleave = g.onpointercancel = sai;
+  sonda(g, vai, sai);
 }
 const grafC = () => {
     if (!$('carteira').hidden && $('cf').offsetParent) grafPreco('gpc', $('csel').value);

@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.29.1
+- Gráficos no celular: segurar o dedo não marca mais o texto, e as informações continuam na tela depois de soltar, até tocar fora ou rolar
+
 ## 1.29.0
 - Ler holerite: envie o PDF, a foto ou o print (do Wiipo ou de outro app) e o salário líquido é preenchido. 13º e férias entram como renda extra. A leitura é feita no aparelho
 
