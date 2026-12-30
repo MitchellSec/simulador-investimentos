@@ -1,6 +1,8 @@
 # Mudanças
 
 ## 1.38.1
+- Corrigido: a tela às vezes abria um pouco rolada, com a barra do topo escondida
+- No computador, a faixa do topo vai até a saudação do Início, como no celular
 - Início: Moedas virou um atalho, ao lado de Dividendo, e o Histórico passou para a ponta. A linha do Dólar saiu do fim da tela
 
 ## 1.38.0
