@@ -7,6 +7,7 @@ O app não depende de nenhuma assinatura. O código está neste repositório, e 
 | O quê | De onde vem | Quando | Se a fonte falhar |
 |---|---|---|---|
 | CDI, Selic e poupança | Banco Central | Todo dia | Usa `public/taxas.json` e mostra a data |
+| Moedas | Banco Central (PTAX) | Quatro vezes por dia útil, das 10h às 13h | Usa `public/moedas.json` e mostra a data |
 | Salário mínimo | Banco Central, série 1619 | Em janeiro | Usa o último valor conhecido |
 | Faixas do INSS | Salário mínimo e INPC (série 188) | Quando sai o INPC de dezembro | Usa a tabela do ano anterior e avisa na tela |
 | Preço dos fundos | brapi.dev, pelo banco | De hora em hora, das 10h30 às 18h30, em dia útil | Usa o último preço e mostra a data |

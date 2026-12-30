@@ -47,6 +47,7 @@ function start(d) {
   cotacoes();
   ligar();
   taxas();
+  moedas();
   versoes();
   cpChegou();
   if (S.b.cd) {

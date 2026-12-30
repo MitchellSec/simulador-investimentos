@@ -29,6 +29,7 @@ async function puxAtualiza() {
       fetch('versao.json', { cache: 'no-store' }).then(r => r.ok || Promise.reject()),
       COLS && ses ? nvCarrega().then(carteira) : null,
       taxas(),
+      moedas(),
       versoes(),
     ]);
     ok = r[0].status === 'fulfilled' && r[1].status === 'fulfilled';

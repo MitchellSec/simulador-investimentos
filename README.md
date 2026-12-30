@@ -43,6 +43,7 @@ O código, as tecnologias e as decisões estão explicados em [docs/CODIGO.md](d
 | Comprovantes | `codigo/nucleo/comprovante.js` e `public/ler/` | Leitura no aparelho, com pdf.js e Tesseract, e regras testadas para achar valor, data e recebedor |
 | Preços | `public/cotacoes.json` e `api/cotacoes.js` | O banco busca na brapi.dev de hora em hora, das 10h30 às 18h30, em dia útil (`pg_cron`) e guarda o último preço. O site só lê |
 | Dividendos | `api/dividendos.js` | Função que lê os rendimentos publicados pela B3 |
+| Moedas | `api/moedas.js` | Função que lê a cotação oficial do Banco Central para 10 moedas |
 | Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central: CDI, Selic, poupança, salário mínimo e INPC |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |
 

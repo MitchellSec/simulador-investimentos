@@ -269,7 +269,7 @@
   text-align: right;
 }
 /* listas do Início em linhas compactas: nome e detalhe à esquerda, valor à direita */
-#iond .bl,
+:is(#iond, #imo) .bl,
 #iav .bl {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -277,18 +277,18 @@
   gap: 2px 12px;
   padding: 13px 26px 13px 0;
 }
-#iond .bl > b,
+:is(#iond, #imo) .bl > b,
 #iav .bl > b {
   grid-column: 2;
   grid-row: 1 / span 2;
   margin: 0;
 }
-#iond .bl > span,
+:is(#iond, #imo) .bl > span,
 #iav .bl > span {
   grid-column: 1;
   font-size: 14px;
 }
-#iond .bl::after,
+:is(#iond, #imo) .bl::after,
 #iav .bl::after {
   top: calc(50% - 5px);
 }
