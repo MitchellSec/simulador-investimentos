@@ -306,6 +306,19 @@ function despesaNoMes(d, m) {
   return { ...d, quando: `${m}-${String(dia).padStart(2, '0')}`, k: n + 1 };
 }
 const despesasDoMes = (l, m) => l.map(d => despesaNoMes(d, m)).filter(Boolean);
+// Compras parceladas que ainda têm parcela a pagar a partir do mês m, a que acaba antes primeiro.
+// k: parcela do mês (0 se ainda não começou). falta e resta: quantas parcelas e quanto dinheiro ainda vêm. fim: mês da última.
+function parcelasAbertas(l, m) {
+  return l
+    .filter(d => d.rep === 'p' && d.x > 0)
+    .map(d => {
+      const n = mesNum(m) - mesNum(d.data),
+        falta = Math.min(d.x, d.x - n) - (n >= 0 && d.pg.includes(m) ? 1 : 0);
+      return { ...d, k: Math.max(0, n + 1), falta, resta: Math.round(d.v * falta * 100) / 100, fim: mesMais(d.data.slice(0, 7), d.x - 1) };
+    })
+    .filter(d => d.falta > 0)
+    .sort((a, b) => (a.fim < b.fim ? -1 : a.fim > b.fim ? 1 : b.v - a.v));
+}
 // Soma por categoria, da maior para a menor
 function porCategoria(l) {
   const o = {};

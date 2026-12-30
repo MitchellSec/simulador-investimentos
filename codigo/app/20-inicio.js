@@ -77,9 +77,26 @@ function inicio() {
     const m = hoje().slice(0, 7),
       { l, t, s, sobra } = resumoD(m);
     $('idp').hidden = false;
-    $('idh').textContent = l.length && s ? `${sobra < 0 ? 'Passou do salário' : 'Sobra'} em ${nomeMes(m)}` : 'Despesas';
-    $('idv').textContent = l.length ? brl(s ? Math.abs(sobra) : t) : '';
-    $('idv').className = l.length && s ? corSobra(sobra) : '';
+    $('idh').textContent = l.length ? `Despesas de ${nomeMes(m)}` : 'Despesas';
+    $('idv').textContent = l.length ? brl(t) : '';
+    const falta = cent(soma(l.filter(aPagar), d => d.v)),
+      linha = (a, v, c = '', q = '') => `<div><span>${a}${q ? `<small>${q}</small>` : ''}</span><b class="${c}">${v}</b></div>`;
+    // resumo do mês: quanto do salário já foi, quanto sobra e quanto dá para gastar depois de guardar
+    $('idr').hidden = !l.length;
+    $('idr').innerHTML = !l.length
+      ? ''
+      : (s ? `<div class="bar"><i class="${t > s.v ? 'cheio' : ''}" style="width:${Math.min(100, (t / s.v) * 100)}%"></i></div>` : '') +
+        (s
+          ? linha(sobra < 0 ? 'Passou do salário' : 'Sobra do salário', brl(Math.abs(sobra)), corSobra(sobra), `de ${brl(s.v)}`) +
+            linha('Disponível para gastar', brl(Math.max(0, cent(sobra - s.g))), '', `depois de guardar ${brl(s.g)}`)
+          : '') +
+        (falta ? linha('Falta pagar neste mês', brl(falta)) : '') +
+        (s ? '' : '<button type="button" class="lnk" data-fo="slf:sv">Informar salário para ver quanto sobra</button>');
+    const Q = parcelasAbertas([...STO.despesas.values()], m);
+    $('idq').hidden = !Q.length;
+    $('idq').innerHTML = Q.length
+      ? `<h3>Parcelas<b>Faltam ${brl(soma(Q, x => x.resta))}</b></h3>${Q.slice(0, 3).map(linhaP).join('')}${Q.length > 3 ? `<a class="ap" href="#despesas" data-pa="1">Ver as ${Q.length} compras parceladas</a>` : ''}`
+      : '';
     const al = porCategoria(l)
       .map(x => [x.c, LIM()[x.c] ? estadoLimite(x.v, LIM()[x.c]) : 'ok'])
       .filter(x => x[1] !== 'ok')
@@ -88,11 +105,11 @@ function inicio() {
     $('idl').textContent = al.length
       ? `${CATS[al[0][0]]} ${al[0][1] === 'passou' ? 'passou do limite' : 'está perto do limite'}${al.length > 1 ? `, e mais ${al.length - 1}` : ''}`
       : '';
-    $('idt').textContent = l.length
-      ? s
-        ? `Despesas de ${brl(t)}`
-        : `Gastos em ${nomeMes(m)}`
-      : 'Anote seus gastos e veja quanto sobra do salário';
+    $('idt').textContent = !l.length
+      ? 'Anote seus gastos e veja quanto sobra do salário'
+      : s
+        ? `${pct(Math.round((t / s.v) * 100))} do salário`
+        : '';
   }
   trilha();
   $('iul').hidden = !M.length;
@@ -105,6 +122,7 @@ function inicio() {
 }
 $('ilo').onclick = () => $('lok').click();
 $('inicio').addEventListener('click', e => {
+  if (e.target.closest('[data-pa]')) setTimeout(() => $('dsp-pa').scrollIntoView({ block: 'start' }), 60);
   const ti = e.target.closest('[data-ti]')?.dataset.ti;
   if (ti) {
     trocaTipo(ti);
