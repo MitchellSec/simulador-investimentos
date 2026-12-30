@@ -8,6 +8,33 @@ const opc = (b, q) =>
     : '';
 const linhaMov = o =>
   `<div class="li"><b>${esc(o.t)}</b><b class="${o.c || ''}">${o.v}</b><span>${o.data ? dia2(o.data) : 'Sem data'}, <span style="display:inline-block">${o.d}</span></span>${opc(o.b, esc(o.t))}</div>`;
+// Perfil > Histórico: tudo que foi registrado nos investimentos, separado por mês, do mais novo para o mais antigo
+const HIST_PAG = 20;
+let histN = HIST_PAG;
+const histResumo = () => {
+  const l = pronto ? movs('tudo', btn) : [],
+    d = l.find(x => x.data)?.data;
+  return l.length
+    ? `${l.length} ${l.length > 1 ? 'lançamentos' : 'lançamento'}${d ? `, o último em ${dia2(d)}` : ''}`
+    : 'Depósitos, compras, vendas e dividendos';
+};
+function histTela() {
+  const l = pronto ? movs('tudo', btn) : [],
+    mesDeX = x => (x.data ? x.data.slice(0, 7) : '');
+  $('hpl').innerHTML = !pronto
+    ? '<p class="vz">Carregando seus registros…</p>'
+    : l.length
+      ? l
+          .slice(0, histN)
+          .map((x, i) => {
+            const m = mesDeX(x),
+              novo = !i || m !== mesDeX(l[i - 1]);
+            return (novo ? `<h2>${m ? nomeMes(m, true) : 'Sem data'}</h2>` : '') + linhaMov(x);
+          })
+          .join('')
+      : '<p class="vz">Nada registrado ainda. Depósitos, compras, vendas e dividendos aparecem aqui.</p>';
+  $('hpm').hidden = l.length <= histN;
+}
 const movs = (f, bt) =>
   [
     ...(f === 'tudo' || f === 'fundos'
@@ -530,6 +557,10 @@ $('fl').onclick = mexe(
   },
   (t, v) => desfazer('cundo', t, v),
 );
-$('iuld').onclick = mexe(t => {
-  $('ile').textContent = t;
+$('hpl').onclick = mexe(t => {
+  $('hpe').textContent = t;
 }, avisa);
+$('hpm').onclick = () => {
+  histN += HIST_PAG;
+  histTela();
+};

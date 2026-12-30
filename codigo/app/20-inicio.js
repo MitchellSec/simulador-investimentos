@@ -4,7 +4,7 @@
 // verde quando sobra, vermelho quando as despesas passam do salário
 const corSobra = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 // o Início é só resumo: cada lista mostra no máximo isto, o resto fica na tela de cada assunto
-const NO_INICIO = { tipos: 3, avisos: 2, lancamentos: 3 };
+const NO_INICIO = { tipos: 3, avisos: 2 };
 let avTudo = false;
 function inicio() {
   $('ist').hidden = pronto;
@@ -16,7 +16,7 @@ function inicio() {
   $('iva').hidden = !pronto || M.length > 0;
   $('ich').hidden = !pronto || !M.length;
   if (!pronto) {
-    ['ion', 'ilm', 'iul', 'idp', 'iav'].forEach(i => ($(i).hidden = true));
+    ['ion', 'ilm', 'idp', 'iav'].forEach(i => ($(i).hidden = true));
     return;
   }
   const m = mesDe(hoje()),
@@ -133,13 +133,6 @@ function inicio() {
         : '';
   }
   trilha();
-  $('iul').hidden = !M.length;
-  $('iuld').innerHTML = M.slice(0, NO_INICIO.lancamentos)
-    .map(
-      x =>
-        `<div class="li"><b>${esc(x.t)}</b><b class="${x.c || ''}">${x.v}</b><span>${x.data ? dia2(x.data) : 'Sem data'}</span>${opc(x.b, esc(x.t))}</div>`,
-    )
-    .join('');
 }
 $('ilo').onclick = () => $('lok').click();
 $('inicio').addEventListener('click', e => {

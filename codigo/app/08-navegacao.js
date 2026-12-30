@@ -24,6 +24,7 @@ const PERFIL = {
   metas: 'Metas',
   lembrete: 'Lembrete de depósito',
   avisos: 'Avisos no celular',
+  historico: 'Histórico',
   dados: 'Seus dados',
   conta: 'Ajuda e conta',
 };
@@ -34,6 +35,7 @@ function perfilParte(h) {
   document.querySelectorAll('#mper [data-pf]').forEach(e => e.classList.toggle('fora', e.dataset.pf !== atual));
   $('pfh').textContent = PERFIL[atual] || 'Meu perfil';
   $('mper').classList.toggle('sub1', !!atual);
+  histN = HIST_PAG;
 }
 // menu do perfil: cada linha mostra como está aquela parte
 function perfilMenu() {
@@ -49,10 +51,12 @@ function perfilMenu() {
     ['metas', metas.filter(Boolean).join('. ') || 'Quanto quer juntar ou receber por mês'],
     ['lembrete', l ? $('lp').textContent : 'Escolha um dia para guardar'],
     ['avisos', !avPode() ? 'No app para Android' : n ? `${n} ${n === 1 ? 'ligado' : 'ligados'}` : 'Desligados'],
+    ['historico', histResumo()],
     ...(gTem() ? [['dados', 'Baixar uma cópia ou trazer de volta']] : []),
     ['conta', perfil ? 'Primeiros passos, contato e sua conta' : 'Primeiros passos e contato'],
   ];
   const h = L.map(([k, t]) => `<a class="bl" href="#perfil-${k}"><h2>${PERFIL[k]}</h2><span>${esc(t)}</span></a>`).join('');
+  histTela();
   if ($('pfm').dataset.h !== h) {
     $('pfm').innerHTML = h;
     $('pfm').dataset.h = h;

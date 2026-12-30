@@ -295,3 +295,16 @@
 #idr .bar .cheio {
   background: var(--err);
 }
+/* Perfil > Histórico */
+#hpl h2 {
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--mut);
+  margin: 26px 0 0;
+}
+#hpl h2::first-letter {
+  text-transform: uppercase;
+}
+#hpm {
+  margin-top: 16px;
+}
