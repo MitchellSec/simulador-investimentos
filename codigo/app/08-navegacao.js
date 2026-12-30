@@ -185,7 +185,7 @@ try {
   olho = localStorage.getItem('rendario-olho') === '1';
 } catch {}
 const ORIG = new WeakMap(),
-  PESSOAL = ['trilha', 'inicio', 'carteira', 'mper', 'wr', 'jtb', 'rjb', 'ob1'];
+  PESSOAL = ['trilha', 'inicio', 'carteira', 'mper', 'wr', 'jtb', 'rjb', 'ob1', 'ob4', 'bjb', 'ob5'];
 const cobre = t =>
   t
     .replace(/R\$[\s\u00a0]*\d[\d.,]*(?:\s(?:mil|mi|bi)\b)?/g, 'R$ ••••')
@@ -242,6 +242,7 @@ $('olho').onclick = () => {
   } catch {}
   poeOlho();
   calTela();
+  bolsa();
 };
 poeOlho();
 $('phi').onclick = $('ppf').onclick = $('psb').onclick = $('pdo').onclick = () => abre(false);

@@ -19,15 +19,16 @@ const meuP = a => {
     return v != null && !isNaN(v) ? v : null;
   };
 const sel = () => ativos().find(a => a.t === S.b.sel) || ativos()[0];
-function simularBolsa({ preco, d12, inicial, aportes, meses, valorizacao, reinvestir }) {
+function simularBolsa({ preco, d12, inicial, aportes, meses, valorizacao, reinvestir, tenho = 0 }) {
   const dy = d12 / preco / 12,
     g = Math.pow(1 + valorizacao, 1 / 12);
   let p = preco,
-    cotas = Math.floor(inicial / p + 1e-9),
-    caixa = inicial - cotas * p,
+    novas = Math.floor(inicial / p + 1e-9),
+    caixa = inicial - novas * p,
+    cotas = tenho + novas, // tenho: cotas que a pessoa já tem deste fundo. "investido" conta só o dinheiro novo
     recebido = 0,
     investido = inicial;
-  const linhas = [{ m: 0, p, cotas, caixa, recebido, investido, renda: cotas * p * dy, total: inicial }];
+  const linhas = [{ m: 0, p, cotas, caixa, recebido, investido, renda: cotas * p * dy, total: tenho * p + inicial }];
   for (let m = 1; m <= meses; m++) {
     p *= g;
     const r = cotas * p * dy;
@@ -42,6 +43,24 @@ function simularBolsa({ preco, d12, inicial, aportes, meses, valorizacao, reinve
     linhas.push({ m, p, cotas, caixa, recebido, investido, renda: cotas * p * dy, total: cotas * p + caixa });
   }
   return linhas;
+}
+// Somar o que já tenho: a escolha é de cada fundo e só entram as cotas dele, nunca de outro fundo ou da renda fixa
+const temDe = t => CART.get(t)?.q || 0,
+  somaDe = t => (S.b.bs?.[t] ? temDe(t) : 0);
+function jaTenhoFundo(a, p) {
+  const q = temDe(a.t),
+    v = brl(q * p),
+    k = [a.t, q, v, !!S.b.bs?.[a.t], TEM.ok].join('|');
+  $('ob5').textContent = somaDe(a.t) ? v : '';
+  if ($('bjb').dataset.k === k) return;
+  const foco = document.activeElement?.id === 'bsj';
+  $('bjb').dataset.k = k;
+  $('bjb').innerHTML = !TEM.ok
+    ? '<p class="hint">Carregando seus registros…</p>'
+    : q
+      ? `<div class="esc"><label><input type="checkbox" id="bsj"${S.b.bs?.[a.t] ? ' checked' : ''}><span>Minhas ${nc(q)} ${uni(a, q)} de ${esc(a.t)}</span><b>${v}</b></label></div><p class="hint">Entram junto com o valor inicial. Só conta o que você tem de ${esc(a.t)}: outros fundos e o CDB ficam de fora, e cada fundo guarda a própria escolha.</p>`
+      : `<p class="hint">Você não tem ${esc(a.t)} na carteira. <a href="#carteira" data-bjr>Registrar uma compra</a></p>`;
+  if (foco) $('bsj')?.focus();
 }
 const nc = v => v.toLocaleString('pt-BR'),
   uni = (a, n) => (a.tipo === 'Ação' ? (n === 1 ? 'ação' : 'ações') : n === 1 ? 'cota' : 'cotas');
@@ -103,6 +122,8 @@ function bolsa() {
   const p = ov.bp != null ? n('bp', 1e6, 1, 0, ov) : a.p,
     d = ov.bd != null ? n('bd', 1e6, 0, 0, ov) : a.d12;
   if (!(p > 0)) bad.bp = 1;
+  jaTenhoFundo(a, p > 0 ? p : a.p);
+  const tenho = somaDe(a.t);
   if (an < 1) bad.banos = 1;
   const q = n('bq', 1e8);
   for (const i of [...BID, 'bp', 'bd']) {
@@ -124,6 +145,7 @@ function bolsa() {
       meses: an * 12,
       valorizacao: vz / 100,
       reinvestir: S.b.bre,
+      tenho,
     }),
     f = L.at(-1),
     z = L[0],
@@ -131,13 +153,16 @@ function bolsa() {
   if (q && cu > 0) {
     const c = Math.ceil(q / cu - 1e-9);
     $('bqr').textContent =
-      `Para receber ${brl(q)} por mês hoje, você precisaria de ${nc(c)} ${uni(a, c)}: ${brl(c * p)}.`;
+      `Para receber ${brl(q)} por mês hoje, você precisaria de ${nc(c)} ${uni(a, c)}: ${brl(c * p)}.` +
+      (!tenho ? '' : tenho >= c ? ' Você já tem o bastante.' : olho ? '' : ` Faltam ${nc(c - tenho)}, que custam ${brl((c - tenho) * p)}.`);
   } else
     $('bqr').textContent =
       cu > 0 ? 'Informe um valor para ver quantas cotas precisa ter.' : 'Este fundo não pagou nada em 12 meses.';
   $('bw').textContent = `Renda mensal em ${prazo(an * 12)}`;
   $('btot').textContent = brl(f.renda);
-  $('bg').textContent = z.cotas
+  $('bg').textContent = tenho
+    ? `Hoje, as que você tem${z.cotas > tenho ? ` e mais ${nc(z.cotas - tenho)} compradas com ${brl(ini)}` : ''} renderiam cerca de ${olho ? 'R$ ••••' : brl(z.renda)} por mês.`
+    : z.cotas
     ? `Hoje, ${brl(ini)} compram ${nc(z.cotas)} ${uni(a, z.cotas)}, que renderiam cerca de ${brl(z.renda)} por mês.`
     : ini > 0
       ? `${brl(ini)} ainda não compram uma ${uni(a, 1)}, que custa ${brl(p)}.`
@@ -145,7 +170,8 @@ function bolsa() {
   $('bfig').innerHTML = [
     ['1 cota rende por mês', '≈ ' + brl3(Math.round(cu * 1e4) / 1e4)],
     ['Patrimônio no fim', brl(f.total)],
-    ['Você investiu', brl(f.investido)],
+    ...(tenho ? [['Já tem neste fundo', olho ? 'R$ ••••' : brl(tenho * p)]] : []),
+    [tenho ? 'Dinheiro novo' : 'Você investiu', brl(f.investido)],
     [S.b.bre ? 'Recebido e reinvestido' : 'Recebido no período', brl(f.recebido)],
     [inteiro ? 'Ações no fim' : 'Cotas no fim', nc(f.cotas)],
   ]
@@ -187,7 +213,7 @@ function bolsa() {
       `<span>${mostra(i) ? `<b style="margin:${i < G.length - 1 ? '0 -30px' : fino ? fim : '0'}">${num1(y)}</b>` : ''}</span>`,
   ).join('');
   $('btb').innerHTML =
-    `<thead><tr>${[un, inteiro ? 'Ações' : 'Cotas', 'Renda por mês', 'Total investido', 'Total recebido', 'Patrimônio'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${Y.map(y => `<tr><td>${num1(y)}</td><td>${nc(y.cotas)}</td><td>${brl(y.renda)}</td><td>${brl(y.investido)}</td><td>${brl(y.recebido)}</td><td>${brl(y.total)}</td></tr>`).join('')}</tbody>`;
+    `<thead><tr>${[un, inteiro ? 'Ações' : 'Cotas', 'Renda por mês', tenho ? 'Dinheiro novo' : 'Total investido', 'Total recebido', 'Patrimônio'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${Y.map(y => `<tr><td>${num1(y)}</td><td>${nc(y.cotas)}</td><td>${brl(y.renda)}</td><td>${brl(y.investido)}</td><td>${brl(y.recebido)}</td><td>${brl(y.total)}</td></tr>`).join('')}</tbody>`;
 }
 const brl3 = v =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -520,9 +546,22 @@ $('btr').onclick = () => {
   location.hash = 'escolher-fundo';
 };
 $('bf').addEventListener('submit', e => e.preventDefault());
+$('bjb').onclick = e => {
+  if (!e.target.closest('[data-bjr]')) return;
+  // já abre o registro com este fundo escolhido
+  e.preventDefault();
+  const t = sel().t;
+  modo(null);
+  irForm();
+  setTimeout(() => {
+    $('csel').value = t;
+    $('csel').dispatchEvent(new Event('change'));
+  }, 120);
+};
 $('bf').addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'bre') S.b.bre = t.checked;
+  if (t.id === 'bsj') S.b.bs = { ...S.b.bs, [sel().t]: t.checked };
+  else if (t.id === 'bre') S.b.bre = t.checked;
   else if (t.id === 'bp' || t.id === 'bd') S.b.pr[sel().t] = { ...S.b.pr[sel().t], [t.id]: t.value, em: hoje() };
   else S.b[t.id] = t.value;
   bolsa();
