@@ -56,16 +56,7 @@ function moTxt(v, m) {
   const c = v > 0 && v < 1 ? 4 : 2;
   return `${MOE[m][1]} ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: c })}`;
 }
-function moInicio() {
-  const d = MO.USD,
-    e = MO.EUR;
-  $('imo').hidden = !d;
-  if (!d) return;
-  $('imov').textContent = brl(d.v);
-  $('imot').innerHTML = `<span class="${moSobe(moVar(d))}">${moPct(moVar(d))}</span> no dia${e ? `. Euro a ${brl(e.v)}` : ''}`;
-}
 function moTela() {
-  moInicio();
   if ($('moe').hidden) return;
   const ks = Object.keys(MOE).filter(k => MO[k]);
   if (!ks.length) {

@@ -55,7 +55,7 @@
   pointer-events: none;
 }
 .aco {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   max-width: none;
   margin: 0;
@@ -73,6 +73,8 @@
   background: none;
   font-size: 14px;
   font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
 }
 .ici {
   display: block;
@@ -106,7 +108,7 @@
   }
   .aco {
     justify-content: start;
-    grid-template-columns: repeat(4, 120px);
+    grid-template-columns: repeat(5, 120px);
   }
   .bx2 {
     display: grid;

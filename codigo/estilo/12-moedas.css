@@ -51,3 +51,12 @@ h2.mol {
 #mof > #mot {
   margin-top: 16px;
 }
+@media (max-width: 345px) {
+  .aco {
+    gap: 2px;
+    margin-inline: -8px;
+  }
+  .acb {
+    font-size: 12px;
+  }
+}
