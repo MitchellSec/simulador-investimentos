@@ -648,12 +648,47 @@
     translate: 0 -50%;
   }
 }
-/* no celular, a saudação do Início continua a faixa do topo: a linha amarela vai para baixo dela */
+/* a saudação do Início continua a faixa do topo: a linha amarela vai para baixo dela */
+[data-lay="amarelo"][data-tela="inicio"] .tabs {
+  box-shadow: none;
+}
 @media (max-width: 600px) {
-  [data-lay="amarelo"][data-tela="inicio"] .tabs {
-    box-shadow: none;
-  }
   [data-lay="amarelo"] .b .ini .ola {
     box-shadow: inset 0 -2px 0 #ffcc00;
   }
+}
+/* em tela larga a faixa vai de ponta a ponta: border-image pinta para fora sem criar rolagem */
+@media (min-width: 601px) {
+  #inicio > .band {
+    padding-top: 0;
+  }
+  .b .ini .ola {
+    --fio: var(--topo);
+    margin: 0;
+    padding: 14px 0 26px;
+    color: #fff;
+    border-image: linear-gradient(var(--topo) calc(100% - 2px), var(--fio) 0) fill 0 / 0 / 0 100vw;
+  }
+  [data-lay="amarelo"] .b .ini .ola {
+    --fio: #ffcc00;
+  }
+  .ola + .slg {
+    margin-top: 20px;
+  }
+  [data-tela="inicio"] .tabs a[aria-current] {
+    border-color: transparent;
+  }
+  .ola ~ #cal-inicio {
+    margin-top: 16px;
+  }
+}
+@media print {
+  .b .ini .ola {
+    border-image: none;
+    color: #000;
+  }
+}
+/* o endereço (#inicio) tem o nome da tela: sem isto o navegador rola até ela e esconde a barra do topo */
+main[id] {
+  scroll-margin-top: 100vh;
 }
