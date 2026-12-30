@@ -275,7 +275,7 @@ $('olho').onclick = () => {
   bolsa();
 };
 poeOlho();
-$('pmo').onclick = $('phi').onclick = $('ppf').onclick = $('psb').onclick = $('pdo').onclick = () => abre(false);
+$('phi').onclick = $('ppf').onclick = $('psb').onclick = $('pdo').onclick = () => abre(false);
 addEventListener('hashchange', () => {
   if (location.hash === '#entrar') {
     history.replaceState(null, '', '#inicio');
