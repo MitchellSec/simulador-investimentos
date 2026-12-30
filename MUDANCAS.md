@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.30.0
+- Calendário em Despesas: toque no nome do mês para ver o dia de hoje, o que saiu e entrou em cada dia, contas a pagar, vencimentos e feriados. Dá para registrar uma despesa ou renda extra no dia escolhido
+
 ## 1.29.1
 - Gráficos no celular: segurar o dedo não marca mais o texto, e as informações continuam na tela depois de soltar, até tocar fora ou rolar
 

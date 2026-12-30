@@ -112,6 +112,7 @@ function despesas() {
     o += `<p class="gain" style="margin-top:10px">${Math.abs(dif) < 0.005 ? `Mesmo valor de ${nomeMes(prevM(dM))}.` : `${brl(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que em ${nomeMes(prevM(dM))}.`}</p>`;
   $('dsp-res').innerHTML = o;
   rxLista();
+  calTela();
   // categorias e maiores gastos
   const LM = LIM();
   for (const c of Object.keys(CATS)) if (LM[c] && !C.some(x => x.c === c)) C.push({ c, v: 0 });

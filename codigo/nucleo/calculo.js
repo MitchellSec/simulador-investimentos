@@ -445,3 +445,37 @@ function parcelaDivida({ valor, taxa1, taxa2 = taxa1, meses, teto = Infinity }) 
   for (let m = 2; m <= meses; m++) s += f /= 1 + taxa2;
   return Math.ceil(Math.min(valor / s, (valor + teto) / meses) * 100 - 1e-6) / 100;
 }
+
+/* ---------- calendário ---------- */
+// Domingo de Páscoa (algoritmo de Meeus, calendário gregoriano)
+function pascoa(a) {
+  const c = Math.floor(a / 100),
+    g = a % 19,
+    h = (19 * g + c - Math.floor(c / 4) - Math.floor((c - Math.floor((c + 8) / 25) + 1) / 3) + 15) % 30,
+    l = (32 + 2 * (c % 4) + 2 * Math.floor((a % 100) / 4) - h - ((a % 100) % 4)) % 7,
+    m = Math.floor((g + 11 * h + 22 * l) / 451),
+    n = h + l - 7 * m + 114;
+  return `${a}-${String(Math.floor(n / 31)).padStart(2, '0')}-${String((n % 31) + 1).padStart(2, '0')}`;
+}
+// Feriados nacionais (Leis 662/1949, 6.802/1980 e 14.759/2023) e os pontos facultativos mais conhecidos, com f: false
+function feriados(a) {
+  const P = dUTC(pascoa(a)),
+    d = q => dTxt(P + q * DIA),
+    F = {
+      [`${a}-01-01`]: 'Confraternização Universal',
+      [d(-2)]: 'Sexta-feira Santa',
+      [`${a}-04-21`]: 'Tiradentes',
+      [`${a}-05-01`]: 'Dia do Trabalho',
+      [`${a}-09-07`]: 'Independência do Brasil',
+      [`${a}-10-12`]: 'Nossa Senhora Aparecida',
+      [`${a}-11-02`]: 'Finados',
+      [`${a}-11-15`]: 'Proclamação da República',
+      ...(a >= 2024 ? { [`${a}-11-20`]: 'Consciência Negra' } : {}),
+      [`${a}-12-25`]: 'Natal',
+    },
+    O = { [d(-48)]: 'Carnaval', [d(-47)]: 'Carnaval', [d(0)]: 'Páscoa', [d(60)]: 'Corpus Christi' },
+    r = {};
+  for (const k in O) r[k] = { n: O[k], f: false };
+  for (const k in F) r[k] = { n: F[k], f: true };
+  return r;
+}
