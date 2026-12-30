@@ -193,7 +193,7 @@ O login conversa direto com o Supabase, sem biblioteca.
 
 As funções de `api/` só aceitam `GET`, conferem o que recebem e guardam a resposta em cache. Quando uma fonte falha, o site usa o último valor conhecido e mostra a data dele.
 
-Os preços são buscados pelo próprio banco, com `pg_cron`, em seis horários por dia útil. Assim, o número de visitas não aumenta o gasto com a fonte de preços.
+Os preços são buscados pelo próprio banco, com `pg_cron`, de hora em hora, das 10h30 às 18h30, em dia útil. Assim, o número de visitas não aumenta o gasto com a fonte de preços.
 
 ### 8. Aplicativo Android
 

@@ -41,7 +41,7 @@ O código, as tecnologias e as decisões estão explicados em [docs/CODIGO.md](d
 | Interface | `public/` | HTML, CSS e JavaScript sem framework |
 | Cálculos | `codigo/nucleo/calculo.js` | Funções puras, cobertas por testes |
 | Comprovantes | `codigo/nucleo/comprovante.js` e `public/ler/` | Leitura no aparelho, com pdf.js e Tesseract, e regras testadas para achar valor, data e recebedor |
-| Preços | `public/cotacoes.json` e `api/cotacoes.js` | O banco busca na brapi.dev em 6 horários fixos por dia útil (`pg_cron`) e guarda o último preço. O site só lê |
+| Preços | `public/cotacoes.json` e `api/cotacoes.js` | O banco busca na brapi.dev de hora em hora, das 10h30 às 18h30, em dia útil (`pg_cron`) e guarda o último preço. O site só lê |
 | Dividendos | `api/dividendos.js` | Função que lê os rendimentos publicados pela B3 |
 | Taxas | `api/taxas.js` | Função que lê as séries públicas do Banco Central: CDI, Selic, poupança, salário mínimo e INPC |
 | Dados | `supabase/migrations/` | PostgreSQL no Supabase |

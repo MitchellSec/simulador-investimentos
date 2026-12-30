@@ -19,18 +19,19 @@ test('só aceita GET', async () => { assert.equal((await handler({ method: 'POST
 test('próximo horário', () => {
   const p = x => proxima(new Date(x)).toISOString();
   assert.equal(p('2026-12-28T13:00:00Z'), '2026-12-28T13:30:00.000Z'); // segunda, 10h
-  assert.equal(p('2026-12-28T13:30:00Z'), '2026-12-28T15:00:00.000Z'); // 10h30 em ponto
-  assert.equal(p('2026-12-28T21:00:00Z'), '2026-12-29T13:30:00.000Z'); // 18h
+  assert.equal(p('2026-12-28T13:30:00Z'), '2026-12-28T14:30:00.000Z'); // 10h30 em ponto
+  assert.equal(p('2026-12-28T21:00:00Z'), '2026-12-28T21:30:00.000Z'); // 18h
+  assert.equal(p('2026-12-28T21:30:00Z'), '2026-12-29T13:30:00.000Z'); // 18h30
   assert.equal(p('2026-12-29T01:30:00Z'), '2026-12-29T13:30:00.000Z'); // segunda, 22h30
   assert.equal(p('2026-12-26T01:30:00Z'), '2026-12-28T13:30:00.000Z'); // sexta à noite
 });
 test('o catálogo do banco é o mesmo do arquivo e cabe na cota gratuita', () => {
   const ler = c => readFileSync(new URL('../' + c, import.meta.url), 'utf8');
   const antes = ler('supabase/migrations/20261228203000_precos.sql'), sql = ler('supabase/migrations/20261230120000_catalogo.sql') + ler('supabase/migrations/20261230130000_catalogo_150.sql');
-  const vezes = [...antes.matchAll(/cron\.schedule\('[^']+', '\d+ ([\d,]+) \* \* 1-5'/g)].reduce((s, m) => s + m[1].split(',').length, 0);
+  const [, de, ate] = ler('supabase/migrations/20261230140000_de_hora_em_hora.sql').match(/'30 (\d+)-(\d+) \* \* 1-5'/), vezes = ate - de + 1;
   const banco = [...(antes + sql).matchAll(/\('([A-Z]{4}11)'\)/g)].map(m => m[1]).sort();
   const { ativos } = JSON.parse(ler('public/cotacoes.json'));
-  assert.equal(vezes, 6); assert.ok((3 * 5 + 5) * 23 <= 990);
+  assert.equal(vezes, 9); assert.ok((3 * (vezes - 1) + 5) * 23 <= 990);
   assert.deepEqual(banco, ativos.map(a => a.t).sort()); assert.equal(new Set(banco).size, banco.length);
   for (const a of ativos) assert.ok(a.n && a.seg && a.p > 0 && a.d12 > 0 && a.d12 < a.p / 2 && (a.pvp === undefined || a.pvp > 0) && /^\d\d\/\d\d\/\d{4}$/.test(a.com), a.t);
 });

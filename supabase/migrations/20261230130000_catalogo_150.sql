@@ -1,6 +1,6 @@
 -- Catálogo com 150 fundos e variação do preço calculada com o histórico do próprio banco.
--- Cota gratuita da brapi: 1.000 consultas a cada 30 dias corridos. Por dia útil são 5 x 3 (só os mais negociados) + 5 (todos, às 18h) = 20,
--- ou seja, 460 em 23 dias úteis. O histórico de 3 meses é buscado uma vez por fundo e depois cresce sozinho até 1 ano.
+-- Cota gratuita da brapi: 1.000 consultas a cada 30 dias corridos. Durante o pregão são 3 por horário (só os mais negociados)
+-- e, no último horário do dia, 5 (todos). O histórico de 3 meses é buscado uma vez por fundo e depois cresce sozinho até 1 ano.
 alter table public.precos add column if not exists var numeric, add column if not exists var_dias int;
 
 insert into public.precos (t) values
@@ -32,7 +32,7 @@ declare
   f text; r extensions.http_response; x jsonb; hora timestamptz; hj date; usado int; pag int := 0;
   n int := 0; total int; falhas text := ''; feitos text[] := '{}'; novos text[];
   -- Durante o pregão, só as páginas com os mais negociados. No último horário do dia, todos
-  limite int := case when extract(hour from now() at time zone 'America/Sao_Paulo') >= 17 then 4 else 2 end;
+  limite int := case when extract(hour from now() at time zone 'America/Sao_Paulo') >= 18 then 4 else 2 end;
 begin
   if not exists (select 1 from vault.decrypted_secrets where name = 'brapi' and trim(decrypted_secret) <> '') then return 'sem chave'; end if;
   select coalesce(sum(consultas), 0) into usado from interno.brapi_uso where quando > now() - interval '30 days';

@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 const cfg = readFileSync(new URL('../public/config.js', import.meta.url), 'utf8');
 const url = cfg.match(/url: '([^']+)'/)?.[1], chave = cfg.match(/chave: '([^']+)'/)?.[1];
 
-// Segunda a sexta, em minutos desde a meia-noite de São Paulo: 10h30, 12h, 13h30, 15h, 16h30 e 18h
-const HORARIOS = [630, 720, 810, 900, 990, 1080];
+// Segunda a sexta, em minutos desde a meia-noite de São Paulo: de hora em hora, das 10h30 às 18h30
+const HORARIOS = [630, 690, 750, 810, 870, 930, 990, 1050, 1110];
 export function proxima(agora) {
   const d = new Date(agora.getTime() - 3 * 3600e3); // horário de São Paulo lido em UTC
   const min = d.getUTCHours() * 60 + d.getUTCMinutes(), util = x => x.getUTCDay() >= 1 && x.getUTCDay() <= 5;

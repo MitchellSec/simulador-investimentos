@@ -9,7 +9,7 @@ O app não depende de nenhuma assinatura. O código está neste repositório, e 
 | CDI, Selic e poupança | Banco Central | Todo dia | Usa `public/taxas.json` e mostra a data |
 | Salário mínimo | Banco Central, série 1619 | Em janeiro | Usa o último valor conhecido |
 | Faixas do INSS | Salário mínimo e INPC (série 188) | Quando sai o INPC de dezembro | Usa a tabela do ano anterior e avisa na tela |
-| Preço dos fundos | brapi.dev, pelo banco | 6 vezes por dia útil | Usa o último preço e mostra a data |
+| Preço dos fundos | brapi.dev, pelo banco | De hora em hora, das 10h30 às 18h30, em dia útil | Usa o último preço e mostra a data |
 | Juros de cada tipo de dívida | Banco Central | Todo mês | Usa a última média gravada no código |
 | Feriados e dias que rendem | Regra no código | Vale para qualquer ano | Não depende de fonte |
 | Dividendos dos fundos | B3 | Todo dia | Usa a última resposta, depois `public/cotacoes.json` |

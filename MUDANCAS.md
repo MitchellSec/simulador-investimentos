@@ -6,6 +6,8 @@
 - Aviso quando o preço caiu 20% ou mais no período, porque a queda faz o rendimento parecer maior
 - No computador, o ícone do Rendário fica no canto esquerdo da barra
 - Corrigido: no celular, a linha amarela do layout Preto e amarelo cortava a faixa do Início
+- Corrigido: textos amarelos difíceis de ler sobre o fundo branco
+- Preços dos fundos de hora em hora, das 10h30 às 18h30, em dia útil
 - Por dentro: o banco pega o preço de todos os fundos em uma lista só, com menos consultas do que antes, e calcula a variação com o histórico que ele mesmo guarda
 - A tela de fundos não espera mais os dividendos para aparecer
 
