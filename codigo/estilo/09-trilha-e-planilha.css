@@ -308,3 +308,7 @@
 #hpm {
   margin-top: 16px;
 }
+#mper .hint a,
+#dvs .note a {
+  color: var(--act);
+}
