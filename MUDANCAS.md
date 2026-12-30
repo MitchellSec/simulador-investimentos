@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.28.6
+- Despesas e Início: o que entra aparece em verde e o que sai, em vermelho, também nas barras e no gráfico
+
 ## 1.28.5
 - Despesas: botão Renda extra. O valor soma ao salário do mês, entra na sobra e no disponível, e dá para editar ou excluir
 

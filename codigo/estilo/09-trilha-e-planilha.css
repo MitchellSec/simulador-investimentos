@@ -339,3 +339,18 @@
     margin-top: -8px;
   }
 }
+
+/* dinheiro: verde é o que entra ou sobra, vermelho é o que sai */
+:root {
+  --sai2: color-mix(in srgb, var(--err) 50%, var(--bg));
+}
+#dsp-res .bar,
+#idr .bar {
+  background: var(--lime);
+}
+#dsp-res .bar i,
+#idr .bar i,
+.dcat .bar i:not([class]) {
+  background: var(--err);
+  border-radius: 0;
+}
