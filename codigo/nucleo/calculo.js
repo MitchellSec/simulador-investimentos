@@ -445,3 +445,52 @@ function parcelaDivida({ valor, taxa1, taxa2 = taxa1, meses, teto = Infinity }) 
   for (let m = 2; m <= meses; m++) s += f /= 1 + taxa2;
   return Math.ceil(Math.min(valor / s, (valor + teto) / meses) * 100 - 1e-6) / 100;
 }
+
+/* ---------- calendário ---------- */
+// Domingo de Páscoa (algoritmo de Meeus, calendário gregoriano)
+function pascoa(a) {
+  const c = Math.floor(a / 100),
+    g = a % 19,
+    h = (19 * g + c - Math.floor(c / 4) - Math.floor((c - Math.floor((c + 8) / 25) + 1) / 3) + 15) % 30,
+    l = (32 + 2 * (c % 4) + 2 * Math.floor((a % 100) / 4) - h - ((a % 100) % 4)) % 7,
+    m = Math.floor((g + 11 * h + 22 * l) / 451),
+    n = h + l - 7 * m + 114;
+  return `${a}-${String(Math.floor(n / 31)).padStart(2, '0')}-${String((n % 31) + 1).padStart(2, '0')}`;
+}
+// Feriados nacionais (Leis 662/1949, 6.802/1980 e 14.759/2023) e os pontos facultativos mais conhecidos, com f: false
+function feriados(a) {
+  const P = dUTC(pascoa(a)),
+    d = q => dTxt(P + q * DIA),
+    F = {
+      [`${a}-01-01`]: 'Confraternização Universal',
+      [d(-2)]: 'Sexta-feira Santa',
+      [`${a}-04-21`]: 'Tiradentes',
+      [`${a}-05-01`]: 'Dia do Trabalho',
+      [`${a}-09-07`]: 'Independência do Brasil',
+      [`${a}-10-12`]: 'Nossa Senhora Aparecida',
+      [`${a}-11-02`]: 'Finados',
+      [`${a}-11-15`]: 'Proclamação da República',
+      ...(a >= 2024 ? { [`${a}-11-20`]: 'Consciência Negra' } : {}),
+      [`${a}-12-25`]: 'Natal',
+    },
+    O = { [d(-48)]: 'Carnaval', [d(-47)]: 'Carnaval', [d(0)]: 'Páscoa', [d(60)]: 'Corpus Christi' },
+    r = {};
+  for (const k in O) r[k] = { n: O[k], f: false };
+  for (const k in F) r[k] = { n: F[k], f: true };
+  return r;
+}
+// Dia em que o CDI conta: segunda a sexta, fora os feriados bancários (nacionais, Carnaval e Corpus Christi)
+function rendeNoDia(d) {
+  const s = new Date(dUTC(d)).getUTCDay();
+  return s > 0 && s < 6 && !feriados(+d.slice(0, 4))[d];
+}
+// Quanto um depósito rende em um dia útil: a taxa do ano dividida em 252 dias
+const rendeDia = (x, d) =>
+  d > x.data && (!x.ven || d <= x.ven) && rendeNoDia(d) ? Math.max(0, saldoDe(x, d)) * (Math.pow(1 + x.tx, 1 / 252) - 1) : 0;
+// Poupança rende uma vez por mês, no dia do depósito. Depósito de 29, 30 ou 31 conta a partir do dia 1º
+function poupancaRende(data, m) {
+  const q = +data.slice(8),
+    d = `${m}-${q > 28 ? '01' : data.slice(8)}`,
+    primeiro = mesMais(data.slice(0, 7), q > 28 ? 2 : 1);
+  return m >= primeiro ? d : null;
+}

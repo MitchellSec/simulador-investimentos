@@ -84,11 +84,15 @@ function pilha(id, tid, D, K, eixo) {
     o += '</g>';
     if ((D.length - 1 - i) % ev === 0) o += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${d.n}</text>`;
   });
-  svg.innerHTML = o + `<text x="0" y="${H - 6}">${eixo}</text>`;
+  o += `<text x="0" y="${H - 6}">${eixo}</text>`;
+  const novo = !PG[id],
+    igual = PG[id]?.o === o;
+  PG[id] = { l, sl, D, K, W, tot, o };
+  // desenho igual ao que já está na tela: não mexe, para não fechar as informações que a pessoa está lendo
+  if (igual) return;
+  svg.innerHTML = o;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   $(tid).hidden = true;
-  const novo = !PG[id];
-  PG[id] = { l, sl, D, K, W, tot };
   if (!novo) return;
   const some = () => {
       $(tid).hidden = true;
@@ -108,11 +112,9 @@ function pilha(id, tid, D, K, eixo) {
           .join('');
       T.hidden = false;
       const cx = g.l + g.sl * (i + 0.5);
-      T.style.left = Math.max(0, Math.min(g.W - 230, cx > g.W / 2 ? cx - g.sl / 2 - 238 : cx + g.sl / 2 + 8)) + 'px';
+      T.style.left = Math.max(0, Math.min(g.W - T.offsetWidth, cx > g.W / 2 ? cx - g.sl / 2 - T.offsetWidth - 8 : cx + g.sl / 2 + 8)) + 'px';
     };
-  svg.addEventListener('pointermove', mostra);
-  svg.addEventListener('pointerdown', mostra);
-  svg.addEventListener('pointerleave', some);
+  sonda(svg, mostra, some);
 }
 // aba CDB: estado em S.b.rf
 const RF0 = { h: '0', t: 'cdb', cdb: '110', lci: '90', ri: '1.000,00', ra: '300,00', rp: '5', rpu: 'a' },

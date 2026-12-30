@@ -185,9 +185,7 @@ const etip = e => {
   T.hidden = false;
   T.style.left = Math.max(0, Math.min(W - 230, X(p) > W / 2 ? X(p) - 242 : X(p) + 12)) + 'px';
 };
-$('esv').addEventListener('pointermove', etip);
-$('esv').addEventListener('pointerdown', etip);
-$('esv').addEventListener('pointerleave', () => {
+sonda($('esv'), etip, () => {
   $('etip').hidden = true;
   if ($('eg')) $('eg').innerHTML = '';
 });

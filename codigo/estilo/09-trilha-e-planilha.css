@@ -375,3 +375,184 @@
 #hop > .hint:last-child {
   margin-top: 14px;
 }
+
+/* gráficos que respondem ao toque: o dedo não marca texto, e arrastar de lado percorre as barras */
+.sonda {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tip b,
+#tip b {
+  white-space: nowrap;
+}
+
+/* calendário de Despesas */
+#cal-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  padding: 0 10px;
+  font: inherit;
+  color: inherit;
+}
+#cal-b svg {
+  color: var(--act);
+  flex: none;
+}
+#cal {
+  max-width: 620px;
+  margin: 0 0 26px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+#cal-h {
+  margin: 0 0 14px;
+}
+#cal-h b {
+  display: block;
+  font-weight: 600;
+}
+#cal-h span {
+  color: var(--mut);
+  font-size: 15px;
+}
+#cal-t {
+  table-layout: fixed;
+}
+#cal-t th {
+  padding: 0 0 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mut);
+  background: none;
+  border: 0;
+  position: static;
+}
+#cal-t abbr {
+  text-decoration: none;
+}
+#cal-t td {
+  padding: 1px;
+  border: 0;
+  text-align: center;
+  background: none;
+}
+#cal-t button {
+  display: grid;
+  grid-template-rows: 24px 14px 8px;
+  justify-items: center;
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 3px 0;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+}
+#cal-t button b {
+  font-weight: 500;
+  font-size: 16px;
+  min-width: 26px;
+  line-height: 24px;
+  border-radius: 12px;
+}
+#cal-t button.ren {
+  background: color-mix(in srgb, var(--lime) 17%, transparent);
+}
+#cal-t button.nao b {
+  color: var(--mut);
+}
+#cal-t button.hj b {
+  background: var(--act);
+  color: var(--onact);
+  font-weight: 700;
+}
+#cal-t button[aria-pressed="true"] {
+  border-color: var(--act);
+}
+#cal-t small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--err);
+  white-space: nowrap;
+}
+#cal-t button > .pts {
+  display: flex;
+  gap: 3px;
+}
+#cal i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mut);
+}
+#cal i.s {
+  background: var(--err);
+}
+#cal i.e {
+  background: var(--lime);
+}
+#cal i.p {
+  background: var(--av);
+}
+#cal i.q {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: none;
+  border: 1px solid var(--rule);
+}
+#cal i.q.ren {
+  background: color-mix(in srgb, var(--lime) 30%, transparent);
+  border: 0;
+}
+#cal-r {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+.lido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#cal-t button {
+  position: relative;
+}
+#cal i.ff {
+  background: none;
+  border: 1.5px solid var(--act);
+}
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 10px 0 18px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.leg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#cal-d h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+#cal-d .hint {
+  margin: 0 0 6px;
+}
+#cal-d .row {
+  margin-top: 14px;
+}

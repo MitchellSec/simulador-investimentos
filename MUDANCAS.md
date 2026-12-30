@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.30.0
+- Calendário em Despesas: toque no nome do mês para ver o dia de hoje, o que saiu e entrou em cada dia, contas a pagar, vencimentos e feriados. Os dias em que a renda fixa rende ficam em verde, com a estimativa de quanto. Dá para registrar uma despesa ou renda extra no dia escolhido
+
+## 1.29.1
+- Gráficos no celular: segurar o dedo não marca mais o texto, e as informações continuam na tela depois de soltar, até tocar fora ou rolar
+
 ## 1.29.0
 - Ler holerite: envie o PDF, a foto ou o print (do Wiipo ou de outro app) e o salário líquido é preenchido. 13º e férias entram como renda extra. A leitura é feita no aparelho
 

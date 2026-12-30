@@ -208,6 +208,7 @@ $('olho').onclick = () => {
     localStorage.setItem('rendario-olho', olho ? '1' : '0');
   } catch {}
   poeOlho();
+  calTela();
 };
 poeOlho();
 $('phi').onclick = $('ppf').onclick = $('psb').onclick = $('pdo').onclick = () => abre(false);

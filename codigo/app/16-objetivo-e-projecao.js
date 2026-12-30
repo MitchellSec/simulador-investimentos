@@ -291,9 +291,7 @@ const htip = e => {
   T.style.left =
     Math.max(0, Math.min(hgeo.W - 250, cx > hgeo.W / 2 ? cx - hgeo.sl / 2 - 258 : cx + hgeo.sl / 2 + 8)) + 'px';
 };
-$('hsv').addEventListener('pointermove', htip);
-$('hsv').addEventListener('pointerdown', htip);
-$('hsv').addEventListener('pointerleave', () => {
+sonda($('hsv'), htip, () => {
   $('htip').hidden = true;
   document.querySelectorAll('#hsv g').forEach(g => (g.style.opacity = 1));
 });

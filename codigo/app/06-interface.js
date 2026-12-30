@@ -239,9 +239,7 @@ $('vm').onclick = () => {
   save();
 };
 $('cp').onclick = () => copiaBt($('cp'), T.map(r => r.join('\t')).join('\n'));
-$('svg').addEventListener('pointermove', tip);
-$('svg').addEventListener('pointerdown', tip);
-$('svg').addEventListener('pointerleave', () => {
+sonda($('svg'), tip, () => {
   $('tip').hidden = true;
   document.querySelectorAll('#svg g').forEach(g => (g.style.opacity = 1));
 });
