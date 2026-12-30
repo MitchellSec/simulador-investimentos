@@ -16,7 +16,6 @@
   .seg button,
   .bl,
   .op summary,
-  #cor,
   #per,
   #olho,
   .wtp button,
@@ -33,7 +32,6 @@
   .acb:active,
   .mnav button:active,
   .bons button:active svg,
-  #cor:active,
   #per:active,
   #olho:active {
     scale: 0.96;

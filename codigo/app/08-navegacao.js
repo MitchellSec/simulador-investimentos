@@ -46,6 +46,7 @@ const PERFIL = {
   metas: 'Metas',
   lembrete: 'Lembretes e avisos',
   historico: 'Histórico',
+  temas: 'Temas',
   conta: 'Conta e dados',
 };
 // endereços antigos, que podem estar em avisos já agendados no celular
@@ -78,6 +79,7 @@ function perfilMenu() {
         'Dia de guardar e avisos no celular',
     ],
     ['historico', histResumo()],
+    ['temas', TEMAS[temaAtual()] + (temaAtual() === 'auto' ? ', igual ao do aparelho' : '')],
     ['conta', 'Cópia dos seus dados, ajuda e contato'],
   ];
   const h = L.map(([k, t]) => `<a class="bl" href="#perfil-${k}"><h2>${PERFIL[k]}</h2><span>${esc(t)}</span></a>`).join('');
@@ -115,6 +117,7 @@ function aba() {
   if (v === 'mper') {
     perfilParte(h);
     avTela();
+    temaTela();
   }
   $('trab').hidden = v !== 'trab';
   if (v === 'trab') trab();

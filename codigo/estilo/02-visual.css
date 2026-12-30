@@ -134,7 +134,6 @@ h3,
 #tit {
   display: none;
 }
-#cor,
 #per,
 #olho {
   background: none;
@@ -142,7 +141,6 @@ h3,
   color: #fff;
   border-radius: 50%;
 }
-#cor:hover,
 #olho:hover,
 #per:hover {
   background: #ffffff1f;
@@ -732,7 +730,7 @@ td.chg,
   white-space: nowrap;
 }
 .tabs:has(#olho[hidden]) {
-  padding-right: 112px;
+  padding-right: 60px;
 }
 @media (max-width: 350px) {
   #tit {

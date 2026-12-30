@@ -1,5 +1,5 @@
 // Roda antes da página aparecer, para não piscar o tema errado.
-// Vale a escolha da pessoa no botão de sol e lua; sem escolha, o tema do aparelho.
+// Vale a escolha da pessoa em Perfil, Temas; sem escolha, o tema do aparelho.
 {
   let c = null;
   try {
