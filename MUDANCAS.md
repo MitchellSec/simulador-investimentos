@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.37.0
+- Dividendos da lista buscados em grupos pequenos, porque a B3 recusava o pedido de todos juntos
+
 ## 1.36.0
 - Fundos: catálogo de 7 para 150 fundos, com preço, gráfico e dividendos atualizados sozinhos
 - Escolher fundo: busca por código, nome ou tipo, e botões por tipo. Os que você já tem aparecem primeiro

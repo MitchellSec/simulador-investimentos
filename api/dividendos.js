@@ -1,8 +1,10 @@
-// GET /api/dividendos: rendimentos dos fundos da lista. GET /api/dividendos?t=HGLG11: de qualquer outro fundo.
+// GET /api/dividendos?g=0: rendimentos de um grupo de 10 fundos da lista. GET /api/dividendos?t=HGLG11: de um fundo só.
+// Em grupos porque a B3 demora ou recusa quando recebe muitos pedidos juntos. Cada grupo fica guardado na Vercel por 12 horas.
 // Fonte: dados públicos da B3, sem chave e sem custo. O endereço não tem documentação oficial, então tudo é conferido antes de usar.
 import { readFileSync } from 'node:fs';
 
 export const LISTA = JSON.parse(readFileSync(new URL('../public/cotacoes.json', import.meta.url), 'utf8')).ativos.map(a => a.t);
+export const GRUPO = 10;
 const B3 = 'https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/CompanyCall/GetListedSupplementCompany/';
 const iso = d => /^\d{2}\/\d{2}\/\d{4}$/.test(d || '') ? d.split('/').reverse().join('-') : null;
 const mes = d => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
@@ -39,11 +41,14 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).setHeader('Allow', 'GET').json({ erro: 'Use GET' });
   const t = req.query?.t;
   if (t !== undefined && (typeof t !== 'string' || !/^[A-Z]{4}11$/.test(t))) return res.status(400).json({ erro: 'Fundo inválido' });
-  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), pedidos = t ? [t] : LISTA;
-  // De 25 em 25, para não sobrecarregar a B3. Se o primeiro grupo inteiro falhar, ela está fora do ar: não insiste
+  // Sem grupo: o primeiro, para quem ainda usa a versão anterior do app
+  const g = Number(req.query?.g ?? 0);
+  if (!t && !(Number.isInteger(g) && g >= 0 && g * GRUPO < LISTA.length)) return res.status(400).json({ erro: 'Grupo inválido' });
+  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), pedidos = t ? [t] : LISTA.slice(g * GRUPO, (g + 1) * GRUPO);
+  // De 5 em 5. Se os 5 primeiros falharem, a B3 está fora do ar: não insiste
   const r = [];
-  for (let i = 0; i < pedidos.length; i += 25) {
-    r.push(...await Promise.allSettled(pedidos.slice(i, i + 25).map(x => busca(x, hoje))));
+  for (let i = 0; i < pedidos.length; i += 5) {
+    r.push(...await Promise.allSettled(pedidos.slice(i, i + 5).map(x => busca(x, hoje))));
     if (r.every(x => x.status === 'rejected')) break;
   }
   r.filter(x => x.status === 'rejected').forEach(x => console.warn('B3', x.reason.message, x.reason.cause?.code || ''));

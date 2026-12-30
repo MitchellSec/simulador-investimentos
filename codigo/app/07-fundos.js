@@ -501,9 +501,13 @@ async function dividendos(pronto) {
   };
   aplica(); // primeiro o que este aparelho já tem; a consulta de todos os fundos pode demorar
   pronto();
-  await Promise.all(
-    ['api/dividendos', ...fora.map(m => 'api/dividendos?t=' + m.t)].map(u => pega(u).then(usa, () => {})),
-  );
+  // primeiro o fundo aberto e os que a pessoa tem; depois a lista, em grupos de 10 e poucos por vez
+  const um = new Set([sel()?.t, ...CART.keys(), ...fora.map(m => m.t)].filter(t => /^[A-Z]{4}11$/.test(t || ''))),
+    fila = [...[...um].slice(0, 15).map(t => 't=' + t), ...Array.from({ length: Math.ceil(BD.ativos.length / 10) }, (_, i) => 'g=' + i)],
+    leva = async () => {
+      while (fila.length) await pega('api/dividendos?' + fila.shift()).then(usa, () => {});
+    };
+  await Promise.all([leva(), leva(), leva()]);
   try {
     localStorage.setItem(K, JSON.stringify(g));
   } catch {}
