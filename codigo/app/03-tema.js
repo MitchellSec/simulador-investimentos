@@ -44,7 +44,7 @@ const claro = () => document.documentElement.dataset.cor === 'claro';
 function poeCor(c) {
   if (c) document.documentElement.dataset.cor = 'claro';
   else delete document.documentElement.dataset.cor;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', layAtual() === 'amarelo' ? '#000000' : c ? '#0c5c3c' : '#0b4a31');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', TOPOS[layAtual()]?.[+!!c] || (c ? '#0c5c3c' : '#0b4a31'));
   gBotoes();
   if (NAT) NAT('cor', { claro: c });
 }
@@ -59,18 +59,18 @@ const temaAtual = () => {
   return 'auto';
 };
 // Layout: as cores da marca, separadas do claro e escuro
-const LAYS = { verde: 'Verde', amarelo: 'Preto e amarelo' },
-  layAtual = () => (document.documentElement.dataset.lay === 'amarelo' ? 'amarelo' : 'verde');
+const LAYS = { verde: 'Verde', amarelo: 'Preto e amarelo', azul: 'Azul', roxo: 'Roxo', oceano: 'Oceano', cobre: 'Cobre', rosa: 'Rosa', preto: 'Preto e branco' },
+  layAtual = () => document.documentElement.dataset.lay || 'verde';
 const temaTela = () => {
   $('tms').querySelectorAll('input').forEach(e => (e.checked = e.value === temaAtual()));
   $('lays').querySelectorAll('input').forEach(e => (e.checked = e.value === layAtual()));
 };
 $('lays').onchange = e => {
-  const y = e.target.value === 'amarelo';
-  if (y) document.documentElement.dataset.lay = 'amarelo';
+  const y = e.target.value !== 'verde' && e.target.value;
+  if (y) document.documentElement.dataset.lay = y;
   else delete document.documentElement.dataset.lay;
   try {
-    if (y) localStorage.setItem('juros-layout', 'amarelo');
+    if (y) localStorage.setItem('juros-layout', y);
     else localStorage.removeItem('juros-layout');
   } catch {}
   poeCor(claro());

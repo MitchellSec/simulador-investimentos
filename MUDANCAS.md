@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.35.0
+- Temas: seis layouts novos, no claro e no escuro: Azul, Roxo, Oceano, Cobre, Rosa e Preto e branco. No Cobre e no Rosa o vermelho das despesas foi ajustado para não se confundir com a cor do tema
+
 ## 1.34.0
 - Perfil: Segurança. Bloqueio do app com PIN, senha ou desenho, e biometria com o código de reserva. Depois de 5 erros, cada tentativa espera mais. Quem esquece sai da conta e entra de novo
 - Segurança também reúne: abrir com os valores escondidos, trocar a senha, sair de todos os aparelhos e, no Android, impedir prints

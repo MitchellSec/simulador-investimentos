@@ -3,15 +3,27 @@
 {
   const r = document.documentElement;
   let c = null,
-    y = false;
+    y = '';
   try {
     c = localStorage.getItem('juros-cor');
-    y = localStorage.getItem('juros-layout') === 'amarelo';
+    y = localStorage.getItem('juros-layout');
   } catch {}
   const claro = c ? c === 'claro' : matchMedia('(prefers-color-scheme: light)').matches;
   if (claro) r.dataset.cor = 'claro';
-  if (y) r.dataset.lay = 'amarelo';
-  if (claro || y) document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? '#000000' : '#0c5c3c');
+  // cor do topo de cada layout, no escuro e no claro
+  const topos = {
+    amarelo: ['#000000', '#111111'],
+    azul: ['#0d2a52', '#123a75'],
+    roxo: ['#33195c', '#4a2486'],
+    oceano: ['#063a52', '#07465f'],
+    cobre: ['#3f2a18', '#55391f'],
+    rosa: ['#4d1450', '#6e1f70'],
+    preto: ['#000', '#111'],
+  };
+  window.TOPOS = topos;
+  if (!Object.hasOwn(topos, y)) y = '';
+  if (y) r.dataset.lay = y;
+  if (claro || y) document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? topos[y][+claro] : '#0c5c3c');
 
   // Bloqueio do app: esconde tudo antes de a página aparecer. Quem decide e mostra o teclado é a parte de segurança.
   try {
