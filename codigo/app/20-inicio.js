@@ -3,6 +3,9 @@
 /* início: o resumo de tudo que a pessoa registrou */
 // verde quando sobra, vermelho quando as despesas passam do salário
 const corSobra = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
+// o Início é só resumo: cada lista mostra no máximo isto, o resto fica na tela de cada assunto
+const NO_INICIO = { tipos: 3, avisos: 2 };
+let avTudo = false;
 function inicio() {
   $('ist').hidden = pronto;
   const tem = TEM.vale > 0,
@@ -13,7 +16,7 @@ function inicio() {
   $('iva').hidden = !pronto || M.length > 0;
   $('ich').hidden = !pronto || !M.length;
   if (!pronto) {
-    ['ion', 'ilm', 'iul', 'idp', 'iav'].forEach(i => ($(i).hidden = true));
+    ['ion', 'ilm', 'idp', 'iav'].forEach(i => ($(i).hidden = true));
     return;
   }
   const m = mesDe(hoje()),
@@ -44,10 +47,18 @@ function inicio() {
       const n = qtd(k);
       return n > 1 ? `${n} depósitos` : n ? '1 depósito' : '';
     };
-  $('iond').innerHTML = P.map(
+  const P1 = P.length > NO_INICIO.tipos + 1 ? P.slice(0, NO_INICIO.tipos) : P,
+    P2 = P.slice(P1.length);
+  $('iond').innerHTML = P1.map(
     ([k]) =>
       `<a class="bl" href="#carteira" data-ti="${k}"><h2>${k === 'j' ? 'Outros' : TIPOS[k]}</h2><b>${brl(TEM.inv.por[k] || 0)}</b><span>${esc(det(k))}</span></a>`,
-  ).join('');
+  )
+    .concat(
+      P2.length
+        ? `<a class="bl" href="#carteira" data-ti="${P2[0][0]}"><h2>Mais ${P2.length} investimentos</h2><b>${brl(soma(P2, ([k]) => TEM.inv.por[k] || 0))}</b><span>${P2.map(([k]) => (k === 'j' ? 'Outros' : TIPOS[k])).join(', ')}</span></a>`
+        : [],
+    )
+    .join('');
   {
     const h = hoje(),
       lim = dTxt(dUTC(h) + 30 * DIA),
@@ -67,7 +78,10 @@ function inicio() {
         `<a class="bl" href="#extrato"><h2>Imposto da venda de fundos</h2><b>${brl(t)}</b><span>${irTarde(p.m) ? 'O prazo já passou. Veja no Extrato' : `Pague ${irPrazo(p.m)}`}</span></a>`,
       );
     $('iav').hidden = !av.length;
-    $('iav').innerHTML = av.join('');
+    const corta = !avTudo && av.length > NO_INICIO.avisos + 1;
+    $('iav').innerHTML =
+      (corta ? av.slice(0, NO_INICIO.avisos) : av).join('') +
+      (corta ? `<button type="button" class="ap" data-av="1">Ver mais ${av.length - NO_INICIO.avisos} avisos</button>` : '');
   }
   $('ilm').hidden = $('lr').hidden;
   $('ilp').textContent = $('lp').textContent;
@@ -79,8 +93,7 @@ function inicio() {
     $('idp').hidden = false;
     $('idh').textContent = l.length ? `Despesas de ${nomeMes(m)}` : 'Despesas';
     $('idv').textContent = l.length ? brl(t) : '';
-    const falta = cent(soma(l.filter(aPagar), d => d.v)),
-      linha = (a, v, c = '', q = '') => `<div><span>${a}${q ? `<small>${q}</small>` : ''}</span><b class="${c}">${v}</b></div>`;
+    const linha = (a, v, c = '', q = '') => `<div><span>${a}${q ? `<small>${q}</small>` : ''}</span><b class="${c}">${v}</b></div>`;
     // resumo do mês: quanto do salário já foi, quanto sobra e quanto dá para gastar depois de guardar
     $('idr').hidden = !l.length;
     $('idr').innerHTML = !l.length
@@ -90,13 +103,19 @@ function inicio() {
           ? linha(sobra < 0 ? 'Passou do salário' : 'Sobra do salário', brl(Math.abs(sobra)), corSobra(sobra), `de ${brl(s.v)}`) +
             linha('Disponível para gastar', brl(Math.max(0, cent(sobra - s.g))), '', `depois de guardar ${brl(s.g)}`)
           : '') +
-        (falta ? linha('Falta pagar neste mês', brl(falta)) : '') +
         (s ? '' : '<button type="button" class="lnk" data-fo="slf:sv">Informar salário para ver quanto sobra</button>');
     const Q = parcelasAbertas([...STO.despesas.values()], m);
     $('idq').hidden = !Q.length;
-    $('idq').innerHTML = Q.length
-      ? `<h3>Parcelas<b>Faltam ${brl(soma(Q, x => x.resta))}</b></h3>${Q.slice(0, 3).map(linhaP).join('')}${Q.length > 3 ? `<a class="ap" href="#despesas" data-pa="1">Ver as ${Q.length} compras parceladas</a>` : ''}`
-      : '';
+    if (Q.length) {
+      // o que vem primeiro: as parcelas deste mês ainda não pagas ou, se não houver, as do próximo mês com parcela
+      const vem = q => despesasDoMes(Q, q).filter(x => !x.pg.includes(q));
+      let q = m;
+      while (!vem(q).length) q = mesMais(q, 1);
+      $('idqv').textContent = `${brl(soma(vem(q), x => x.v))} em ${nomeMes(q)}`;
+      $('idqt').textContent =
+        `${Q.length > 1 ? Q.length + ' compras' : '1 compra'}, até ${nomeMes(Q.at(-1).fim, true)}. ` +
+        `Falta${soma(Q, x => x.falta) > 1 ? 'm' : ''} ${brl(soma(Q, x => x.resta))}`;
+    }
     const al = porCategoria(l)
       .map(x => [x.c, LIM()[x.c] ? estadoLimite(x.v, LIM()[x.c]) : 'ok'])
       .filter(x => x[1] !== 'ok')
@@ -106,22 +125,22 @@ function inicio() {
       ? `${CATS[al[0][0]]} ${al[0][1] === 'passou' ? 'passou do limite' : 'está perto do limite'}${al.length > 1 ? `, e mais ${al.length - 1}` : ''}`
       : '';
     $('idt').textContent = !l.length
-      ? 'Anote seus gastos e veja quanto sobra do salário'
+      ? STO.despesas.size
+        ? `Nenhum gasto em ${nomeMes(m)}`
+        : 'Anote seus gastos e veja quanto sobra do salário'
       : s
         ? `${pct(Math.round((t / s.v) * 100))} do salário`
         : '';
   }
   trilha();
-  $('iul').hidden = !M.length;
-  $('iuld').innerHTML = M.slice(0, 4)
-    .map(
-      x =>
-        `<div class="li"><b>${esc(x.t)}</b><b class="${x.c || ''}">${x.v}</b><span>${x.data ? dia2(x.data) : 'Sem data'}</span>${opc(x.b, esc(x.t))}</div>`,
-    )
-    .join('');
 }
 $('ilo').onclick = () => $('lok').click();
 $('inicio').addEventListener('click', e => {
+  if (e.target.closest('[data-av]')) {
+    avTudo = true;
+    inicio();
+    return;
+  }
   if (e.target.closest('[data-pa]')) setTimeout(() => $('dsp-pa').scrollIntoView({ block: 'start' }), 60);
   const ti = e.target.closest('[data-ti]')?.dataset.ti;
   if (ti) {

@@ -12,13 +12,11 @@
   border-bottom: 1px solid var(--rule);
 }
 .bl h2,
-#iul h2,
 #ilm h2 {
   font-size: 17px !important;
   margin: 0 !important;
 }
-.bl::after,
-#iul h2 a::after {
+.bl::after {
   content: "";
   position: absolute;
   right: 4px;
@@ -91,34 +89,19 @@
   padding: 0;
   margin: 0;
 }
-#ilm,
-#iul {
+#ilm {
   border-bottom: 1px solid var(--rule) !important;
   padding: 20px 0 !important;
-}
-#iul h2 {
-  position: relative;
-}
-#iul h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-#iul h2 a::after {
-  top: 7px;
-}
-#iul .li {
-  border: 0;
-  padding: 12px 0 0;
 }
 .ilv {
   color: var(--mut);
 }
 @media (min-width: 900px) {
-  .igr #iul {
+  .igr #idp {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
-  .igr:has(#ion[hidden]):has(#ilm[hidden]) #iul {
+  .igr:has(#ion[hidden]):has(#ilm[hidden]) #idp {
     grid-column: 1/-1;
   }
   .aco {

@@ -244,8 +244,7 @@
  <div id="itr" hidden><a class="bl" href="#primeiro-salario"><h2>Primeiro salário</h2><span id="itt"></span></a><button type="button" class="ap" id="itx">Esconder</button></div>
  <div class="igr"><section id="ion" hidden><div id="iond"></div></section>
  <section id="ilm" hidden><div class="bcab" style="margin:0"><h2>Lembrete de depósito</h2><details class="op"><summary aria-label="Opções de lembrete"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary><div class="opm"><button type="button" data-fo="lf:ldia">Editar</button><button type="button" class="exc" id="ilx">Excluir</button></div></details></div><p class="big2" id="ilp" style="margin:0"></p><p id="ilt" style="margin:6px 0 0"></p><button type="button" class="lnk" id="ilo" style="margin-top:12px">Já depositei</button></section>
- <section id="idp" hidden><a class="bl" href="#despesas"><h2 id="idh">Despesas</h2><b id="idv"></b><span id="idt"></span><span id="idl" class="perto" hidden></span></a><div id="idr" hidden></div><div id="idq" hidden></div></section>
- <section id="iul" hidden><h2><a href="#extrato">Últimos lançamentos</a></h2><p class="err" id="ile" role="alert"></p><div id="iuld"></div></section></div>
+ <section id="idp" hidden><a class="bl" href="#despesas"><h2 id="idh">Despesas</h2><b id="idv"></b><span id="idt"></span><span id="idl" class="perto" hidden></span></a><div id="idr" hidden></div><div id="idq" hidden><a class="bl" href="#despesas" data-pa="1"><h2>Parcelas</h2><b id="idqv"></b><span id="idqt"></span></a></div></section></div>
 </div></div></section></main>
 <main id="carteira" class="b" hidden>
 <section class="band"><div class="in">
@@ -506,6 +505,9 @@
   <div class="two"><div><label class="t" for="av-h">Horário</label><div class="f"><input type="time" id="av-h"></div></div><div id="av-sw"><label class="t" for="av-sd">Dia da semana</label><div class="f"><select id="av-sd" class="w"></select></div></div></div>
   <div class="row"><button class="go" id="av-b">Salvar avisos</button><button type="button" class="lnk" id="av-t" hidden>Ver um exemplo</button></div><p class="hint" id="av-m" role="status"></p>
   <p class="hint">Valem para este aparelho e podem chegar alguns minutos depois do horário. Depósito usa o horário do lembrete, e o semanal chega às 19:00.</p></form></div></section>
+<section class="band pf" data-pf="historico"><div class="in"><h2 class="rep">Histórico</h2>
+<p class="hint">Depósitos, compras, vendas e dividendos, do mais novo para o mais antigo. Os gastos ficam em <a href="#despesas">Despesas</a>.</p>
+<p class="err" id="hpe" role="alert"></p><div id="hpl"></div><button type="button" class="lnk" id="hpm" hidden>Mostrar mais</button></div></section>
 <section class="band pf" data-pf="dados" id="sd" hidden><div class="in"><h2 class="rep">Seus dados</h2>
 <p class="hint" style="max-width:62ch;margin-bottom:14px">Baixe uma cópia de tudo que você registrou ou traga de volta uma cópia baixada antes.</p>
 <div class="row"><button type="button" class="lnk" id="dx">Baixar meus dados</button><button type="button" class="lnk" id="di">Trazer uma cópia</button></div><input type="file" id="df" accept="application/json,.json" hidden aria-label="Arquivo com a cópia dos dados">

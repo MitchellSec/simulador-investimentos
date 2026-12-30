@@ -233,21 +233,12 @@
 #idr .bar {
   margin: 0 0 6px;
 }
-#idq h3 {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 16px;
-  margin: 14px 0 0;
+#idq {
+  margin-top: 8px;
+  border-top: 1px solid var(--rule);
 }
-#idq h3 b {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--mut);
-}
-#idq .ap {
-  display: inline-block;
-  padding: 10px 0;
+#iav > .ap {
+  padding: 12px 0;
 }
 .pcl {
   display: grid;
@@ -276,4 +267,48 @@
 }
 .pcl > span:nth-of-type(2) {
   text-align: right;
+}
+/* listas do Início em linhas compactas: nome e detalhe à esquerda, valor à direita */
+#iond .bl,
+#iav .bl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 13px 26px 13px 0;
+}
+#iond .bl > b,
+#iav .bl > b {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+#iond .bl > span,
+#iav .bl > span {
+  grid-column: 1;
+  font-size: 14px;
+}
+#iond .bl::after,
+#iav .bl::after {
+  top: calc(50% - 5px);
+}
+#idr .bar .cheio {
+  background: var(--err);
+}
+/* Perfil > Histórico */
+#hpl h2 {
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--mut);
+  margin: 26px 0 0;
+}
+#hpl h2::first-letter {
+  text-transform: uppercase;
+}
+#hpm {
+  margin-top: 16px;
+}
+#mper .hint a,
+#dvs .note a {
+  color: var(--act);
 }
