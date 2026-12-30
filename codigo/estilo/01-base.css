@@ -348,7 +348,7 @@ legend h2 {
 }
 .big {
   font-size: clamp(42px, 6.6vw, 76px);
-  color: var(--lime);
+  color: var(--act);
   letter-spacing: -0.02em;
   margin: 4px 0 16px;
   overflow-wrap: anywhere;
@@ -582,7 +582,7 @@ td.chg {
   border-bottom: 3px solid transparent;
 }
 .tabs a[aria-current] {
-  color: var(--lime);
+  color: var(--act);
   border-color: var(--lime);
 }
 .tabs {
@@ -670,13 +670,13 @@ td.chg {
   display: block;
   font-size: 24px;
   font-variant-numeric: tabular-nums;
-  color: var(--lime);
+  color: var(--act);
 }
 #jtb p {
   margin: 4px 0 0;
 }
 #jtb a {
-  color: var(--lime);
+  color: var(--act);
 }
 #pin {
   color-scheme: light;
@@ -1025,7 +1025,7 @@ td.chg {
 #mper .ok {
   margin: 0;
   font-weight: 600;
-  color: var(--lime);
+  color: var(--act);
 }
 #sr,
 #sit {
@@ -1285,7 +1285,7 @@ td.chg {
 #mini b {
   flex: none;
   font-size: 20px;
-  color: var(--lime);
+  color: var(--act);
   white-space: nowrap;
 }
 @media (max-width: 600px) {
@@ -1569,7 +1569,7 @@ a.la {
   color: var(--mut);
 }
 #bst b {
-  color: var(--lime);
+  color: var(--act);
 }
 .at {
   display: grid;
@@ -1601,7 +1601,7 @@ a.la {
   font-size: 16px;
 }
 .at .y {
-  color: var(--lime);
+  color: var(--act);
 }
 .hdr {
   display: grid;
@@ -1653,7 +1653,7 @@ a.la {
   padding: 14px;
 }
 .at .meu {
-  color: var(--lime);
+  color: var(--act);
   font-size: 13px;
 }
 .warn {
@@ -1960,7 +1960,7 @@ a.la {
 }
 .big2 {
   font: 700 clamp(24px, 3vw, 32px)/1.15 var(--letra);
-  color: var(--lime);
+  color: var(--act);
 }
 .f input[type="date"] {
   min-height: 44px;
@@ -2140,7 +2140,7 @@ a.la {
   margin-bottom: -1px;
 }
 .sub a[aria-current] {
-  color: var(--lime);
+  color: var(--act);
   border-color: var(--lime);
 }
 .b .ini .ola {

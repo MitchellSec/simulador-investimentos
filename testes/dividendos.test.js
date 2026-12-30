@@ -25,6 +25,12 @@ test('uma falha não derruba os outros; tudo falhando dá 503', async t => {
   r = await handler({ method: 'GET', query: { t: 'XPML11' } }, resposta()); assert.equal(r.s, 503);
   r = await handler({ method: 'GET', query: { t: '../x' } }, resposta()); assert.equal(r.s, 400);
 });
+test('B3 fora do ar: para depois do primeiro grupo', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const f = t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 503 }));
+  const r = await handler({ method: 'GET', query: {} }, resposta());
+  assert.equal(r.s, 503); assert.equal(f.mock.callCount(), 25); assert.ok(LISTA.length > 25);
+});
 
 test('aceita a resposta da B3 como JSON direto ou como texto com JSON dentro', () => {
   const r = [{ cashDividends: [['30/11/2026', '14/12/2026', '0,09500000000'], ['30/10/2026', '16/11/2026', '0,10000000000']].map(([lastDatePrior, paymentDate, rate]) => ({ label: 'RENDIMENTO', isinCode: 'BRXXXXCTF001', lastDatePrior, paymentDate, rate })) }];

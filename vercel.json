@@ -16,6 +16,10 @@
     "api/vivo.js": {
       "includeFiles": "public/config.js"
     },
+    "api/dividendos.js": {
+      "includeFiles": "public/cotacoes.json",
+      "maxDuration": 60
+    },
     "api/cotacoes.js": {
       "includeFiles": "public/config.js"
     },

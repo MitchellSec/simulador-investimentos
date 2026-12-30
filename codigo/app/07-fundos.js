@@ -64,12 +64,37 @@ function jaTenhoFundo(a, p) {
 }
 const nc = v => v.toLocaleString('pt-BR'),
   uni = (a, n) => (a.tipo === 'Ação' ? (n === 1 ? 'ação' : 'ações') : n === 1 ? 'cota' : 'cotas');
+// Variação do preço: a do banco quando já cobre um ano; antes disso, a do arquivo ou a do período que houver
+function varia(a) {
+  const m = Math.round((a.varDias || 0) / 30.4);
+  if (a.v12 != null && a.varDias < 345) return { v: a.v12, em: '12 meses' };
+  if (a.var != null) return { v: a.var, em: m >= 11 ? '12 meses' : `${m} meses` };
+  return a.v12 != null ? { v: a.v12, em: '12 meses' } : null;
+}
+// Busca e filtro da lista. Os tipos parecidos ficam no mesmo botão
+const GRUPOS = [
+  ['', 'Todos'],
+  ['papel', 'Papel', /papel/i],
+  ['log', 'Logística', /log[ií]stica/i],
+  ['shop', 'Shoppings', /shopping/i],
+  ['esc', 'Escritórios', /escrit[óo]rio|ag[êe]ncia/i],
+  ['tij', 'Tijolo misto', /tijolo/i],
+  ['out', 'Outros'],
+];
+const FL = { q: '', g: '' },
+  grupoDe = a => GRUPOS.find(g => g[2]?.test(a.seg || ''))?.[0] || 'out';
 function lista() {
-  $('lista').innerHTML = ativos()
+  const q = semAc(FL.q).trim(),
+    l = ativos()
+      .filter(a => (!FL.g || grupoDe(a) === FL.g) && (!q || q.split(/\s+/).every(x => semAc(`${a.t} ${a.n || ''} ${a.seg || ''}`).includes(x))))
+      .sort((a, b) => !!temDe(b.t) - !!temDe(a.t)); // os que a pessoa já tem vêm primeiro
+  $('lft').innerHTML = GRUPOS.map(([k, n]) => `<button type="button" data-fg="${k}" aria-pressed="${FL.g === k}">${n}</button>`).join('');
+  $('lqt').textContent = l.length ? `${l.length} ${l.length === 1 ? 'fundo' : 'fundos'}` : 'Nenhum fundo encontrado. Se ele existe na bolsa, toque em Adicionar fundo.';
+  $('lista').innerHTML = l
     .map(a => {
       const p = meuP(a) ?? a.p,
         d = meuD(a) ?? a.d12;
-      return `<button type="button" class="at" data-t="${esc(a.t)}" aria-pressed="${a.t === sel().t}"><span><b style="color:var(--ink)">${esc(a.t)}</b><span>${esc(a.n || 'Adicionado por você')}</span></span><span><b style="color:var(--ink)">${brl(p)}</b><span>${meuP(a) != null ? '<span class="meu">seu preço</span>, ' : ''}${a.dv && meuD(a) == null ? '≈ ' : ''}${((d / p) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ao ano</span></span></button>`;
+      return `<button type="button" class="at" data-t="${esc(a.t)}" aria-pressed="${a.t === sel().t}"><span><b style="color:var(--ink)">${esc(a.t)}</b><span>${esc(a.n || 'Adicionado por você')}</span>${a.seg || temDe(a.t) ? `<span>${esc(a.seg || '')}${temDe(a.t) ? (a.seg ? ', ' : '') + '<span class="meu">você tem</span>' : ''}</span>` : ''}</span><span><b style="color:var(--ink)">${brl(p)}</b><span>${meuP(a) != null ? '<span class="meu">seu preço</span>, ' : ''}${a.dv && meuD(a) == null ? '≈ ' : ''}${((d / p) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ao ano</span></span></button>`;
     })
     .join('');
 }
@@ -93,10 +118,15 @@ function bolsa() {
   {
     const md = a.d12 / 12,
       baixo = a.ult > 0 && a.ult < md * 0.9 && ov.bd == null;
-    $('bdv').hidden = !baixo;
-    if (baixo)
-      $('bdv').textContent =
-        `O último pagamento (${brl3(a.ult)}) foi menor que a média de 12 meses (${brl3(md)}). A renda pode ficar abaixo da simulação: no ritmo atual, seriam ${brl(a.ult * 12)} por ano. Você pode usar esse valor em "Pagou em 12 meses".`;
+    // preço em queda forte aumenta a porcentagem de rendimento sem o fundo pagar mais
+    const vr = varia(a),
+      caiu = vr && vr.v <= -20;
+    $('bdv').hidden = !baixo && !caiu;
+    $('bdv').textContent =
+      (caiu
+        ? `O preço caiu ${pct(Math.abs(vr.v))} em ${vr.em}. Isso faz o rendimento parecer maior do que é: veja o motivo da queda antes de contar com essa renda. `
+        : '') +
+      (!baixo ? '' : `O último pagamento (${brl3(a.ult)}) foi menor que a média de 12 meses (${brl3(md)}). A renda pode ficar abaixo da simulação: no ritmo atual, seriam ${brl(a.ult * 12)} por ano. Você pode usar esse valor em "Pagou em 12 meses".`);
   }
   const inteiro = a.tipo === 'Ação';
   document.querySelector('label[for=bp]').textContent = inteiro ? 'Preço da ação' : 'Preço da cota';
@@ -183,7 +213,8 @@ function bolsa() {
   if (a.pag) dt.push(['Data do pagamento', a.pag]);
   if (a.vp)
     dt.push(['Preço sobre patrimônio (P/VP)', (p / a.vp).toLocaleString('pt-BR', { maximumFractionDigits: 2 })]);
-  if (a.v12 != null) dt.push(['Preço em 12 meses', (a.v12 > 0 ? '+' : '') + pct(a.v12)]);
+  const vr = varia(a);
+  if (vr) dt.push([`Preço em ${vr.em}`, (vr.v > 0 ? '+' : '') + pct(vr.v)]);
   if (a.seg) dt.push([a.tipo === 'Ação' ? 'Setor' : 'Tipo de fundo', a.seg]);
   $('bind').innerHTML = dt.map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`).join('');
   const mes = S.b.bv === 'm',
@@ -386,12 +417,12 @@ const limpo = j => {
     }))
     .filter(a => a.p > 0);
   if (!l.length) throw 0;
-  // patrimônio e variação do preço vêm do arquivo: depois de 90 dias somem, para não mostrar número velho
-  if (dias(j.consultado, hoje()) > 90)
-    l.forEach(a => {
-      a.vp = 0;
-      a.v12 = null;
-    });
+  // patrimônio e variação do preço vêm do arquivo e somem quando ficam velhos. O patrimônio da cota muda pouco, então dura mais
+  const idade = dias(j.consultado, hoje());
+  l.forEach(a => {
+    if (idade > 180) a.vp = 0;
+    if (idade > 90) a.v12 = null;
+  });
   return l;
 };
 async function pega(u) {
@@ -418,6 +449,9 @@ async function aoVivo() {
   // se a busca falhar, vale o último preço recebido neste aparelho, desde que seja mais novo que o da lista
   let n = 0;
   BD.ativos.forEach(a => {
+    const y = j?.precos?.[a.t];
+    a.var = y?.v ?? null;
+    a.varDias = y?.d || 0;
     for (const x of [j?.precos?.[a.t], g[a.t]]) {
       const t = new Date(x?.em);
       if (x?.p > 0 && x.p < 1e5 && !isNaN(t) && iso(t) >= BD.consultado) {
@@ -437,9 +471,10 @@ async function aoVivo() {
 }
 // Só no site: rendimentos dos fundos pela B3 (api/dividendos). Se falhar, vale a última resposta deste aparelho e depois o arquivo.
 let divEm = '';
-async function dividendos() {
-  if (!gTem()) return;
-  const K = 'rendario-dividendos';
+async function dividendos(pronto) {
+  if (!gTem()) return pronto();
+  const K = 'rendario-dividendos',
+    br = d => (d ? d.split('-').reverse().join('/') : '');
   let g = {};
   try {
     g = JSON.parse(localStorage.getItem(K)) || {};
@@ -451,24 +486,29 @@ async function dividendos() {
       }
     },
     fora = S.b.meus.filter(m => !BD.ativos.some(a => a.t === m.t)).slice(0, 10);
+  const aplica = () => {
+    divEm = '';
+    for (const a of [...BD.ativos, ...fora]) {
+      const f = g[a.t],
+        lista = !fora.includes(a);
+      if (!f || !(f.em >= BD.consultado) || f.d12 > a.p) continue;
+      if (!lista || f.meses >= 11) a.d12 = f.d12;
+      a.ult = f.ult;
+      a.com = br(f.com);
+      a.pag = br(f.pag);
+      if (lista && (!divEm || f.em < divEm)) divEm = f.em;
+    }
+  };
+  aplica(); // primeiro o que este aparelho já tem; a consulta de todos os fundos pode demorar
+  pronto();
   await Promise.all(
     ['api/dividendos', ...fora.map(m => 'api/dividendos?t=' + m.t)].map(u => pega(u).then(usa, () => {})),
   );
   try {
     localStorage.setItem(K, JSON.stringify(g));
   } catch {}
-  const br = d => (d ? d.split('-').reverse().join('/') : '');
-  divEm = '';
-  for (const a of [...BD.ativos, ...fora]) {
-    const f = g[a.t],
-      lista = !fora.includes(a);
-    if (!f || !(f.em >= BD.consultado) || f.d12 > a.p) continue;
-    if (!lista || f.meses >= 11) a.d12 = f.d12;
-    a.ult = f.ult;
-    a.com = br(f.com);
-    a.pag = br(f.pag);
-    if (lista && (!divEm || f.em < divEm)) divEm = f.em;
-  }
+  aplica();
+  pronto();
 }
 const hm = d => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
   diaDe = d => {
@@ -533,20 +573,38 @@ async function cotacoes() {
     const j = await pega('cotacoes.json');
     BD = { ...j, ativos: limpo(j) };
   } catch {}
-  await Promise.all([aoVivo(), dividendos()]);
+  await aoVivo();
   // preço digitado antes de uma consulta mais nova deixa de valer
   BD.ativos.forEach(a => {
     const o = S.b.pr[a.t];
     if (o && o.em < (a.em ? iso(a.em) : BD.consultado)) delete S.b.pr[a.t];
   });
   faixa();
+  await dividendos(mostraFundos);
+}
+function mostraFundos() {
   $('bfo').textContent = BD.ativos.length
-    ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços do ${BD.fonte}, de ${dia(BD.consultado)}`}; dividendos ${divEm ? `da B3, de ${dia(divEm)}` : `do ${BD.fonte}, de ${dia(BD.consultado)}`}.`
+    ? `Fontes: ${auto ? `preços da brapi.dev, com atraso de cerca de 30 minutos` : `preços da brapi.dev, de ${dia(BD.consultado)}`}; dividendos da B3, de ${dia(divEm || BD.consultado)}; P/VP: ${BD.fonte}, de ${dia(BD.consultado)}.`
     : '';
-  campos();
+  if (!$('bf').contains(document.activeElement)) campos(); // não mexe no campo que a pessoa está preenchendo
   bolsa();
   carteira();
 }
+$('lbu').oninput = () => {
+  FL.q = $('lbu').value;
+  lista();
+};
+$('lft').onclick = e => {
+  const b = e.target.closest('[data-fg]');
+  if (!b) return;
+  FL.g = b.dataset.fg;
+  lista();
+  $('lft').querySelector(`[data-fg="${FL.g}"]`)?.focus();
+};
+$('lbf').onsubmit = e => {
+  e.preventDefault();
+  $('lbu').blur(); // fecha o teclado do celular
+};
 $('lista').onclick = e => {
   const b = e.target.closest('[data-t]');
   if (b) {
@@ -560,6 +618,8 @@ function voltaSimular() {
   else location.replace('#fundos');
 }
 $('btr').onclick = () => {
+  FL.q = FL.g = $('lbu').value = '';
+  lista();
   location.hash = 'escolher-fundo';
 };
 $('bf').addEventListener('submit', e => e.preventDefault());

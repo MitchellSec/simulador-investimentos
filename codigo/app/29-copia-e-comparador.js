@@ -51,7 +51,7 @@ function compara() {
   ids.forEach((i, n) => {
     const h =
       (n === 2 ? '<option value="">Nenhum</option>' : '') +
-      l.map(a => `<option value="${esc(a.t)}">${esc(a.t)}</option>`).join('');
+      [...l].sort((a, b) => a.t.localeCompare(b.t)).map(a => `<option value="${esc(a.t)}">${esc(a.t)}</option>`).join('');
     if ($(i).dataset.h !== h) {
       $(i).innerHTML = h;
       $(i).dataset.h = h;
@@ -73,7 +73,13 @@ function compara() {
     ],
     ['Último pagamento', a => (a.ult ? brl3(a.ult) : nd)],
     ['P/VP', a => (a.vp ? (a.pr / a.vp).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : nd)],
-    ['Preço em 12 meses', a => (a.v12 != null ? (a.v12 > 0 ? '+' : '') + pct(a.v12) : nd)],
+    [
+      'Variação do preço',
+      a => {
+        const x = varia(a);
+        return x ? `${x.v > 0 ? '+' : ''}${pct(x.v)} em ${x.em}` : nd;
+      },
+    ],
     ['Tipo', a => (a.seg ? esc(a.seg) : nd)],
     ['R$ 1.000 compram', a => cotas(Math.floor(1000 / a.pr + 1e-9))],
     ['E rendem por mês', a => brl((Math.floor(1000 / a.pr + 1e-9) * a.dd) / 12)],
