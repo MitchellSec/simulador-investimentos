@@ -83,6 +83,7 @@ function aba() {
                       ? h
                       : 'juros';
   $('mper').hidden = v !== 'mper';
+  calLugar(v);
   $('sobre').hidden = v !== 'sobre';
   $('trilha').hidden = v !== 'trilha';
   if (v === 'trilha') trilha();

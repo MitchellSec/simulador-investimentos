@@ -556,3 +556,29 @@
 #cal-d .row {
   margin-top: 14px;
 }
+
+/* calendário no Início: pequeno até a pessoa tocar */
+#cal-inicio .mnav {
+  justify-content: center;
+  margin: 0 0 4px;
+}
+#cal-inicio .mnav:has([aria-expanded="false"]) > button {
+  display: none;
+}
+#cal-inicio .mnav h2 {
+  min-width: 0;
+  font-size: 16px !important;
+}
+#cal-inicio #cal-b svg {
+  width: 18px;
+  height: 18px;
+}
+#cal-inicio #cal {
+  margin: 8px auto 6px;
+}
+#cal-inicio #cal-b {
+  white-space: nowrap;
+}
+#cal-inicio #cal-b[aria-expanded="true"] svg {
+  display: none;
+}

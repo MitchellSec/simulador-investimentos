@@ -82,7 +82,7 @@ function resumoD(m) {
 function despesas() {
   if (!$('dsp-dt').value) $('dsp-dt').value = hoje();
   $('dsp-s').disabled = !pronto;
-  $('dsp-m').textContent = nomeMes(dM, true);
+  calTitulo();
   $('dsp-a').disabled = dM <= dMin;
   $('dsp-d').disabled = dM >= dMax();
   const { l, t, s, sobra } = resumoD(dM),

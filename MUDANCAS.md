@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.30.1
+- Início: calendário no começo da tela, pequeno e com o dia de hoje. Abre ao tocar
+
 ## 1.30.0
 - Calendário em Despesas: toque no nome do mês para ver o dia de hoje, o que saiu e entrou em cada dia, contas a pagar, vencimentos e feriados. Os dias em que a renda fixa rende ficam em verde, com a estimativa de quanto. Dá para registrar uma despesa ou renda extra no dia escolhido
 
