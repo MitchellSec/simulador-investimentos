@@ -25,3 +25,9 @@ test('uma falha não derruba os outros; tudo falhando dá 503', async t => {
   r = await handler({ method: 'GET', query: { t: 'XPML11' } }, resposta()); assert.equal(r.s, 503);
   r = await handler({ method: 'GET', query: { t: '../x' } }, resposta()); assert.equal(r.s, 400);
 });
+
+test('aceita a resposta da B3 como JSON direto ou como texto com JSON dentro', () => {
+  const r = [{ cashDividends: [['30/11/2026', '14/12/2026', '0,09500000000'], ['30/10/2026', '16/11/2026', '0,10000000000']].map(([lastDatePrior, paymentDate, rate]) => ({ label: 'RENDIMENTO', isinCode: 'BRXXXXCTF001', lastDatePrior, paymentDate, rate })) }];
+  const esperado = { d12: 0.195, ult: 0.095, com: '2026-11-30', pag: '2026-12-14', meses: 2 };
+  assert.deepEqual(resume(r, '2026-12-29'), esperado); assert.deepEqual(resume(JSON.stringify(r), '2026-12-29'), esperado); assert.equal(resume('<html>', '2026-12-29'), null);
+});

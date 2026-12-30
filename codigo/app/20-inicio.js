@@ -22,7 +22,7 @@ function inicio() {
       x => x.v,
     ),
     mes = Math.max(0, jurosNoMes(m)) + div;
-  $('itot').textContent = brl(TEM.vale);
+  $('itot').textContent = brl(TEM.inv.total);
   $('irn').innerHTML =
     mes >= 0.005
       ? `<b class="up">+ ${brl(mes)}</b> em ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`
@@ -45,8 +45,8 @@ function inicio() {
       return n > 1 ? `${n} depósitos` : n ? '1 depósito' : '';
     };
   $('iond').innerHTML = P.map(
-    ([k, v]) =>
-      `<a class="bl" href="#carteira" data-ti="${k}"><h2>${k === 'j' ? 'Outros' : TIPOS[k]}</h2><b>${brl(v)}</b><span>${esc(det(k))}</span></a>`,
+    ([k]) =>
+      `<a class="bl" href="#carteira" data-ti="${k}"><h2>${k === 'j' ? 'Outros' : TIPOS[k]}</h2><b>${brl(TEM.inv.por[k] || 0)}</b><span>${esc(det(k))}</span></a>`,
   ).join('');
   {
     const h = hoje(),

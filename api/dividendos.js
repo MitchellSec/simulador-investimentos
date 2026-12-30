@@ -7,6 +7,8 @@ const mes = d => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
 
 // Soma os pagamentos dos últimos 12 meses com data-com. Amortização (devolução de capital) não é rendimento e fica de fora.
 export function resume(resposta, hoje) {
+  // Para programas, a B3 manda o JSON dentro de um texto; para o navegador, o JSON direto. Aceita os dois
+  if (typeof resposta === 'string') try { resposta = JSON.parse(resposta); } catch { return null; }
   const x = Array.isArray(resposta) ? resposta[0] : resposta, isins = {};
   const todos = (x?.cashDividends || []).map(d => ({ isin: d.isinCode, tipo: String(d.label).trim(), v: Number(String(d.rate).replace(/\./g, '').replace(',', '.')), com: iso(d.lastDatePrior), pag: iso(d.paymentDate) }))
     .filter(d => d.tipo === 'RENDIMENTO' && d.v > 0 && d.v < 1e4 && d.com && d.com <= hoje);
