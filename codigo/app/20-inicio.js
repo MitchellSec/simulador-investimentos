@@ -93,6 +93,7 @@ function inicio() {
     $('idp').hidden = false;
     $('idh').textContent = l.length ? `Despesas de ${nomeMes(m)}` : 'Despesas';
     $('idv').textContent = l.length ? brl(t) : '';
+    $('idv').className = 'dn';
     const linha = (a, v, c = '', q = '') => `<div><span>${a}${q ? `<small>${q}</small>` : ''}</span><b class="${c}">${v}</b></div>`;
     // resumo do mês: quanto do salário já foi, quanto sobra e quanto dá para gastar depois de guardar
     $('idr').hidden = !l.length && !s?.ex;

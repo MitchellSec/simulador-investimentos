@@ -25,6 +25,12 @@ async function comprovante(a) {
   let r;
   try {
     const t = await leArquivo(a);
+    const h = lerHolerite(t);
+    if (h && (h.liq || h.bruto)) {
+      cpLendo = false;
+      cpDiz('');
+      return holeriteVe(h);
+    }
     if (lerExtrato.ePdf(t)) {
       cpLendo = false;
       return extrato(t);

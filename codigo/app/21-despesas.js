@@ -56,10 +56,10 @@ const LIM = () =>
       .map(([c, v]) => [c, +v]),
   );
 const linhaD = d =>
-  `<div class="li"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${dia2(d.quando)}, ${d.n ? CATS[d.c] : 'sem nome'}${d.rep === 'p' ? `, parcela ${d.k} de ${d.x}` : d.rep === 'm' ? ', todo mês' : ''}${temPg(d) ? (aPagar(d) ? ', <span style="color:var(--av);white-space:nowrap">falta pagar</span>' : ', paga') : ''}</span>${opc(btn('xe', d.id, 'Editar') + (temPg(d) ? btn('xp', d.id, aPagar(d) ? 'Marcar como paga' : 'Marcar como não paga') : '') + btn('xd', d.id, 'Excluir'), esc(nomeD(d)))}</div>`;
+  `<div class="li"><b>${esc(nomeD(d))}</b><b class="dn">${brl(d.v)}</b><span>${dia2(d.quando)}, ${d.n ? CATS[d.c] : 'sem nome'}${d.rep === 'p' ? `, parcela ${d.k} de ${d.x}` : d.rep === 'm' ? ', todo mês' : ''}${temPg(d) ? (aPagar(d) ? ', <span style="color:var(--av);white-space:nowrap">falta pagar</span>' : ', paga') : ''}</span>${opc(btn('xe', d.id, 'Editar') + (temPg(d) ? btn('xp', d.id, aPagar(d) ? 'Marcar como paga' : 'Marcar como não paga') : '') + btn('xd', d.id, 'Excluir'), esc(nomeD(d)))}</div>`;
 // compra parcelada: em que parcela está, até quando vai e quanto falta (usada no Início e em Despesas)
 const linhaP = d =>
-  `<div class="pcl"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${d.k ? `Parcela ${d.k} de ${d.x}` : `${d.x} parcelas, a partir de ${nomeMes(d.data.slice(0, 7), true)}`}</span><span>${d.falta > 1 ? 'Faltam' : 'Falta'} ${d.falta}</span><span class="bar"><i style="width:${((d.x - d.falta) / d.x) * 100}%"></i></span><small>Termina em ${nomeMes(d.fim, true)}. ${d.falta > 1 ? 'Restam' : 'Resta'} ${brl(d.resta)}</small></div>`;
+  `<div class="pcl"><b>${esc(nomeD(d))}</b><b class="dn">${brl(d.v)}</b><span>${d.k ? `Parcela ${d.k} de ${d.x}` : `${d.x} parcelas, a partir de ${nomeMes(d.data.slice(0, 7), true)}`}</span><span>${d.falta > 1 ? 'Faltam' : 'Falta'} ${d.falta}</span><span class="bar"><i style="width:${((d.x - d.falta) / d.x) * 100}%"></i></span><small>Termina em ${nomeMes(d.fim, true)}. ${d.falta > 1 ? 'Restam' : 'Resta'} ${brl(d.resta)}</small></div>`;
 // Renda extra: o que entrou além do salário. Cada uma é um item de config, com id "ex-…", e vale só no mês da data.
 const extras = m =>
   [...STO.config]
@@ -96,13 +96,13 @@ function despesas() {
   let o = '';
   if (!pronto) o = '<p class="vz">Carregando seus registros…</p>';
   else if (!s)
-    o = `<p style="font-size:17px;font-weight:600;margin:0">${l.length ? `Você gastou em ${nm}` : 'Veja quanto sobra do seu salário'}</p>${l.length ? `<p class="num big">${brl(t)}</p>` : '<p class="gain" style="margin:6px 0 14px">Anote as contas e os gastos do dia a dia. O gráfico mostra para onde o dinheiro está indo.</p>'}<p style="margin:0 0 14px">Informe seu salário para ver quanto sobra.</p><button type="button" class="lnk" data-fo="slf:sv">Informar salário</button>`;
+    o = `<p style="font-size:17px;font-weight:600;margin:0">${l.length ? `Você gastou em ${nm}` : 'Veja quanto sobra do seu salário'}</p>${l.length ? `<p class="num big dn">${brl(t)}</p>` : '<p class="gain" style="margin:6px 0 14px">Anote as contas e os gastos do dia a dia. O gráfico mostra para onde o dinheiro está indo.</p>'}<p style="margin:0 0 14px">Informe seu salário para ver quanto sobra.</p><button type="button" class="lnk" data-fo="slf:sv">Informar salário</button>`;
   else {
     const p = (t / s.v) * 100,
       livre = cent(sobra - s.g);
     o =
       `<p style="font-size:17px;font-weight:600;margin:0">${sobra < 0 ? `Você passou ${daRenda(s)} em ${nm}` : `Sobra em ${nm}`}</p><p class="num big ${l.length ? corSobra(sobra) : ''}">${brl(Math.abs(sobra))}</p><div class="bar"><i class="${p > 100 ? 'cheio' : ''}" style="width:${Math.min(100, p)}%"></i></div><p class="gain">${t ? `As despesas são ${pct(Math.round(p))} ${daRenda(s)}.` : `Nenhuma despesa em ${nm} ainda.`}</p>` +
-      `<div class="figs">${fig('Salário', s.sal ? brl(s.sal) : 'Não informado')}${s.ex ? fig('Renda extra', '+ ' + brl(s.ex), 'up') : ''}${fig('Despesas', t ? '− ' + brl(t) : brl(0))}${falta ? fig('Falta pagar', brl(falta)) : ''}${s.g ? fig('Quer guardar', brl(s.g)) : ''}${fig(s.g ? 'Livre depois de guardar' : 'Livre para gastar', livre < 0 ? '− ' + brl(-livre) : brl(livre), livre < 0 ? 'dn' : '')}</div>` +
+      `<div class="figs">${fig('Salário', s.sal ? '+ ' + brl(s.sal) : 'Não informado', s.sal ? 'up' : '')}${s.ex ? fig('Renda extra', '+ ' + brl(s.ex), 'up') : ''}${fig('Despesas', t ? '− ' + brl(t) : brl(0), t ? 'dn' : '')}${falta ? fig('Falta pagar', brl(falta), 'dn') : ''}${s.g ? fig('Quer guardar', brl(s.g)) : ''}${fig(s.g ? 'Livre depois de guardar' : 'Livre para gastar', livre < 0 ? '− ' + brl(-livre) : brl(livre), livre < 0 ? 'dn' : '')}</div>` +
       (s.sal ? '' : '<button type="button" class="lnk" data-fo="slf:sv" style="margin-top:14px">Informar salário</button>') +
       (livre < 0 && t && s.g
         ? `<p class="gain" style="margin-top:10px">${sobra <= 0 ? `Neste mês não sobra para guardar os ${brl(s.g)}.` : `Faltam ${brl(-livre)} para guardar os ${brl(s.g)} que você planejou.`}</p>`
@@ -126,15 +126,15 @@ function despesas() {
     const L = LM[c],
       e = L && estadoLimite(v, L);
     if (L)
-      return `<div class="dcl"><button type="button" class="dcat" data-dc="${c}" aria-pressed="${dCat === c}"${v ? '' : ' disabled'}><b>${CATS[c]}</b><b>${brl(v)}</b><span class="bar"><i class="${e}" style="width:${Math.min(100, (v / L) * 100)}%"></i></span><small>Limite de ${brl(L)}</small><small class="${e}">${e === 'passou' ? `Passou ${brl(v - L)}` : Math.abs(L - v) < 0.005 ? 'Chegou no limite' : `${e === 'perto' ? 'Só restam' : 'Restam'} ${brl(L - v)}`}</small></button>${opc(btn('lme', c, 'Editar') + btn('lmx', c, 'Excluir'), 'limite de ' + CATS[c])}</div>`;
-    return `<button type="button" class="dcat" data-dc="${c}" aria-pressed="${dCat === c}"><b>${CATS[c]}</b><b>${brl(v)}</b><span class="bar"><i style="width:${(v / mx) * 100}%"></i></span><small>${pct(Math.round((v / t) * 100))} dos gastos</small><small>${!ant ? '' : !antC[c] ? 'novo neste mês' : Math.abs(d) < 0.005 ? 'igual ao mês anterior' : `${brl(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'}`}</small></button>`;
+      return `<div class="dcl"><button type="button" class="dcat" data-dc="${c}" aria-pressed="${dCat === c}"${v ? '' : ' disabled'}><b>${CATS[c]}</b><b class="${v ? 'dn' : ''}">${brl(v)}</b><span class="bar"><i class="${e}" style="width:${Math.min(100, (v / L) * 100)}%"></i></span><small>Limite de ${brl(L)}</small><small class="${e}">${e === 'passou' ? `Passou ${brl(v - L)}` : Math.abs(L - v) < 0.005 ? 'Chegou no limite' : `${e === 'perto' ? 'Só restam' : 'Restam'} ${brl(L - v)}`}</small></button>${opc(btn('lme', c, 'Editar') + btn('lmx', c, 'Excluir'), 'limite de ' + CATS[c])}</div>`;
+    return `<button type="button" class="dcat" data-dc="${c}" aria-pressed="${dCat === c}"><b>${CATS[c]}</b><b class="${v ? 'dn' : ''}">${brl(v)}</b><span class="bar"><i style="width:${(v / mx) * 100}%"></i></span><small>${pct(Math.round((v / t) * 100))} dos gastos</small><small>${!ant ? '' : !antC[c] ? 'novo neste mês' : Math.abs(d) < 0.005 ? 'igual ao mês anterior' : `${brl(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'}`}</small></button>`;
   }).join('');
   $('dsp-top').innerHTML = [...l]
     .sort((x, y) => y.v - x.v)
     .slice(0, 5)
     .map(
       d =>
-        `<div class="li"><b>${esc(nomeD(d))}</b><b>${brl(d.v)}</b><span>${CATS[d.c]}</span><span style="text-align:right">${s ? pct(Math.round((d.v / s.v) * 1000) / 10) + ' ' + daRenda(s) : pct(Math.round((d.v / t) * 100)) + ' dos gastos'}</span></div>`,
+        `<div class="li"><b>${esc(nomeD(d))}</b><b class="dn">${brl(d.v)}</b><span>${CATS[d.c]}</span><span style="text-align:right">${s ? pct(Math.round((d.v / s.v) * 1000) / 10) + ' ' + daRenda(s) : pct(Math.round((d.v / t) * 100)) + ' dos gastos'}</span></div>`,
     )
     .join('');
   // lista
@@ -170,7 +170,7 @@ function despesas() {
     med = com.length ? cent(soma(com, g => g.fx + g.di) / com.length) : 0,
     maior = com.reduce((x, g) => (!x || g.fx + g.di > x.fx + x.di ? g : x), null);
   $('dsp-qf').innerHTML =
-    `<div><span><i style="background:var(--mint)"></i>Contas que se repetem</span><b>${brl(G.at(-1).fx)}</b></div><div><span><i style="background:var(--lime)"></i>Dia a dia</span><b>${brl(G.at(-1).di)}</b></div>` +
+    `<div><span><i style="background:var(--sai2)"></i>Contas que se repetem</span><b class="dn">${brl(G.at(-1).fx)}</b></div><div><span><i style="background:var(--err)"></i>Dia a dia</span><b class="dn">${brl(G.at(-1).di)}</b></div>` +
     (com.length > 1
       ? fig('Média por mês', brl(med)) + fig('Mês mais caro', `${nomeMes(maior.m)}, ${brl(maior.fx + maior.di)}`)
       : '');
@@ -179,8 +179,8 @@ function despesas() {
     'dsp-tp',
     G,
     [
-      ['fx', 'Contas que se repetem', '--mint'],
-      ['di', 'Dia a dia', '--lime'],
+      ['fx', 'Contas que se repetem', '--sai2'],
+      ['di', 'Dia a dia', '--err'],
     ],
     'Mês',
   );
