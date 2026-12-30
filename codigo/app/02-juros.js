@@ -367,98 +367,44 @@ function porAno() {
     };
   });
 }
-let geo = null;
 function draw() {
   if (!R) return;
-  const svg = $('svg'),
-    W = svg.clientWidth,
-    H = svg.clientHeight;
-  if (!W) return;
-  const D = porAno(),
-    l = 64,
-    b = 48,
-    t = 10,
-    w = W - l,
-    h = H - b - t,
-    max = Math.max(...D.map(d => d.saldo), 1);
-  const raw = max / 4,
-    p = 10 ** Math.floor(Math.log10(raw)),
-    st = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw),
-    top = Math.ceil(max / st) * st,
-    y = v => t + h - (v / top) * h;
-  const sl = w / D.length,
-    bw = Math.min(sl * 0.72, 56);
-  let o = '';
-  for (let v = 0; v <= top + st / 2; v += st)
-    o += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
-  const ev = Math.max(1, Math.ceil(30 / sl));
-  let last = -1e9;
-  D.forEach((d, i) => {
-    const cx = l + sl * (i + 0.5),
-      x = cx - bw / 2,
-      y0 = y(0),
-      yi = y(d.investido),
-      ys = y(d.saldo),
-      r = 0,
-      gap = yi - ys > 4 && y0 - yi > 4 ? 2 : 0;
-    const bar = (a, z, c, rd) =>
-      z - a < 0.5
-        ? ''
-        : `<path fill="var(${c})" d="M${x} ${z}V${a + Math.min(rd, z - a)}q0 ${-Math.min(rd, z - a)} ${rd} ${-Math.min(rd, z - a)}H${x + bw - rd}q${rd} 0 ${rd} ${Math.min(rd, z - a)}V${z}Z"/>`;
-    const yj = y(R.ja),
-      gj = R.ja && yj - yi > 4 ? 2 : 0;
-    o +=
-      `<g data-b="${i}">` +
-      (R.ja ? bar(yj, y0, '--ja', yj - yi < 0.5 && yi - ys < 0.5 ? r : 0) : '') +
-      bar(yi, R.ja ? yj - gj : y0, '--mint', yi - ys < 0.5 ? r : 0) +
-      bar(ys, yi - gap, '--lime', r) +
-      '</g>';
-    if (i % ev === 0) o += `<text x="${cx}" y="${H - 26}" text-anchor="middle">${i + 1}</text>`;
-    if ((i === 0 || (d.chg && R.por[i] != null)) && R.muda) {
-      const s = 'R$ ' + short(d.aporte),
-        half = s.length * 3.7;
-      if (cx - half > Math.max(last + 8, 56) && cx + half <= W + 4) {
-        o += `<text x="${cx}" y="${H - 7}" text-anchor="middle" style="fill:var(--lime);font-weight:600">${s}</text>`;
-        last = cx + half;
-      }
-    }
-  });
-  o += `<text x="0" y="${H - 26}">Ano</text>` + (R.muda ? `<text x="0" y="${H - 7}">Por mês</text>` : '');
-  svg.innerHTML = o;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  geo = { l, sl, D, W };
-  $('tip').hidden = true;
-}
-function tip(e) {
-  if (!geo) return;
-  const x = e.clientX - $('svg').getBoundingClientRect().left,
-    i = Math.floor((x - geo.l) / geo.sl),
-    d = geo.D[i],
-    T = $('tip');
-  document.querySelectorAll('#svg g').forEach((g, k) => (g.style.opacity = d && k !== i ? 0.55 : 1));
-  if (!d) {
-    T.hidden = true;
-    return;
-  }
-  const q = [
-    ['Por mês', d.aporte],
-    ...(R.ja
-      ? [
-          ['Já tinha', R.ja],
-          ['Dinheiro novo', d.investido - R.ja],
-        ]
-      : [['Investido', d.investido]]),
-    ['Juros', d.ganho],
-    ['Total', d.saldo],
-  ];
-  if (R.ir) q.push(['Sem imposto', d.liq]);
-  T.innerHTML =
-    `<b>${d.m % 12 ? `Mês ${d.m}` : `Fim do ano ${d.a}`}</b>` +
-    q.map(([a, v]) => `<div><span>${a}</span><b>${brl(v)}</b></div>`).join('');
-  T.hidden = false;
-  const cx = geo.l + geo.sl * (i + 0.5);
-  T.style.left =
-    Math.max(0, Math.min(geo.W - 210, cx > geo.W / 2 ? cx - geo.sl / 2 - 218 : cx + geo.sl / 2 + 8)) + 'px';
+  pilha(
+    'svg',
+    'tip',
+    porAno().map((d, i) => ({
+      n: String(i + 1),
+      t: d.m % 12 ? `Mês ${d.m}` : `Fim do ano ${d.a}`,
+      ja: R.ja,
+      novo: d.investido - R.ja,
+      jur: d.ganho,
+      ap: d.aporte,
+      liq: d.liq,
+      muda: i === 0 || (d.chg && R.por[i] != null),
+    })),
+    [
+      ['ja', 'Já tinha', '--ja'],
+      ['novo', R.ja ? 'Dinheiro novo' : 'Investido', '--mint'],
+      ['jur', 'Juros', '--lime'],
+    ],
+    'Ano',
+    {
+      acum: true,
+      ...(R.muda ? { rod: ['Por mês', d => (d.muda ? 'R$ ' + short(d.ap) : '')] } : {}),
+      tip: d => [
+        ['Por mês', brl(d.ap)],
+        ...(R.ja
+          ? [
+              ['Já tinha', brl(R.ja)],
+              ['Dinheiro novo', brl(d.novo)],
+            ]
+          : [['Investido', brl(d.novo)]]),
+        ['Juros', brl(d.jur)],
+        ['Total', brl(d.ja + d.novo + d.jur)],
+        ...(R.ir ? [['Sem imposto', brl(d.liq)]] : []),
+      ],
+    },
+  );
 }
 function table() {
   if (!R) return;
@@ -536,20 +482,20 @@ const TIPOS = {
     a: 'Ações e ETFs',
   },
   FIXA = 'cltpj',
-  TODOS = FIXA + 'fa',
-  letras = (h, s = TODOS) => [...s].filter(k => h === '1' || String(h).includes(k));
+  letras = (h, s = FIXA) => [...s].filter(k => h === '1' || String(h).includes(k));
 const jaDe = (h, s) => Math.round(letras(h, s).reduce((t, k) => t + (TEM.por[k] || 0), 0) * 100) / 100;
 const liga = (h, k, v) =>
   letras(h)
     .filter(x => x !== k)
     .concat(v ? k : [])
     .join('') || '0';
-// caixas de seleção usadas na aba Juros (tudo) e na aba CDB (só renda fixa): aparece só o que a pessoa tem
-function escolhas(h, onde, s = TODOS) {
+// caixas de seleção usadas em Juros e em CDB: aparece só a renda fixa que a pessoa tem
+// fundos e ações ficam de fora: não rendem por taxa. Os fundos têm a própria opção na tela de Fundos
+function escolhas(h, onde, s = FIXA) {
   if (!TEM.ok) return '<p class="hint">Carregando seus registros…</p>';
   const tem = [...s].filter(k => TEM.por[k] > 0);
   if (!tem.length)
-    return `<p class="hint">${s === TODOS ? 'Você ainda não registrou nada.' : 'Você ainda não registrou CDB nem outra renda fixa.'} <a href="#carteira">Registrar o que já tenho</a></p>`;
+    return `<p class="hint">Você ainda não registrou CDB nem outra renda fixa. <a href="#carteira">Registrar o que já tenho</a></p>`;
   return `<div class="esc">${tem.map(k => `<label><input type="checkbox" data-${onde}="${k}"${letras(h).includes(k) ? ' checked' : ''}><span>${TIPOS[k]}</span><b>${brl(TEM.por[k])}</b></label>`).join('')}</div><p class="hint">Só o que você marcar entra no começo da simulação e passa a render à taxa escolhida. <a href="#carteira">Ver minha carteira</a></p>`;
 }
 function jaTenho() {

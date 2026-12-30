@@ -44,7 +44,7 @@ const claro = () => document.documentElement.dataset.cor === 'claro';
 function poeCor(c) {
   if (c) document.documentElement.dataset.cor = 'claro';
   else delete document.documentElement.dataset.cor;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', c ? '#0c5c3c' : '#0b4a31');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', layAtual() === 'amarelo' ? '#000000' : c ? '#0c5c3c' : '#0b4a31');
   gBotoes();
   if (NAT) NAT('cor', { claro: c });
 }
@@ -58,7 +58,23 @@ const temaAtual = () => {
   } catch {}
   return 'auto';
 };
-const temaTela = () => $('tms').querySelectorAll('input').forEach(e => (e.checked = e.value === temaAtual()));
+// Layout: as cores da marca, separadas do claro e escuro
+const LAYS = { verde: 'Verde', amarelo: 'Preto e amarelo' },
+  layAtual = () => (document.documentElement.dataset.lay === 'amarelo' ? 'amarelo' : 'verde');
+const temaTela = () => {
+  $('tms').querySelectorAll('input').forEach(e => (e.checked = e.value === temaAtual()));
+  $('lays').querySelectorAll('input').forEach(e => (e.checked = e.value === layAtual()));
+};
+$('lays').onchange = e => {
+  const y = e.target.value === 'amarelo';
+  if (y) document.documentElement.dataset.lay = 'amarelo';
+  else delete document.documentElement.dataset.lay;
+  try {
+    if (y) localStorage.setItem('juros-layout', 'amarelo');
+    else localStorage.removeItem('juros-layout');
+  } catch {}
+  poeCor(claro());
+};
 $('tms').onchange = e => {
   const t = e.target.value;
   try {

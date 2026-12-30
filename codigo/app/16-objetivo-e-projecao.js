@@ -161,7 +161,6 @@ $('ox').onclick = async () => {
   }
 };
 /* projeção do que a pessoa já tem, com ou sem depósito por mês */
-let hgeo = null;
 function projecao() {
   const Z = [1, 5, 10, 20].includes(S.b.hz) ? S.b.hz : 10,
     tem = TEM.vale > 0;
@@ -219,82 +218,32 @@ function projecao() {
       brl(p.t),
     ]),
   ]);
-  const svg = $('hsv'),
-    W = svg.clientWidth,
-    H = svg.clientHeight;
-  if (!W) return;
-  const l = 64,
-    b = 30,
-    t = 10,
-    w = W - l,
-    h = H - b - t,
-    max = Math.max(...P.map(p => p.t)),
-    raw = max / 4,
-    p10 = 10 ** Math.floor(Math.log10(raw)),
-    st = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x >= raw),
-    top = Math.ceil(max / st) * st,
-    y = v => t + h - (v / top) * h,
-    sl = w / P.length,
-    bw = Math.min(sl * 0.72, 56),
-    ev = Math.max(1, Math.ceil(38 / sl));
-  let o = '';
-  for (let v = 0; v <= top + st / 2; v += st)
-    o += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
-  P.forEach((p, i) => {
-    const cx = l + sl * (i + 0.5),
-      x = cx - bw / 2,
-      y0 = y(0),
-      yb = y(TEM.vale + p.d),
-      yt = y(p.t),
-      q = 0,
-      g = yb - yt > 4 ? 2 : 0,
-      bar = (a, z, c, rd) =>
-        z - a < 0.5
-          ? ''
-          : `<path fill="var(${c})" d="M${x} ${z}V${a + Math.min(rd, z - a)}q0 ${-Math.min(rd, z - a)} ${rd} ${-Math.min(rd, z - a)}H${x + bw - rd}q${rd} 0 ${rd} ${Math.min(rd, z - a)}V${z}Z"/>`;
-    o += `<g>${bar(yb, y0, '--mint', yb - yt < 0.5 ? q : 0)}${bar(yt, yb - g, '--lime', q)}</g>`;
-    if (i % ev === 0) o += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${i ? i : 'Hoje'}</text>`;
-  });
-  svg.innerHTML = o + `<text x="0" y="${H - 6}">${Z === 1 ? 'Mês' : 'Ano'}</text>`;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  hgeo = { l, sl, P, W, nome };
-  $('htip').hidden = true;
-}
-const htip = e => {
-  if (!hgeo) return;
-  const i = Math.floor((e.clientX - $('hsv').getBoundingClientRect().left - hgeo.l) / hgeo.sl),
-    p = hgeo.P[i],
-    T = $('htip');
-  document.querySelectorAll('#hsv g').forEach((g, k) => (g.style.opacity = p && k !== i ? 0.55 : 1));
-  if (!p) {
-    T.hidden = true;
-    return;
-  }
-  T.innerHTML =
-    `<b>${hgeo.nome(p)}</b>` +
+  pilha(
+    'hsv',
+    'htip',
+    P.map((p, i) => ({ n: i ? String(i) : 'Hoje', t: nome(p), b: TEM.vale + p.d, r: Math.max(0, p.r), p })),
     [
-      ...(TEM.jur && TEM.fii
-        ? [
-            ['Juros compostos', p.j],
-            ['Fundos', p.f],
-          ]
-        : []),
-      ...(TEM.ac ? [['Ações, sem variação', TEM.ac]] : []),
-      ...(p.d ? [['Depositado', p.d]] : []),
-      ['Rendimento', p.r],
-      ['Total', p.t],
-    ]
-      .map(([a, v]) => `<div><span>${a}</span><b>${brl(v)}</b></div>`)
-      .join('');
-  T.hidden = false;
-  const cx = hgeo.l + hgeo.sl * (i + 0.5);
-  T.style.left =
-    Math.max(0, Math.min(hgeo.W - 250, cx > hgeo.W / 2 ? cx - hgeo.sl / 2 - 258 : cx + hgeo.sl / 2 + 8)) + 'px';
-};
-sonda($('hsv'), htip, () => {
-  $('htip').hidden = true;
-  document.querySelectorAll('#hsv g').forEach(g => (g.style.opacity = 1));
-});
+      ['b', nv ? 'Você tem e deposita' : 'Você tem hoje', '--mint'],
+      ['r', 'Rendimento', '--lime'],
+    ],
+    Z === 1 ? 'Mês' : 'Ano',
+    {
+      acum: true,
+      tip: ({ p }) => [
+        ...(two
+          ? [
+              ['Juros compostos', brl(p.j)],
+              ['Fundos', brl(p.f)],
+            ]
+          : []),
+        ...(TEM.ac ? [['Ações, sem variação', brl(TEM.ac)]] : []),
+        ...(p.d ? [['Depositado', brl(p.d)]] : []),
+        ['Rendimento', brl(p.r)],
+        ['Total', brl(p.t)],
+      ],
+    },
+  );
+}
 $('hz').onclick = e => {
   const z = +e.target.dataset.z;
   if (z) {

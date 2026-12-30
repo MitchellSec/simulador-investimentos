@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.34.0
+- Perfil: Segurança. Bloqueio do app com PIN, senha ou desenho, e biometria com o código de reserva. Depois de 5 erros, cada tentativa espera mais. Quem esquece sai da conta e entra de novo
+- Segurança também reúne: abrir com os valores escondidos, trocar a senha, sair de todos os aparelhos e, no Android, impedir prints
+- Gráficos: cada um pode ser visto em colunas, área, linhas ou rosca, e a escolha fica guardada. Botões para copiar e baixar a imagem, que sai no formato escolhido. O PDF também usa o formato escolhido
+- Corrigido: em Juros compostos, "Somar o que já tenho" mostrava fundos e ações. Agora só aparecem CDB, caixinha e outra renda fixa
+- Temas: layout preto e amarelo, no claro e no escuro
+- App Android 1.5.0: biometria, bloqueio de prints e imagem dos gráficos
+- Por dentro: todos os gráficos usam o mesmo desenho (`03-grafico.js`)
+
 ## 1.33.0
 - Perfil: Temas, com claro, escuro e automático (igual ao do aparelho). O botão de sol e lua saiu do topo e da tela de entrar, que segue sempre o tema do aparelho
 

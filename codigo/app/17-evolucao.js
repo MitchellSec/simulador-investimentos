@@ -89,7 +89,6 @@ function contraCdi() {
   }
   return { t };
 }
-let egeo = null;
 function evolucao() {
   const P = pontos();
   $('evs').hidden = !P.length;
@@ -122,73 +121,33 @@ function evolucao() {
       .reverse()
       .map(p => [nome(p), brl(p.pos), brl(p.vale), sinal(p.vale - p.pos)]),
   ]);
-  const svg = $('esv'),
-    W = svg.clientWidth,
-    H = svg.clientHeight;
-  if (!W) return;
-  const l = 64,
-    b = 30,
-    t = 10,
-    w = W - l - 10,
-    h = H - b - t,
-    max = Math.max(...P.map(p => Math.max(p.vale, p.pos)), 1),
-    raw = max / 4,
-    p10 = 10 ** Math.floor(Math.log10(raw)),
-    st = [1, 2, 2.5, 5, 10].map(z => z * p10).find(z => z >= raw),
-    top = Math.ceil(max / st - 1e-9) * st,
-    T0 = +new Date(P[0].d),
-    T1 = +new Date(u.d),
-    X = p => l + ((+new Date(p.d) - T0) / (T1 - T0)) * w,
-    y = v => t + h - (v / top) * h;
-  let o = '';
-  for (let v = 0; v <= top + st / 2; v += st)
-    o += `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
-  const linha = (k, c) =>
-    `<path fill="none" stroke="var(${c})" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" d="M${P.map(p => X(p) + ' ' + y(p[k])).join('L')}"/>`;
-  o +=
-    linha('pos', '--mint') +
-    linha('vale', '--lime') +
-    `<circle cx="${X(u)}" cy="${y(u.vale)}" r="5" fill="var(--lime)" stroke="var(--bg)" stroke-width="2"/><g id="eg"></g>`;
-  let ult = -1e9;
-  P.forEach((p, i) => {
-    const s = i === P.length - 1 ? 'Hoje' : p.d.slice(5, 7) + '/' + p.d.slice(2, 4),
-      fim = i === P.length - 1,
-      cx = X(p),
-      a = fim ? 'end' : i ? 'middle' : 'start',
-      e = fim ? cx - 32 : i ? cx - 18 : cx;
-    if (e < ult + 10 || (!fim && (X(u) - cx < 62 || (i && mesDe(p.d) === mesDe(P[0].d))))) return;
-    o += `<text x="${fim ? W : cx}" y="${H - 6}" text-anchor="${a}">${s}</text>`;
-    ult = fim ? W : i ? cx + 18 : cx + 36;
-  });
-  svg.innerHTML = o;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  egeo = { P, X, y, W, t, h };
-  $('etip').hidden = true;
-}
-const etip = e => {
-  if (!egeo) return;
-  const { P, X, y, W, t, h } = egeo,
-    x = e.clientX - $('esv').getBoundingClientRect().left,
-    p = P.reduce((a, b) => (Math.abs(X(b) - x) < Math.abs(X(a) - x) ? b : a)),
-    T = $('etip');
-  $('eg').innerHTML =
-    `<line x1="${X(p)}" x2="${X(p)}" y1="${t}" y2="${t + h}" stroke="var(--mut)"/><circle cx="${X(p)}" cy="${y(p.pos)}" r="4.5" fill="var(--mint)" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(p)}" cy="${y(p.vale)}" r="4.5" fill="var(--lime)" stroke="var(--bg)" stroke-width="2"/>`;
-  T.innerHTML =
-    `<b>${dia2(p.d)}</b>` +
+  const T0 = +new Date(P[0].d),
+    T1 = +new Date(u.d);
+  pilha(
+    'esv',
+    'etip',
+    P.map((p, i) => ({
+      n: i === P.length - 1 ? 'Hoje' : i && mesDe(p.d) === mesDe(P[i - 1].d) ? '' : p.d.slice(5, 7) + '/' + p.d.slice(2, 4),
+      t: dia2(p.d),
+      x: (+new Date(p.d) - T0) / (T1 - T0 || 1),
+      pos: p.pos,
+      vale: p.vale,
+    })),
     [
-      ['Você colocou', brl(p.pos)],
-      ['Valia', brl(p.vale)],
-      ['Diferença', sinal(p.vale - p.pos)],
-    ]
-      .map(([a, v]) => `<div><span>${a}</span><b>${v}</b></div>`)
-      .join('');
-  T.hidden = false;
-  T.style.left = Math.max(0, Math.min(W - 230, X(p) > W / 2 ? X(p) - 242 : X(p) + 12)) + 'px';
-};
-sonda($('esv'), etip, () => {
-  $('etip').hidden = true;
-  if ($('eg')) $('eg').innerHTML = '';
-});
+      ['pos', 'Você colocou', '--mint'],
+      ['vale', 'Valia', '--lime'],
+    ],
+    '',
+    {
+      solto: true,
+      tip: d => [
+        ['Você colocou', brl(d.pos)],
+        ['Valia', brl(d.vale)],
+        ['Diferença', sinal(d.vale - d.pos)],
+      ],
+    },
+  );
+}
 // guarda o preço dos fundos da pessoa uma vez por mês e atualiza se mudar
 let fotoT = 0;
 function foto() {

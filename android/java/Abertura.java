@@ -11,10 +11,13 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.OpenableColumns;
@@ -23,6 +26,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -38,6 +42,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -64,6 +69,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -83,7 +90,7 @@ public class Abertura extends Activity {
     private View capa, falha;
     private CredentialManager contas;
     private ValueCallback<Uri[]> escolha;
-    private String textoSalvar;
+    private byte[] conteudoSalvar;
     private Pedido salvando, agenda, avisos;
     private JSONArray avisosNovos;
     private static final int PERMISSAO_AVISOS = 4;
@@ -126,6 +133,7 @@ public class Abertura extends Activity {
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         site = getString(R.string.site);
+        protege(getPreferences(MODE_PRIVATE).getBoolean("protege", false));
         contas = CredentialManager.create(this);
         raiz = new FrameLayout(this);
         raiz.setBackgroundColor(fundo());
@@ -374,7 +382,14 @@ public class Abertura extends Activity {
                 case "login": entrar(o.getString("nonce"), p); break;
                 case "agenda": pedeAgenda(o.optString("email"), p); break;
                 case "sair": sair(p); break;
-                case "salvar": salvar(o.getString("nome"), o.getString("mime"), o.getString("texto"), p); break;
+                case "salvar": salvar(o.getString("nome"), o.getString("mime"), conteudo(o), p); break;
+                case "copiarImagem": copiarImagem(conteudo(o), p); break;
+                case "biometria": biometria(o.optString("acao"), o.optString("reserva", "Cancelar"), p); break;
+                case "protege":
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("protege", o.optBoolean("ligado")).apply();
+                    protege(o.optBoolean("ligado"));
+                    p.responde("ok", "1");
+                    break;
                 case "copiar":
                     getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Rendário", o.getString("texto")));
                     p.responde("ok", "1");
@@ -396,9 +411,76 @@ public class Abertura extends Activity {
                 case "cor": cor(o.optBoolean("claro")); p.responde("ok", "1"); break;
                 default: p.responde("erro", "pedido desconhecido");
             }
-        } catch (JSONException invalido) {
+        } catch (JSONException | IllegalArgumentException invalido) {
             // mensagem fora do formato: ignora
         }
+    }
+
+    /** O arquivo a guardar: texto, ou imagem em base64. */
+    private static byte[] conteudo(JSONObject o) throws JSONException {
+        return o.has("dados") ? Base64.decode(o.getString("dados"), Base64.DEFAULT) : o.getString("texto").getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** Copia a imagem do gráfico. Ela fica na pasta temporária do app, e a próxima cópia entra no lugar. */
+    private void copiarImagem(byte[] imagem, Pedido p) {
+        File pasta = new File(getCacheDir(), "graficos"), f = new File(pasta, "grafico.png");
+        if (!pasta.isDirectory() && !pasta.mkdirs()) {
+            p.responde("erro", "sem espaço");
+            return;
+        }
+        try (FileOutputStream s = new FileOutputStream(f)) {
+            s.write(imagem);
+        } catch (Exception e) {
+            p.responde("erro", "não gravou");
+            return;
+        }
+        Uri u = FileProvider.getUriForFile(this, getPackageName() + ".arquivos", f);
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newUri(getContentResolver(), "Gráfico do Rendário", u));
+        p.responde("ok", "1");
+    }
+
+    /** Digital ou rosto. Quem confere é o Android: o app só fica sabendo se deu certo. */
+    private void biometria(String acao, String reserva, Pedido p) {
+        if (!temBiometria()) {
+            p.responde("indisponivel", "1");
+            return;
+        }
+        if ("pode".equals(acao)) {
+            p.responde("ok", "1");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < 28) return;
+        new BiometricPrompt.Builder(this)
+                .setTitle("Rendário")
+                .setSubtitle("Confirme que é você")
+                .setNegativeButton(reserva, getMainExecutor(), (d, qual) -> p.responde("cancelado", "1"))
+                .build()
+                .authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
+                        p.responde("ok", "1");
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int codigo, CharSequence texto) {
+                        p.responde("cancelado", "1");
+                    }
+                });
+    }
+
+    private boolean temBiometria() {
+        if (Build.VERSION.SDK_INT < 28) return false;
+        if (Build.VERSION.SDK_INT < 29) return getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT);
+        BiometricManager b = getSystemService(BiometricManager.class);
+        if (b == null) return false;
+        int r = Build.VERSION.SDK_INT < 30 ? b.canAuthenticate() : b.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+        return r == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    /** Sem prints e sem a imagem do app na lista de recentes, quando a pessoa pede em Segurança. */
+    private void protege(boolean ligado) {
+        if (ligado) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     /** Guarda os avisos neste aparelho. A permissão só é pedida quando a pessoa acabou de ligar os avisos. */
@@ -511,9 +593,9 @@ public class Abertura extends Activity {
                 .addOnFailureListener(e -> p.responde("erro", String.valueOf(e.getMessage())));
     }
 
-    private void salvar(String nome, String mime, String texto, Pedido p) {
+    private void salvar(String nome, String mime, byte[] dados, Pedido p) {
         salvando = p;
-        textoSalvar = texto;
+        conteudoSalvar = dados;
         try {
             startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType(mime).putExtra(Intent.EXTRA_TITLE, nome), ARQUIVO_SALVAR);
@@ -532,15 +614,15 @@ public class Abertura extends Activity {
             escolha = null;
         } else if (pedido == ARQUIVO_SALVAR && salvando != null) {
             Pedido p = salvando;
-            String t = textoSalvar;
+            byte[] t = conteudoSalvar;
             salvando = null;
-            textoSalvar = null;
+            conteudoSalvar = null;
             if (u == null) {
                 p.responde("cancelado", "1");
                 return;
             }
             try (OutputStream s = getContentResolver().openOutputStream(u, "wt")) {
-                s.write(t.getBytes(StandardCharsets.UTF_8));
+                s.write(t);
                 p.responde("ok", "1");
             } catch (Exception e) {
                 p.responde("erro", "não gravou");
