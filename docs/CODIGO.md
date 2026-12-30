@@ -240,7 +240,7 @@ Os valores de `public/config.js` são públicos por natureza. Eles identificam o
 npm test
 ```
 
-São 59 testes, sem instalar nada além do Node. Eles cobrem juros, impostos, contas trabalhistas, despesas, taxas, preços, dividendos, comprovantes e extratos. O GitHub roda todos a cada mudança. Os exemplos usam nomes e valores inventados.
+São 103 testes, sem instalar nada além do Node. Eles cobrem juros, impostos, contas trabalhistas, despesas, taxas, preços, dividendos, comprovantes e extratos. O GitHub roda todos a cada mudança. Os exemplos usam nomes e valores inventados.
 
 ## Como publicar
 
